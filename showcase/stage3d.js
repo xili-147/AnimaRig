@@ -1432,7 +1432,7 @@
       if (!publicPreview) {
         publicPreview = document.createElement('figure');
         publicPreview.id = 'anima-public-preview';
-        publicPreview.innerHTML = '<img id="anima-pub-img" alt=""><figcaption class="anima-preview-credit">公开预览 · 第三方商业 GLB 未公开</figcaption>';
+        publicPreview.innerHTML = '<img id="anima-pub-img" alt=""><figcaption class="anima-preview-credit">个人自购正版改模 · 严守授权未公开原 GLB</figcaption>';
         canvas.insertAdjacentElement('afterend', publicPreview);
       }
       var img = publicPreview.firstElementChild;

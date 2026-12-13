@@ -233,9 +233,14 @@
     .card p { font-size: 12px; line-height: 1.55; margin-top: 5px; }
     .foot { margin-top: 20px; }
   }
-  /* Real 3D Demo Reel card */
+  /* Real 3D Demo Reel grid */
+  .reel-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px;
+    margin: 0 0 12px;
+  }
+  @media (max-width: 820px) { .reel-grid { grid-template-columns: 1fr; } }
   .reel-card {
-    margin: 0 0 28px;
+    margin: 0;
     border-radius: 16px;
     border: 1px solid rgba(255,255,255,0.10);
     background: linear-gradient(180deg, rgba(16,20,30,0.92), rgba(11,14,22,0.96));
@@ -243,20 +248,24 @@
     box-shadow: 0 18px 46px rgba(0,0,0,0.45);
   }
   .reel-head {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
-    padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,0.07);
-    font-size: 12px; color: #C9D4E6;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 10px 14px; border-bottom: 1px solid rgba(255,255,255,0.07);
+    font-size: 11.5px; color: #C9D4E6;
   }
   .reel-badge {
     display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px;
     background: rgba(0,224,150,0.12); border: 1px solid rgba(0,224,150,0.34);
-    color: #00E096; font-weight: 700; font-size: 11px; letter-spacing: 0.04em;
+    color: #00E096; font-weight: 700; font-size: 10.5px; letter-spacing: 0.04em;
+  }
+  .reel-badge.gold {
+    background: rgba(245,183,49,0.12); border-color: rgba(245,183,49,0.34); color: #F5B731;
   }
   .reel-video-wrap { position: relative; background: #07090F; aspect-ratio: 16 / 9; width: 100%; }
   .reel-video-wrap video { width: 100%; height: 100%; display: block; object-fit: contain; }
   .reel-note {
-    padding: 11px 16px; font-size: 12px; line-height: 1.6; color: #9BA8BE;
-    border-top: 1px solid rgba(255,255,255,0.06); background: rgba(255,255,255,0.015);
+    margin: 0 0 28px; padding: 13px 16px; border-radius: 12px;
+    font-size: 12px; line-height: 1.65; color: #A6B4C8;
+    border: 1px solid rgba(0,224,150,0.22); background: rgba(0,224,150,0.04);
   }
   .reel-note strong { color: #EDF2FA; }
 </style>
@@ -344,21 +353,34 @@
       </a>
     </section>
 
-    <div class="section-head" id="reel"><h2>Real 3D Recording</h2><span>38s 本机真 3D 实录 · 版权合规说明</span></div>
-    <section class="reel-card" aria-label="真实 Unity 3D 模型实录视频">
-      <div class="reel-head">
-        <span class="reel-badge">● LIVE 3D RECORDING · 1280×720 MP4</span>
-        <span>Eku (361 骨) · Chocolat (419 骨) · Nemesis (374 骨) · 360° 旋转 + X-Ray 骨骼 + L0–L4 审计</span>
-      </div>
-      <div class="reel-video-wrap">
-        <video controls autoplay muted loop playsinline preload="metadata" src="assets/demo_3d_reel.mp4">
-          您的浏览器暂不支持内嵌视频，请直接查看 <a href="assets/demo_3d_reel.mp4">demo_3d_reel.mp4</a>。
-        </video>
-      </div>
-      <div class="reel-note">
-        <strong>版权合规说明：</strong>本演示中的 Eku / Nemesis / Chocolat 均为基于第三方 BOOTH 商业素体二次改模的真实 Unity GLB 资产。为严格遵守原作者商业授权协议，<strong>公开 GitHub 仓库与网页版未托管原始 <code>.glb</code> 文件</strong>；上方为本仓库代码在本地完整环境下的 100% 真实录屏。评委也可直接进入 <a href="demo/index.html" style="color:#00E096;text-decoration:underline">3D 审计控制台</a> 拖入任意本地 <code>.glb / .vrm</code> 文件进行实时 WebGL 骨骼与面数实测。
-      </div>
-    </section>
+    <div class="section-head" id="reel"><h2>Real 3D Recordings</h2><span>双机位本机真 3D 实录 · 个人改模与版权合规声明</span></div>
+    <div class="reel-grid">
+      <section class="reel-card" aria-label="3D 审计控制台实录视频">
+        <div class="reel-head">
+          <span class="reel-badge">● 01 · 3D 审计控制台实录 (38s)</span>
+          <span>三角色 360° 旋转 · X-Ray 骨骼 · L0–L4 红绿审计</span>
+        </div>
+        <div class="reel-video-wrap">
+          <video controls autoplay muted loop playsinline preload="metadata" src="assets/demo_3d_reel.mp4">
+            请直接查看 <a href="assets/demo_3d_reel.mp4">demo_3d_reel.mp4</a>。
+          </video>
+        </div>
+      </section>
+      <section class="reel-card" aria-label="6 幕 3D 艺术展厅实录视频">
+        <div class="reel-head">
+          <span class="reel-badge gold">● 02 · 6 幕 3D 展厅实录 (36s)</span>
+          <span>面部特写 · 轮盘换人 · 自由拖拽正背面 · 逐骨透视</span>
+        </div>
+        <div class="reel-video-wrap">
+          <video controls autoplay muted loop playsinline preload="metadata" src="assets/showcase_3d_reel.mp4">
+            请直接查看 <a href="assets/showcase_3d_reel.mp4">showcase_3d_reel.mp4</a>。
+          </video>
+        </div>
+      </section>
+    </div>
+    <div class="reel-note">
+      <strong>个人改模声明与版权合规说明：</strong>本演示中的 <strong>Eku（361 骨）/ Chocolat（419 骨）/ Nemesis（374 骨）</strong> 均由参赛者本人<strong>自购正版 BOOTH 商业素体与服饰配件，并在 Unity 中亲自完成二次改模、骨骼权重调整、物理防穿模与材质优化</strong>（绝非盗用他人成品模型）。为严格遵守 BOOTH 原素材作者“禁止二次分发原始 3D 模型文件”的商业授权条款，<strong>公开 GitHub 仓库与网页版不托管原始 <code>.glb</code> 文件</strong>；上方双机位视频为本仓库代码在本机完整环境下的 100% 真实录屏。评委也可随时进入 <a href="demo/index.html" style="color:#00E096;text-decoration:underline">3D 审计控制台</a> 拖入任意本地 <code>.glb / .vrm</code> 文件进行实时 WebGL 实测。
+    </div>
 
     <div class="section-head"><h2>Read the Evidence</h2><span>白皮书 · 提交摘要 · 机制仿真</span></div>
     <nav class="links" aria-label="文档链接">

@@ -4,13 +4,13 @@
 
 AnimaRig 让游戏工作室和 VTuber 按可复算的标准采购**可驱动 3D 角色**。技术美术、MMD 改模师和 AI 3D 创作者按交付质量获得奖励。工作室可购买附审计报告的角色包，也可通过 **Continuous Rig Audit API** 验收已有资产。
 
-[官网](https://xili-147.github.io/AnimaRig/) · [🎬 38s 真 3D 实录视频](https://xili-147.github.io/AnimaRig/#reel) · [交互路演](https://xili-147.github.io/AnimaRig/pitch/slides.html) · [10 页 PDF](pitch/AnimaRig_Pitch_Deck.pdf) · [审计控制台](https://xili-147.github.io/AnimaRig/demo/index.html) · [角色展厅](https://xili-147.github.io/AnimaRig/showcase/index.html) · [白皮书](docs/WHITEPAPER.md) · [双语提交摘要](docs/SUBMISSION_SUMMARY.md)
+[官网](https://xili-147.github.io/AnimaRig/) · [🎬 真 3D 实录视频（审计台 + 6 幕展厅）](https://xili-147.github.io/AnimaRig/#reel) · [交互路演](https://xili-147.github.io/AnimaRig/pitch/slides.html) · [10 页 PDF](pitch/AnimaRig_Pitch_Deck.pdf) · [审计控制台](https://xili-147.github.io/AnimaRig/demo/index.html) · [角色展厅](https://xili-147.github.io/AnimaRig/showcase/index.html) · [白皮书](docs/WHITEPAPER.md) · [双语提交摘要](docs/SUBMISSION_SUMMARY.md)
 
 > [!NOTE]
-> **🎬 真实 3D 模型实录视频 & 版权合规说明**：
-> - **在线观看 38 秒 720p 本机实录**：[打开官网内嵌播放器](https://xili-147.github.io/AnimaRig/#reel) ｜ [直链 MP4 (`assets/demo_3d_reel.mp4`, 2.8 MB)](https://xili-147.github.io/AnimaRig/assets/demo_3d_reel.mp4)
-> - **内容涵盖**：Eku（361 骨）、Chocolat（419 骨）、Nemesis（374 骨）三只真实导入 Unity 的改模 GLB 360° 实时旋转、X-Ray 骨骼透视、L0–L4 审计红绿切换与 6 幕展厅镜头。
-> - **为何公网未直接托管 `.glb` 原文件**：上述三只角色基于第三方 BOOTH 商业模型二次改模，为严格遵守原作者商业授权协议，公开仓库仅保留实测台账 `avatar_audit.json`、高清预览图与上述完整 3D 实录视频；评委亦可在[在线审计控制台](https://xili-147.github.io/AnimaRig/demo/index.html)直接拖入任意本地 `.glb / .vrm` 文件进行实时 WebGL 审模测试。
+> **🎬 真实 Unity 3D 双机位实录视频 · 个人改模与版权合规声明**：
+> - **① 3D 审计控制台实录（38s, 2.8 MB）**：[官网在线播放](https://xili-147.github.io/AnimaRig/#reel) ｜ [直链 MP4 (`assets/demo_3d_reel.mp4`)](https://xili-147.github.io/AnimaRig/assets/demo_3d_reel.mp4) — Eku / Chocolat / Nemesis 360° 实时旋转、X-Ray 骨骼透视、L0–L4 红绿审计切换。
+> - **② 6 幕 3D 艺术展厅实录（36s, 4.1 MB）**：[官网在线播放](https://xili-147.github.io/AnimaRig/#reel) ｜ [直链 MP4 (`assets/showcase_3d_reel.mp4`)](https://xili-147.github.io/AnimaRig/assets/showcase_3d_reel.mp4) — Act 01–03b 怼脸表情特写、逐骨透视、轮盘切换角色、自由拖拽正背面全景。
+> - **个人改模与版权说明（绝非盗用模型）**：上述三只角色（Eku 361 骨 / Chocolat 419 骨 / Nemesis 374 骨）均由**本人自购正版 BOOTH 商业素体与服饰素材，并在 Unity 内亲自完成二次改模、骨骼权重修整、物理防穿模与材质调优**。因 BOOTH 原素材商业授权条款严格禁止二次公开分发原始 `.glb` 文件，本公开仓库与网页版仅托管实测台账 `avatar_audit.json`、预览图及上述本机实录视频；评委亦可在[在线审计控制台](https://xili-147.github.io/AnimaRig/demo/index.html)拖入任意本地 `.glb / .vrm` 文件实时验模。
 
 ## 官方提案模板 · 六模块速查
 
