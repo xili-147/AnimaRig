@@ -452,16 +452,12 @@
       var pim = PREVIEW_IMGS[pid];
       var pm = PREVIEW_META[pid] || PREVIEW_META.eku;
       if (pim && pim.naturalWidth && pim.naturalHeight) {
-        var ph = Math.min(g.H * 0.78, g.W * 1.12);
+        var topY = g.W < 460 ? 114 : 64;
+        var botY = g.H - 36;
+        var ph = Math.max(130, Math.min(botY - topY, g.H * 0.72));
         var pw = ph * (pim.naturalWidth / pim.naturalHeight);
         var px = g.cx - pw / 2;
-        var py = g.floor - ph + 10;
-        if (py < 44) {
-          py = 44;
-          ph = Math.max(140, g.floor - py + 8);
-          pw = ph * (pim.naturalWidth / pim.naturalHeight);
-          px = g.cx - pw / 2;
-        }
+        var py = botY - ph;
         c.save();
         c.shadowColor = "rgba(0,0,0,0.65)"; c.shadowBlur = 24; c.shadowOffsetY = 10;
         c.drawImage(pim, px, py, pw, ph);
