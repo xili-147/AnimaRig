@@ -1,0 +1,103 @@
+{
+  "project": "AnimaRig（灵骨子网）",
+  "submission": "Bittensor & Federation Ideathon",
+  "generated_by": [
+    "muse-image",
+    "muse-video"
+  ],
+  "style_tags": [
+    "ZipZipPipe-inspired anime moe style",
+    "modern Japanese 2D anime character illustration",
+    "luminous cel-shading"
+  ],
+  "palette": {
+    "obsidian": "#0B0F17",
+    "bittensor_gold": "#F5B731",
+    "hackquest_mint": "#00E096"
+  },
+  "offline_ready": true,
+  "generated_at": "2026-12-07",
+  "assets": [
+    {
+      "id": "hero",
+      "file": "tau_hq_hero.png",
+      "type": "image/png",
+      "width": 1408,
+      "height": 1760,
+      "size_bytes": 2101046,
+      "duration_sec": null,
+      "title_zh": "塔奥·灵骨姬 · 主视觉英雄立绘",
+      "title_en": "Tau-HQ Hero Key Visual",
+      "usage": "Hackathon 主视觉 / 路演封面 / Dashboard 头图",
+      "style": "ZipZipPipe-inspired anime moe style"
+    },
+    {
+      "id": "turnaround",
+      "file": "tau_hq_turnaround.png",
+      "type": "image/png",
+      "width": 1920,
+      "height": 1280,
+      "size_bytes": 2107774,
+      "duration_sec": null,
+      "title_zh": "塔奥·灵骨姬 · 三视图角色设定表",
+      "title_en": "Tau-HQ 3-View Character Sheet",
+      "usage": "L3 360° 一致性展示 / Unity 绑定就绪说明",
+      "style": "ZipZipPipe-inspired anime moe style"
+    },
+    {
+      "id": "prompt_fusion_catgirl",
+      "file": "prompt_fusion_catgirl.png",
+      "type": "image/png",
+      "width": 1600,
+      "height": 1600,
+      "size_bytes": 2213982,
+      "duration_sec": null,
+      "title_zh": "提示词缝合 · 眼镜猫娘与量子魔导书",
+      "title_en": "Prompt-Fusion Catgirl",
+      "usage": "反爬虫“缝合提示词”不可检索性展示",
+      "style": "ZipZipPipe-inspired anime moe style"
+    },
+    {
+      "id": "honeypot_good",
+      "file": "honeypot_good.png",
+      "type": "image/png",
+      "width": 1600,
+      "height": 1600,
+      "size_bytes": 2167451,
+      "duration_sec": null,
+      "title_zh": "蜜罐优秀样本 · 骑士魔女",
+      "title_en": "Honeypot Good Candidate",
+      "usage": "L4 双盲 Elo 优秀候选",
+      "style": "ZipZipPipe-inspired anime moe style"
+    },
+    {
+      "id": "honeypot_trap",
+      "file": "honeypot_trap.png",
+      "type": "image/png",
+      "width": 1600,
+      "height": 1600,
+      "size_bytes": 1357797,
+      "duration_sec": null,
+      "title_zh": "蜜罐陷阱 · 崩坏网格",
+      "title_en": "Honeypot Trap Sample",
+      "usage": "L4 双盲 Elo 陷阱样本 / 捉懒验证者",
+      "style": "ZipZipPipe-inspired anime moe style"
+    },
+    {
+      "id": "showcase_video",
+      "file": "tau_hq_showcase.mp4",
+      "type": "video/mp4",
+      "width": 1280,
+      "height": 720,
+      "size_bytes": 2655814,
+      "duration_sec": 5.0,
+      "title_zh": "塔奥·灵骨姬 · 待机物理展示",
+      "title_en": "Tau-HQ Idle Showcase",
+      "usage": "SpringBone 头发/裙摆物理与镜头平移展示（图生视频，基于 tau_hq_hero.png）",
+      "style": "ZipZipPipe-inspired anime moe style",
+      "codec": "h264",
+      "fps": 24,
+      "frames": 120
+    }
+  ]
+}

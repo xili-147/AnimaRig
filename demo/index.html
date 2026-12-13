@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AnimaRig 灵骨子网 · 真实 3D 骨骼审计</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-avatar-palette="custom">
+<div id="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="tau" aria-hidden="true"><span>τ</span></div>
+      <div class="brand-text"><b>AnimaRig</b><span>灵骨子网</span></div>
+    </div>
+    <div class="status-pill" id="statusPill"><i class="dot ok"></i><code>41/41/18 dTAO</code><em>·</em><code>27/27 Tests</code><em>·</em><code class="mint">Offline Ready</code></div>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-stage="3d" role="tab">真实 3D 骨骼审计</button>
+      <button class="tab" data-stage="sim" role="tab">20-Epoch 仿真看板</button>
+      <button class="tab" data-stage="tau" role="tab">Tau-HQ 参考图（2D）</button>
+    </nav>
+    <div class="top-links"><a class="pitch-link" href="../pitch/slides.html" title="打开路演幻灯片">路演 Slides ↗</a><a class="portal-link" href="../showcase/index.html" title="打开 3D 展厅">3D 展厅 ↗</a></div>
+  </header>
+
+  <main class="workbench">
+    <aside class="col-left">
+      <section class="panel">
+        <h2 class="panel-title"><span class="ic mint"></span>3D 验收对象 <small id="availCount">读取 avatar_audit.json…</small></h2>
+        <div class="avatar-cards" id="avatarCards">
+          <div class="avatar-loading">正在读取 <code>../showcase/models/avatar_audit.json</code> …</div>
+        </div>
+        <div class="avatar-fallback" id="avatarFallback" hidden>
+          <b>未读取到 avatar_audit.json</b>
+          <span>可用下方本地拖拽 / 文件选择，在浏览器内存中只读验收 <code>.glb</code> / <code>.vrm</code>。</span>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel-title"><span class="ic gold"></span>只读导入本地 Unity 改模素材 <small>内存验收</small></h2>
+        <div class="dropzone" id="dropzone" tabindex="0">
+          <b>拖拽到此处</b>
+          <span>站内 3D：<code>.vrm</code> <code>.glb</code> <code>.gltf</code><br>录制/截图：<code>.mp4</code> <code>.webm</code> <code>.gif</code> <code>.png</code> <code>.jpg</code></span>
+          <div class="dz-actions">
+            <button class="btn tiny" id="pickModel">选择 3D 模型</button>
+            <button class="btn tiny ghost" id="pickClip">选择正面素材</button>
+            <button class="btn tiny ghost" id="pickFail">选择穿模反面</button>
+          </div>
+          <div class="dz-slots">
+            <span class="slot" id="slotPass"><i></i>正面合规素材：空</span>
+            <span class="slot" id="slotFail"><i></i>穿模反面素材：空</span>
+          </div>
+        </div>
+        <div class="dz-note"><code id="modelInfo">未加载本地模型</code></div>
+        <button class="btn ghost full" id="btnReset">↺ 恢复内置真实 3D 验收</button>
+        <input type="file" id="fileModel" accept=".vrm,.glb,.gltf,model/gltf-binary,model/gltf+json" hidden>
+        <input type="file" id="filePass" accept=".mp4,.webm,.gif,.png,.jpg,.jpeg" hidden>
+        <input type="file" id="fileFail" accept=".mp4,.webm,.gif,.png,.jpg,.jpeg" hidden>
+      </section>
+    </aside>
+
+    <section class="col-center">
+      <div class="stage" data-stage-view="3d">
+        <div class="stage-toolbar">
+          <div class="av-identity">
+            <span class="av-kicker" id="avSource">AVATAR_0 · GLB</span>
+            <b id="avTitle">载入中…</b>
+            <span id="avSub"></span>
+          </div>
+          <div class="stage-tools view-tools">
+            <button class="tool active" data-look="obsidian" title="哑光 Obsidian 工作室">哑光</button>
+            <button class="tool" data-look="xray" title="X-Ray 骨骼（SkeletonHelper）">X-Ray</button>
+            <button class="tool" data-look="clay" title="Clay 白模检查法线/描边">Clay</button>
+            <button class="tool" data-look="alpha" title="Alpha 透明/自发光检查">Alpha</button>
+            <button class="tool" id="btnPose" title="T-Pose ↔ 自然放松站姿">自然姿态</button>
+            <button class="tool" id="btnSkel" title="SkeletonHelper 开关（K）">骨骼</button>
+            <button class="tool" id="btnSpin" title="360° 转台">转台</button>
+            <button class="tool" id="btnFit" title="重设视角">Fit</button>
+          </div>
+        </div>
+
+        <div class="viewport" id="viewport">
+          <canvas id="scenarioCanvas" aria-label="2D 机制观测舞台"></canvas>
+          <canvas id="stageAvatar" aria-label="真实 GLB 角色渲染"></canvas>
+          <canvas id="stage3d" aria-label="机制舞台备份缓冲" hidden></canvas>
+          <div class="hud scenario-chrome">
+            <div class="scn-switch" id="scnSwitch" role="tablist" aria-label="机制场景">
+              <span class="scn-kicker">机制场景</span>
+              <button class="scn active" data-scn="M1_EliteCraft" title="键 1"><span class="ok">✓</span>M1 诚实</button>
+              <button class="scn" data-scn="M5_ClippingLazy" title="键 2"><span class="bad">✕</span>M5 穿模</button>
+              <button class="scn" data-scn="M6_Plagiarist" title="键 3"><span class="bad">✕</span>M6 搬运</button>
+              <button class="scn" data-scn="M7_SybilFarm" title="键 4"><span class="bad">✕</span>M7 洗稿</button>
+              <button class="scn" data-scn="V5_LazyRandom" title="键 5"><span class="bad">✕</span>V5 评审</button>
+            </div>
+            <div class="scenario-hud" id="hudVenue"></div>
+            <div class="scenario-metrics" id="hudMetrics"></div>
+            <div class="stage-tools view-tools scenario-tools">
+              <button class="tool" data-view="3d" title="切回真实 3D 头像画面">3D 主视图</button>
+              <button class="tool" data-view="mechanism" title="切到 2D 机制观测画面">机制画面</button>
+            </div>
+          </div>
+          <div class="av-hud">
+            <div class="av-badges" id="avBadges">
+              <span class="badge neutral">GLB 待载入</span><span class="badge neutral">Humanoid —</span><span class="badge neutral">Morph —</span>
+            </div>
+            <div class="av-budget" id="avBudget">
+              <div class="budget-head"><span>预算对照 · 实测</span><em>PC VRChat <b data-budget="pc">—</b></em></div>
+              <div class="budget-track"><i class="b-pc" style="width:0%"></i><i class="b-mob" style="width:0%"></i><span class="t-min" title="Mobile 2万"></span><span class="t-max" title="Mobile 3.2万"></span></div>
+              <div class="budget-legend"><span><i class="sw pc"></i>PC 高端</span><span><i class="sw mob"></i>Mobile L2</span><span class="budget-verdict" id="avVerdict">—</span></div>
+            </div>
+          </div>
+          <div class="hud" id="motionBar">
+            <button class="mv" data-motion="idle">Idle 待机</button>
+            <button class="mv" data-motion="sprint">Sprint &amp; Jump 跑跳</button>
+            <button class="mv" data-motion="spin">360° Spin 旋转</button>
+            <button class="mv" data-motion="dance">Dance 宅舞挥剑</button>
+            <button class="mv play" id="btnPlay" title="Space">❚❚</button>
+          </div>
+          <div class="model-legend" id="modelLegend" hidden></div>
+        </div>
+
+        <div class="morph-bar" id="morphBar">
+          <label class="mb-label">BlendShape 表情测试 <small id="morphCount">—</small></label>
+          <label class="mb-slider">Blink 眨眼<input type="range" id="morphBlink" min="0" max="1" step="0.01" value="0" disabled></label>
+          <select id="morphSelect" class="mb-select" aria-label="选择 Morph Target"></select>
+          <label class="mb-slider mb-value">权重<input type="range" id="morphValue" min="0" max="1" step="0.01" value="0" disabled></label>
+          <output id="morphOut">0.00</output>
+          <button class="btn tiny ghost" id="morphReset" title="全部归零">归零</button>
+        </div>
+
+
+        <div class="labbar" id="labbar">
+          <button class="lab-toggle" id="labToggle" title="展开/收起（C）">Live Threshold Lab <kbd>C</kbd><i id="labChev">▲</i></button>
+          <div class="lab-body" id="labBody">
+            <label>ρ_clip<input type="range" id="sClip" min="0" max="4" step="0.05" value="0.1"></label><output id="oClip">0.10%</output>
+            <label>Triangles T<input type="range" id="sTri" min="15" max="40" step="0.5" value="22.4"></label><output id="oTri">22.4k</output>
+            <label>Sybil m<input type="range" id="sSyb" min="1" max="10" step="1" value="1"></label><output id="oSyb">1</output>
+            <div class="lab-scores">
+              <span>G_phys <b id="rG">1</b></span><span>Q_tech <b id="rQt">0.9275</b></span><span>Φ_sybil <b id="rPhi">1.0000</b></span><span>S_i <b id="rS">0.7789</b></span><span>Epoch α <b id="oRew" class="mint">+121.20</b></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage" data-stage-view="sim" hidden>
+        <div class="sim-head">
+          <h3>20-Epoch 仿真看板 <small>seed = 42 · E_miner = 410 α · β = 2.5</small></h3>
+          <span class="sim-pill"><code>27/27 Unit Tests</code> <code>29/29 Invariants</code> <code>Seed=42</code></span>
+        </div>
+        <div class="charts">
+          <div class="chart-card wide"><div class="chart-title">20-Epoch 累计净收益轨迹 <small>α · net profit</small></div><canvas id="chartProfit"></canvas></div>
+          <div class="chart-card"><div class="chart-title">女巫克隆 Sweep <small>k = 1, 2, 3, 5, 10 · m^-2.75</small></div><canvas id="chartSybil"></canvas></div>
+          <div class="chart-card"><div class="chart-title">穿模硬闸门悬崖 <small>ρ_clip 0 → 3.5%</small></div><canvas id="chartClip"></canvas></div>
+        </div>
+        <div class="sim-table" id="simTable"></div>
+        <div class="tooltip" id="simTip" hidden></div>
+      </div>
+
+      <div class="stage" data-stage-view="tau" hidden>
+        <div class="tau-head">
+          <span class="tau-tag">2D Concept Reference / Prompt Target</span>
+          <span>概念参考图 · 非 3D 资产</span>
+        </div>
+        <div class="tau-grid">
+          <div class="tau-video panelish">
+            <video id="tauVideo" src="../assets/tau_hq_showcase.mp4" loop muted autoplay playsinline></video>
+            <div class="tau-video-hud">
+              <span class="lbl">2D 概念参考 · AI 生成图序列</span>
+              <span>Tau-HQ Concept Reel · 1280×720</span>
+              <span>无骨骼 / 无物理 / 非可播放 3D 资产</span>
+            </div>
+            <div class="tau-controls">
+              <button class="btn tiny" id="videoToggle">❚❚ 暂停</button>
+              <label class="muted-toggle"><input type="checkbox" id="videoMute" checked> 静音</label>
+            </div>
+          </div>
+          <div class="tau-sheet panelish">
+            <img id="tauSheet" src="../assets/tau_hq_turnaround.png" alt="Tau-HQ 概念三视图（2D）">
+            <div class="view-badges" id="viewBadges">
+              <span class="ref">Front · 2D</span><span class="ref">Side · 2D</span><span class="ref">Back · 2D</span><span class="ref">Concepts · 2D</span>
+            </div>
+          </div>
+        </div>
+        <div class="tau-hero-row">
+          <img src="../assets/tau_hq_hero.png" id="heroThumb" alt="Tau-HQ 2D 概念主视觉" title="点击放大">
+          <div class="tau-copy">
+            <h3>Tau-HQ · 塔奥·灵骨姬 <small>2D 概念参考 / Prompt 目标</small></h3>
+            <p>这是生成式概念图与 Promp 目标，用于说明希望达到的视觉方向；<b>不是</b>可播放的 3D 骨架资产。<br>真实的骨骼 / BlendShape / 三角面验收请看左侧「真实 3D 骨骼审计」中加载的实际 <code>.glb</code>。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="col-right">
+      <section class="panel meas" id="measPanel">
+        <h2 class="panel-title"><span class="ic gold"></span>实测验收数据 <small id="measHint">来自加载的 GLB</small></h2>
+        <ul class="kv" id="measList">
+          <li><span>状态</span><b>等待载入…</b></li>
+        </ul>
+        <div class="meas-foot" id="measFoot">
+          <div><span>声明（manifest）</span><b id="measDecl">—</b></div>
+          <div><span>实测（loaded GLB）</span><b id="measReal">—</b></div>
+        </div>
+        <div class="morph-groups" id="morphGroups"></div>
+      </section>
+      <section class="panel pipeline">
+        <h2 class="panel-title"><span class="ic mint"></span>L0–L4 无头审计流水线</h2>
+        <ul id="pipeline"></ul>
+      </section>
+      <section class="panel console">
+        <h2 class="panel-title"><span class="ic gold"></span>Headless 引擎审计日志 <small>Unity/Validator</small></h2>
+        <div class="log" id="log"></div>
+      </section>
+      <section class="panel formula">
+        <h2 class="panel-title"><span class="ic mint"></span>复合评分 <small>即时代入</small></h2>
+        <div class="eq">S<sub>i</sub> = G<sub>all</sub> · Φ<sub>sybil</sub> · (0.45·Q<sub>tech</sub> + 0.25·Q<sub>sem</sub> + 0.30·Q<sub>aes</sub>)</div>
+        <div class="subst" id="formulaSubst"></div>
+        <div class="fnum">
+          <div><span>S_i</span><b id="fSi">—</b></div>
+          <div><span>Reward</span><b id="fRew" class="mint">—</b></div>
+          <div><span>Bond / Slash</span><b id="fBond" class="gold">—</b></div>
+          <div><span>NetProfit</span><b id="fNet" class="mint">—</b></div>
+        </div>
+      </section>
+      <section class="panel emission">
+        <h2 class="panel-title"><span class="ic gold"></span>Epoch 发射分布 <small>1000 α · 41/41/18</small></h2>
+        <div class="em-bar"><i class="em-miner" style="width:41%"></i><i class="em-val" style="width:41%"></i><i class="em-tre" style="width:18%"></i></div>
+        <div class="em-legend"><span class="mint">Miner 410 α</span><span>Validator 410 α</span><span class="gold">Treasury 180 α</span></div>
+        <div class="em-rows" id="emRows"></div>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="keybar">
+    <span><kbd>1-5</kbd> 场景</span><span><kbd>Space</kbd> 播放/暂停</span><span><kbd>K</kbd>/<kbd>R</kbd> 骨骼线框</span><span><kbd>P</kbd> T-Pose</span><span><kbd>M</kbd> 切换压测动作</span>
+    <span class="right"><i class="dot ok"></i>100% Offline · Zero CDN · <code>avatar_audit.json</code> · <code>sim_data.js</code></span>
+  </footer>
+</div>
+
+<div class="lightbox" id="lightbox" hidden><img id="lightboxImg" alt=""><button id="lightboxClose" aria-label="关闭">×</button></div>
+
+<script src="lib/three.min.js"></script>
+<script src="lib/GLTFLoader.js"></script>
+<script src="lib/OrbitControls.js"></script>
+<script src="data/sim_data.js"></script>
+<script src="charts.js"></script>
+<script src="../showcase/chocolat_cuff_motion.js"></script>
+<script src="../showcase/eku_hand_pose.js?v=unity-idle"></script>
+<script src="viewer.js?v=20261212-eku-hands&amp;nemesis=relaxed-bind"></script>
+<script src="app.js"></script>
+</body>
+</html>

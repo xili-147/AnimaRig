@@ -1,0 +1,13 @@
+# Heavy/licensed runtime 3D binaries (excluded from public repo for license compliance)
+*.glb
+*.blend
+*.blend1
+showcase/models/textures/
+showcase/models/_preview_*.png
+
+# Local scratch & tooling
+.scratch/
+.qa_tooling/
+__pycache__/
+*.pyc
+node_modules/
