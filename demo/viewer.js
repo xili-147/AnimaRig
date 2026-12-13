@@ -166,7 +166,7 @@
     }
     var img = builtin.imgs[view] || builtin.imgs.front;
     if (!img) return null;
-    var sw = SRC[view][2], sh = SRC[view][3];
+    var sw = img.naturalWidth || SRC[view][2], sh = img.naturalHeight || SRC[view][3];
     var w = h * (sw / sh) * mult;
     var x = cx - w / 2, y = baseY - h;
     var contact = c.createRadialGradient(cx, baseY - 2, 2, cx, baseY - 2, w * 0.46);
@@ -433,7 +433,6 @@
     else drawPlaceholder(c, g);
     stageFinish(c, g);
     if (box && !builtin.upload.kind && builtin.W > 320 && builtin.H > 220) {
-      if (builtin.wire && builtin.motion !== "sprint") { drawArm(c, box, -1, builtin.motion); drawArm(c, box, 1, builtin.motion); }
       overlay(c, g, box);
     }
     if (box && builtin.upload.kind) {
