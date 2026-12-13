@@ -1315,6 +1315,8 @@
       if (done) return; done = true;
       if (err) window.__ANIMA_GLB_ERRORS = (window.__ANIMA_GLB_ERRORS || []).concat([rec.glb_file + ': ' + (err && err.message || err)]);
       if (rig) {
+        var pubCard = document.getElementById('anima-public-preview');
+        if (pubCard) pubCard.style.display = 'none';
         S.rig[rec.id] = rig;
         S.current = rig;
         S.avatar = rec.id;
@@ -1322,6 +1324,20 @@
         S.status = 'ready';
         document.documentElement.setAttribute('data-ready', '1');
         if (root) root.visible = true;
+      } else if (err) {
+        var card = document.getElementById('anima-public-preview');
+        if (!card) {
+          card = document.createElement('div');
+          card.id = 'anima-public-preview';
+          card.style.cssText = 'position:fixed;right:7vw;top:52%;transform:translateY(-50%);z-index:4;pointer-events:none;text-align:center;max-width:340px;';
+          card.innerHTML = '<img id="anima-pub-img" style="max-height:66vh;max-width:100%;object-fit:contain;filter:drop-shadow(0 18px 42px rgba(0,0,0,.65));"/><div style="margin-top:8px;padding:8px 12px;border-radius:10px;background:rgba(16,18,28,.78);border:1px solid rgba(255,255,255,.12);color:#d7d9e8;font-size:12px;line-height:1.5;">公开网页版预览（第三方商业 GLB 因版权协议未托管）<br>点击右上角「资产检视」可拖入本地 .glb/.vrm 实测 3D</div>';
+          document.body.appendChild(card);
+        }
+        var im = document.getElementById('anima-pub-img');
+        if (im) im.src = '../pitch/previews/' + rec.id + '.png';
+        card.style.display = 'block';
+        S.status = 'public-preview';
+        document.documentElement.setAttribute('data-ready', '1');
       }
       if (cb) cb(rig || null);
     };
@@ -1351,6 +1367,8 @@
   function adoptUserModel(gltf, fileName) {
     var obj = gltf.scene || gltf.scenes[0];
     if (!obj) return;
+    var pubCard = document.getElementById('anima-public-preview');
+    if (pubCard) pubCard.style.display = 'none';
     clearAvatar();
     var rec = {
       id: 'local', name: (fileName || 'Local Model').replace(/\.(glb|gltf|vrm)$/i, ''),

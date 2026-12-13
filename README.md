@@ -12,6 +12,10 @@
 
 ## 核心交付入口 · Quick Links
 
+- 🌐 **在线官网门户（GitHub Pages）**：[`https://xili-147.github.io/AnimaRig/`](https://xili-147.github.io/AnimaRig/)
+- 🎞️ **在线交互路演 Deck**：[`https://xili-147.github.io/AnimaRig/pitch/slides.html`](https://xili-147.github.io/AnimaRig/pitch/slides.html)
+- 🔬 **在线审计控制台（支持拖入本地 `.glb/.vrm`）**：[`https://xili-147.github.io/AnimaRig/demo/index.html`](https://xili-147.github.io/AnimaRig/demo/index.html)
+
 | 交付物 | 文件链接 | 说明 |
 |---|---|---|
 | **完整设计提案（白皮书 v1.1）** | [`docs/WHITEPAPER.md`](docs/WHITEPAPER.md) | 44 KB 全文：市场分析、L0–L4 确定性验证漏斗、六向量博弈证明、dTAO 经济飞轮、6 个月路线图 |

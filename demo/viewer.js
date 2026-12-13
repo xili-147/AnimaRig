@@ -1119,7 +1119,14 @@
       studio.loading = false; setStatus("已载入 " + ((info && info.name) || url) + " · " + (res.measurements.tris / 1000).toFixed(1) + "k tris · " + res.measurements.morphUnique + " morphs", "ok");
       return res;
     }).catch(function (e) {
-      studio.loading = false; setStatus("载入失败：" + ((e && e.message) || e), "err"); notify("error");
+      studio.loading = false;
+      var msg = (e && e.message) || String(e);
+      if (/HTTP 404/i.test(msg)) {
+        setStatus("公开网页版不含第三方商业 GLB（版权合规）· 可拖入本地 .glb/.vrm 实测，或按 1–5 体验审计演示", "info");
+      } else {
+        setStatus("载入失败：" + msg, "err");
+      }
+      notify("error");
       throw e;
     });
   }
