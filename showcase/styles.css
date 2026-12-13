@@ -217,16 +217,16 @@ body.act04:not(.free-camera) .stage-fx .scanline { opacity: 1; }
 .eyebrow::before { content: ""; width: 28px; height: 1px; background: var(--secondary); opacity: 0.7; }
 .layer.right .eyebrow::before { order: 2; }
 
-.display { font-family: var(--serif); font-weight: 500; letter-spacing: -0.035em; line-height: 1.04; margin: 0; }
-.display .line { display: block; overflow: hidden; padding-bottom: 0.06em; }
-.display .line > span { display: inline-block; }
+.display { font-family: var(--serif); font-weight: 500; letter-spacing: -0.035em; line-height: 1.14; margin: 0; }
+.display .line { display: block; overflow: visible; padding-bottom: 0.08em; }
+.display .line > span { display: inline-block; padding-bottom: 0.14em; margin-bottom: -0.14em; }
 .display .grad {
   background: linear-gradient(96deg, #fbf7f2 8%, var(--accent) 52%, var(--secondary) 92%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 .display .ital { font-style: italic; font-weight: 400; }
-.hero-display { font-size: clamp(30px, 3.9vw, 50px); line-height: 1.06; max-width: 460px; }
-.hero-display .line { padding-bottom: 0.20em; margin-bottom: -0.16em; }
+.hero-display { font-size: clamp(30px, 3.9vw, 50px); line-height: 1.14; max-width: 460px; }
+.hero-display .line { padding-bottom: 0.10em; margin-bottom: -0.08em; }
 .hero-display .ital { font-style: normal; }
 .act-display { font-size: clamp(30px, 3.4vw, 44px); }
 .layer.left .lede { margin-top: 18px; font-size: clamp(13.5px, 1vw, 15.5px); line-height: 1.66; }
