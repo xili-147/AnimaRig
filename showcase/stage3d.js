@@ -1427,8 +1427,10 @@
         if (!card) {
           card = document.createElement('div');
           card.id = 'anima-public-preview';
-          card.style.cssText = 'position:fixed;right:7vw;top:52%;transform:translateY(-50%);z-index:4;pointer-events:none;text-align:center;max-width:340px;';
-          card.innerHTML = '<img id="anima-pub-img" style="max-height:66vh;max-width:100%;object-fit:contain;filter:drop-shadow(0 18px 42px rgba(0,0,0,.65));"/><div style="margin-top:8px;padding:8px 12px;border-radius:10px;background:rgba(16,18,28,.78);border:1px solid rgba(255,255,255,.12);color:#d7d9e8;font-size:12px;line-height:1.5;">公开网页版预览（第三方商业 GLB 因版权协议未托管）<br>点击右上角「资产检视」可拖入本地 .glb/.vrm 实测 3D</div>';
+          var st = document.createElement('style');
+          st.textContent = '#anima-public-preview{position:fixed;right:7vw;top:52%;transform:translateY(-50%);z-index:2;pointer-events:none;text-align:center;max-width:340px;}#anima-public-preview img{max-height:66vh;max-width:100%;object-fit:contain;filter:drop-shadow(0 18px 42px rgba(0,0,0,.65));}#anima-public-preview .pub-note{margin-top:8px;padding:8px 12px;border-radius:10px;background:rgba(16,18,28,.82);border:1px solid rgba(255,255,255,.12);color:#d7d9e8;font-size:12px;line-height:1.45;}@media (max-width:768px){#anima-public-preview{right:auto;left:50%;top:62px;transform:translateX(-50%);width:min(86vw,300px);max-width:none;}#anima-public-preview img{max-height:36vh;}#anima-public-preview .pub-note{margin-top:4px;padding:5px 10px;font-size:11px;}}';
+          document.head.appendChild(st);
+          card.innerHTML = '<img id="anima-pub-img"/><div class="pub-note">公开网页版预览（商业 GLB 因版权未托管）<br>点「资产检视」可拖入本地 .glb/.vrm 实测</div>';
           document.body.appendChild(card);
         }
         var im = document.getElementById('anima-pub-img');
@@ -1440,6 +1442,7 @@
       if (cb) cb(rig || null);
     };
     var src = targetGlbPath(rec);
+    if (/github\.io$/i.test(location.hostname)) { finish(null, new Error('public-preview')); return; }
     loadGltf(src, function (gltf) {
       var obj = gltf.scene || gltf.scenes[0];
       try {

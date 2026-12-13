@@ -468,11 +468,21 @@
     q1("#avTitle").textContent = av.name;
     q1("#avSub").textContent = av.title_zh + (av.subtitle ? " · " + av.subtitle : "");
     setAccentVars(av.theme);
+    if (/github\.io$/i.test(location.hostname)) {
+      setViewMode("mechanism");
+      logLine("info", "3D", "公开网页版不含第三方商业 GLB（版权合规）· 已自动进入可交互审计演示，可导入本地 .glb/.vrm 实测 3D");
+      return;
+    }
     a.load(av).then(function () {
       if (!AV.clipsRequested) { AV.clipsRequested = true; probeClips(); }
     }).catch(function (e) {
       logLine("err", "3D", "载入 " + av.name + " 失败：" + (e && e.message || e));
       autoFails[av.id] = true;
+      var msg = (e && e.message) || String(e);
+      if (/HTTP 404/i.test(msg)) {
+        setViewMode("mechanism");
+        return;
+      }
       var next = AV.list.filter(function (x) { return x.url && !autoFails[x.id]; });
       if (next.length) {
         selectAvatar(next[unitCycle++ % next.length].id, true);
