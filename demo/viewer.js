@@ -429,8 +429,22 @@
     var pose = motionPose();
     var box = null;
     if (builtin.upload.kind) box = drawUpload(c, g);
-    else if (builtin.imgs.front) box = drawHeroArt(c, g, pose);
-    else drawPlaceholder(c, g);
+    else {
+      // Clean Phase-1 coming-soon card (no fake 2D cutout pretending to be 3D)
+      var cw = Math.min(g.W - 36, 440), ch = 152;
+      var cx = (g.W - cw) / 2, cy = (g.H - ch) / 2 - 6;
+      rr(c, cx, cy, cw, ch, 14);
+      c.fillStyle = "rgba(14,18,28,0.86)"; c.fill();
+      c.strokeStyle = "rgba(0,224,150,0.34)"; c.lineWidth = 1.2; c.stroke();
+      pill(c, "PHASE 1 · HEADLESS UNITY L2", g.cx - 98, cy + 28, "#00E096", "rgba(0,224,150,0.10)", 10);
+      c.font = "800 18px \"Microsoft YaHei UI\",\"PingFang SC\",sans-serif";
+      c.fillStyle = "#EDF2FA"; c.textAlign = "center"; c.textBaseline = "middle";
+      c.fillText("无头 Unity 实时动作压测 · 暂未开放", g.cx, cy + 68);
+      c.font = "500 12px \"Microsoft YaHei UI\",\"PingFang SC\",sans-serif";
+      c.fillStyle = "#9AA8BE";
+      c.fillText("真实 3D 请切回「返回 3D」或拖入本地 .glb / .vrm", g.cx, cy + 102);
+      c.fillText("右侧 M1–V5 按钮可实时查看 L0–L4 审计与 20 轮仿真", g.cx, cy + 124);
+    }
     stageFinish(c, g);
     if (box && !builtin.upload.kind && builtin.W > 320 && builtin.H > 220) {
       overlay(c, g, box);
