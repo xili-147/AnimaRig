@@ -36,6 +36,38 @@ AI 图像模型已将 2D 二次元立绘打至白菜价，但游戏工作室、V
 
 ---
 
+## 系统架构与工作流闭环 · System Architecture & Workflow
+
+```mermaid
+flowchart LR
+    B2B["需求侧 & B2B 客户<br/>游戏工作室 / VTuber / 品牌<br/>资产购买 + Rig Audit API"] -->|真实收入回购加深 α 池| POOL["dTAO α 激励池<br/>1000 α / epoch<br/>41% 矿工 · 41% 验证者 · 18% 金库"]
+    TASK["任务出题引擎<br/>Prompt 缝合 / 定制需求<br/>标准化 VRM 1.0 规格"] --> MINER["贡献者 / 矿工 Miners<br/>MMD 改模师 · Unity TA · AI 3D<br/>零摩擦 Unity Plugin / CLI"]
+    MINER -->|"1. 密封提交 Commit + 8 α 押金"| L01["L0–L1 闸门与防抄袭<br/>格式加载 · 三模态指纹查重<br/>晚到副本拒收 / 原创零连累"]
+    L01 -->|"2. 开封 Reveal"| L2["L2 无头 Unity 物理压测<br/>4 片段四元数轨迹复算<br/>55 骨 · 扭转 ≤15° · 穿模 ≤2.5%"]
+    L2 --> L3["L3 八视角语义一致<br/>Prompt + 360° 完整性 + 风格<br/>S_360 ≥ 0.65"]
+    L3 --> L4["L4 双盲 Elo + 15% 蜜罐<br/>匿名对比审美排序<br/>A_v < 0.90 归零罚没"]
+    L4 --> SCORE["博弈结算与 Yuma 共识<br/>幂律 β=2.5 · 女巫簇 m^-2.75 塌缩<br/>20-Epoch 仿真 29/29 不变量通过"]
+    SCORE --> POOL
+    POOL -->|按贡献分配| MINER
+    POOL -->|按校准精度分配| L4
+    L4 -->|交付成品包 + 可复算审计证书| B2B
+```
+
+---
+
+## 对照官方《项目方案模版》6 大模块索引
+
+| 官方模板模块 | 本项目对应核心设计 | 详尽文档位置 |
+|---|---|---|
+| **1. 引言（痛点与商品）** | AI 立绘白菜价 vs 引擎级 3D 角色贵/慢/难验收；商品 = 标准化 Game-Ready 3D 角色包 + B2B Rig Audit API | [`docs/WHITEPAPER.md` §1–§2](docs/WHITEPAPER.md) · [`SUBMISSION_SUMMARY.md`](docs/SUBMISSION_SUMMARY.md) |
+| **2. 激励与机制设计** | `β=2.5` 幂律分配 + 抄袭罚 30% + 8 α 押金 + Commit-Reveal 抗栽赃 + 女巫 `m^-2.75` 塌缩 + 41/41/18 排放 | [`docs/WHITEPAPER.md` §5.6–§7](docs/WHITEPAPER.md) · [`sim/SIMULATION_REPORT.md`](sim/SIMULATION_REPORT.md) |
+| **3. 贡献者（矿工）设计** | 零摩擦 Unity Plugin / CLI，标准 `.vrm 1.0` / `.fbx` I/O，55 骨 + 11 BlendShape + 35k 面 / 8 DrawCall 硬约束 | [`docs/WHITEPAPER.md` §3 & §5.1–§5.3](docs/WHITEPAPER.md) |
+| **4. 评估者（验证者）设计** | 链上随机熵长尾出题 + L0–L4 确定性漏斗（无头 Unity 物理四元数轨迹）+ 15% 蜜罐 + 双盲 Elo + Yuma 裁剪 | [`docs/WHITEPAPER.md` §5.2–§5.5](docs/WHITEPAPER.md) · [`sim/mechanism_sim.py`](sim/mechanism_sim.py) |
+| **5. 业务逻辑与市场依据** | 对比传统外包（3–6 周 / ¥8k–30k）与裸 AI 3D（无绑骨穿模）；工作室买成品 + 订阅审模 API 回购 dTAO α 池 | [`docs/WHITEPAPER.md` §2 & §8](docs/WHITEPAPER.md) |
+| **6. 系统架构与工作流** | 上方全链路闭环图 + Bittensor 原语映射（Synapse / Yuma / dTAO / Federation Hub）+ 6 个月三阶段路线图 | [`docs/WHITEPAPER.md` §9–§10](docs/WHITEPAPER.md) |
+
+---
+
 ## 20-Epoch 确定性仿真铁证（`seed = 42`）
 
 | 参与者原型 | 策略 | 20-Epoch 净收益（α） | 结论 |
