@@ -10,7 +10,7 @@ AnimaRig 让游戏工作室和 VTuber 按可复算的标准采购**可驱动 3D 
 > **🎬 真实 Unity 3D 双机位实录视频 · 个人改模与版权合规声明**：
 > - **① 3D 审计控制台实录（38s, 2.8 MB）**：[官网在线播放](https://xili-147.github.io/AnimaRig/#reel) ｜ [直链 MP4 (`assets/demo_3d_reel.mp4`)](https://xili-147.github.io/AnimaRig/assets/demo_3d_reel.mp4) — Eku / Chocolat / Nemesis 360° 实时旋转、X-Ray 骨骼透视、L0–L4 红绿审计切换。
 > - **② 6 幕 3D 艺术展厅实录（36s, 4.1 MB）**：[官网在线播放](https://xili-147.github.io/AnimaRig/#reel) ｜ [直链 MP4 (`assets/showcase_3d_reel.mp4`)](https://xili-147.github.io/AnimaRig/assets/showcase_3d_reel.mp4) — Act 01–03b 怼脸表情特写、逐骨透视、轮盘切换角色、自由拖拽正背面全景。
-> - **个人改模与版权说明（绝非盗用模型）**：上述三只角色（Eku 361 骨 / Chocolat 419 骨 / Nemesis 374 骨）均由**本人自购正版 BOOTH 商业素体与服饰素材，并在 Unity 内亲自完成二次改模、骨骼权重修整、物理防穿模与材质调优**。因 BOOTH 原素材商业授权条款严格禁止二次公开分发原始 `.glb` 文件，本公开仓库与网页版仅托管实测台账 `avatar_audit.json`、预览图及上述本机实录视频；评委亦可在[在线审计控制台](https://xili-147.github.io/AnimaRig/demo/index.html)拖入任意本地 `.glb / .vrm` 文件实时验模。
+> - **个人改模与版权说明**：上述三只角色（Eku 361 骨 / Chocolat 419 骨 / Nemesis 374 骨）均由**本人自购正版 BOOTH 商业素体与服饰素材，并在 Unity 内亲自完成二次改模、骨骼权重修整、物理防穿模与材质调优**。因 BOOTH 原素材商业授权条款严格禁止二次公开分发原始 `.glb` 文件，本公开仓库与网页版仅托管实测台账 `avatar_audit.json`、预览图及上述本机实录视频；评委亦可在[在线审计控制台](https://xili-147.github.io/AnimaRig/demo/index.html)拖入任意本地 `.glb / .vrm` 文件实时验模。
 
 ## 官方提案模板 · 六模块速查
 
