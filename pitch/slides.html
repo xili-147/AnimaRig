@@ -5,14 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>AnimaRig 灵骨子网 · Solo Pitch Deck</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%2300E096' d='M8 0l8 8-8 8-8-8z'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="slides.css">
 </head>
 <body>
 <div id="viewport">
+<header class="mobile-heading">
+  <p>AnimaRig 灵骨子网</p>
+  <strong id="mobileSlideTitle">AnimaRig 灵骨子网</strong>
+  <span>横屏或双指放大查看细节</span>
+</header>
 <section id="stage" aria-label="AnimaRig 10 页路演">
 
 <!-- ============= SLIDE 1 · COVER ============= -->
-<section class="slide s1" id="slide-1" data-title="封面 Cover" data-beat="Hook · 0-20s" data-range="0:00–0:20" data-notes="开场立品类：不卖图，卖能进引擎、经得起逐帧审计的活体 3D 角色。|右上 Tau-HQ 塔奥·灵骨姬是 2D 概念参考（提示词目标输入），下面三个 T/I 双色标签是真实导入 GLB 的 Eku / Nemesis / Chocolat，画面本身就是铁证。|20 秒内让评委记住一句：Not Images — Game-Ready Souls.">
+<section class="slide s1" id="slide-1" data-title="AnimaRig 灵骨子网" data-beat="Hook · 开场" data-range="0:00–0:15" data-notes="不卖图，卖能进引擎、可逐帧审计的可驱动 3D 角色。|Tau-HQ 是 2D 概念参考；Eku、Nemesis、Chocolat 是导入过 Unity 的 GLB 样本。|Not Images — Game-Ready Souls.">
   <div class="cover-grid">
     <div class="cover-left">
       <div class="badge-row">
@@ -22,12 +28,12 @@
       <div class="wordmark">AnimaRig</div>
       <div class="zh-name">灵骨子网<span class="sep"></span><span class="en">Decentralized Stylized 3D Character Subnet</span></div>
       <div class="tagline">Not Images — <span class="hl">Game-Ready Souls.</span>
-        <span class="en-line">不卖死图，卖<b>能进引擎跑跳、经得起逐帧审计的活体 3D 角色</b>。</span>
+        <span class="en-line">不卖图，卖<b>能进引擎、可逐帧审计的可驱动 3D 角色</b>。</span>
       </div>
       <div class="meta-strip">
-        <div class="m"><span class="l">Pipeline</span><span class="v">L0 → L4 自动审计</span></div>
-        <div class="m"><span class="l">Emission</span><span class="v">41 / 41 / 18 <span class="u">α</span></span></div>
-        <div class="m"><span class="l">Simulation</span><span class="v">29 / 29 不变量</span></div>
+        <div class="m"><span class="l">Pipeline Design</span><span class="v">L0 → L4 审计设计</span></div>
+        <div class="m"><span class="l">Emission Split</span><span class="v">41% / 41% / 18%</span></div>
+        <div class="m"><span class="l">Simulation</span><span class="v">29 / 29 不变量通过</span></div>
       </div>
     </div>
     <div class="cover-right">
@@ -36,7 +42,6 @@
         <span class="hero-asset-tag"><b>2D CONCEPT REF</b> · Prompt Target Input</span>
       </div>
       <div class="hero-float float-c"><div class="big">ρ<sub>clip</sub> ≤ 2.5<span class="u">%</span></div><div class="sm">L2 Clipping Gate</div></div>
-      <div class="hero-float float-b" aria-hidden="true" title="Elite Craft ROI · Sim"><div class="big">+336.6<span class="u">%</span></div><div class="sm">Elite Craft ROI · Sim</div></div>
       <div class="hero-stack">
         <div class="hero-name"><div class="cn">塔奥 · 灵骨姬 <span class="h2d">2D 概念参考</span></div><div class="en">Tau-HQ · 2D Concept Reference · Prompt Target Input</div></div>
         <div class="hero-realbar" id="heroAvatarStrip" aria-label="真实导入 3D 角色">
@@ -50,48 +55,48 @@
   </div>
 </section>
 <!-- ============= SLIDE 2 · PIPELINE GAP ============= -->
-<section class="slide s2" id="slide-2" data-title="行业死穴" data-beat="Problem · 产品力 · 0:20-0:55" data-range="0:20–0:55" data-notes="一句话死穴：AI 让 2D 立绘白菜价，但真正付钱的是能进 Unity、手机 60 FPS 的 3D 角色包。|三列对比不用念，用指：传统外包 3–6 周 ¥8k–30k 靠人情验收；裸 AI 3D 没绑骨、背面塌陷、穿模鬼畜。|AnimaRig 3–7 天、¥1.5k–5k，交付 L0–L4 可复算审计证书——把像不像变成可结算信号。">
-  <div class="eyebrow"><span class="dot"></span><span class="idx">02</span>THE PIPELINE GAP · 行业死穴</div>
-  <h2 class="head">AI 把立绘打成白菜价，<em>真正付钱的 3D 角色包</em><br>却没人能规模化交付</h2>
+<section class="slide s2" id="slide-2" data-title="行业痛点" data-beat="Problem · 行业痛点" data-range="0:15–0:30" data-notes="立绘更便宜了，但引擎就绪、可按规格验收的 3D 角色包仍难规模化交付。|传统外包参考：3–6 周、¥8,000–¥30,000；直接生成的网格通常还需绑骨和调物理。|AnimaRig 的试点目标：3–7 天、¥1,500–¥5,000，附 L0–L4 可复算报告。">
+  <div class="eyebrow"><span class="dot"></span><span class="idx">02</span>THE PIPELINE GAP · 行业痛点</div>
+  <h2 class="head">AI 让立绘更便宜，<em>可验收的 3D 角色包</em><br>仍难规模化交付</h2>
   <div class="vs-head">
-    <div class="vs-side bad"><div class="ico">✕</div><div><div class="t">现状：素材泛滥，商品稀缺</div><div class="d">工作室买到的是<b>死图</b>，不是能拖进场景的资产</div></div></div>
-    <div class="vs-side good"><div class="ico">✓</div><div><div class="t">真正买单：Game-Ready 角色包</div><div class="d"><b>进 Unity 不穿模 · 手机 60 FPS · 可商用授权</b></div></div></div>
+    <div class="vs-side bad"><div class="ico">✕</div><div><div class="t">容易生成：立绘与静态网格</div><div class="d">离可驱动、可交付资产还差<b>绑骨、物理和验收</b></div></div></div>
+    <div class="vs-side good"><div class="ico">✓</div><div><div class="t">真正买单：Game-Ready 角色包</div><div class="d"><b>Unity 可驱动 · 按目标设备验性能 · 附授权谱系</b></div></div></div>
   </div>
   <div class="body" style="flex-direction:column;gap:0">
     <table class="cmp">
       <thead><tr>
         <th>维度</th>
-        <th>传统外包 Traditional</th>
-        <th>裸 AI 3D Raw AI</th>
+        <th>传统外包 · 参考</th>
+        <th>未精修 AI 3D</th>
         <th class="c-anim"><span class="hd"><span class="p"></span>AnimaRig 灵骨子网</span></th>
       </tr></thead>
       <tbody>
         <tr>
           <td>单角色周期</td>
-          <td><span class="v-strong">3–6 周</span><span class="sub">排期靠人情</span></td>
-          <td><span class="v-mid">数小时出网格</span><span class="sub">修模无底洞</span></td>
-          <td class="c-anim"><span class="v-strong">3–7 天</span><span class="sub">并行矿工 + 自动验证</span></td>
+          <td><span class="v-strong">3–6 周</span><span class="sub">受排期与返工影响</span></td>
+          <td><span class="v-mid">数小时可出网格</span><span class="sub">不含绑骨与物理调优</span></td>
+          <td class="c-anim"><span class="v-strong">3–7 天</span><span class="sub">交付目标 · 并行生产与验证</span></td>
         </tr>
         <tr>
           <td>单角色价格</td>
-          <td><span class="v-strong">¥8,000–¥30,000</span><span class="sub">质量参差</span></td>
-          <td><span class="v-mid">订阅费 + 修模人力</span><span class="sub">无质量保证</span></td>
-          <td class="c-anim"><span class="v-strong">¥1,500–¥5,000</span><span class="sub">目标清算区间 · 上保护价</span></td>
+          <td><span class="v-strong">¥8,000–¥30,000</span><span class="sub">参考估算 · 随工艺浮动</span></td>
+          <td><span class="v-mid">订阅费 + 修模人力</span><span class="sub">返工成本另计</span></td>
+          <td class="c-anim"><span class="v-strong">¥1,500–¥5,000</span><span class="sub">目标区间 · 非现行报价</span></td>
         </tr>
         <tr>
           <td>验收方式</td>
-          <td><span class="v-bad">人情验收</span><span class="sub">口碑 / 返工</span></td>
-          <td><span class="v-bad">无绑骨 · 背面塌陷 · 穿模鬼畜</span><span class="sub">进引擎即翻车</span></td>
-          <td class="c-anim"><span class="v-strong">L0–L4 可复算审计证书</span><span class="sub">55 骨 / 物理 / 8 视角 / 双盲 Elo</span></td>
+          <td><span class="v-bad">依赖人工验收</span><span class="sub">难复现 · 易返工</span></td>
+          <td><span class="v-bad">常需补绑骨、修背面与穿模</span><span class="sub">直接生成不等于引擎就绪</span></td>
+          <td class="c-anim"><span class="v-strong">L0–L4 可复算审计报告</span><span class="sub">绑骨 / 物理 / 8 视角 / 双盲 Elo</span></td>
         </tr>
       </tbody>
     </table>
-    <div class="bottom-note"><span class="ic">◆</span>我们卖的不是「生成」，是<b>能进引擎跑跳、经得起逐帧审计</b>的商品定义——把 TA 手艺变成可验证、可结算的供给。</div>
+    <div class="bottom-note"><span class="ic">◆</span><span>AI 生成越快，越需要<b>可复算的引擎级验收</b>。人类 TA 和新一代 AI 管线都能接入 AnimaRig，按同一套 L0–L4 标准质检与结算。</span></div>
   </div>
 </section>
 
 <!-- ============= SLIDE 3 · PRODUCT ============= -->
-<section class="slide s3" id="slide-3" data-title="产品力" data-beat="Product · 产品力 · 0:55-1:30" data-range="0:55–1:30" data-notes="商品被标准化成一个规格包：.vrm 1.0 / .fbx、Unity Humanoid 55 骨、SpringBone / MagicaCloth 物理、11 个 VRM BlendShape、≤35k 面 / ≤8 DrawCall。|右边是三视图设定表：每轮链上随机熵合成『透明翡翠洞洞鞋 × 量子魔导书 × 机能猫娘』，现成模型库无法预设。|双收入：资产市场卖成品，B2B Continuous Rig Audit API 按次 / 订阅审计客户自有资产；zipzippipe 线走白名单分成。">
+<section class="slide s3" id="slide-3" data-title="角色包与审计 API" data-beat="Product · 产品力" data-range="0:30–0:45" data-notes="标准角色包附绑定、物理、表情和验收报告。移动档目标 ≤35k 三角面、≤8 次绘制；PC 档按任务设预算。|卖成品之外，B2B API 按次或订阅审计工作室自有资产。|任务例：透明翡翠洞洞鞋 × 量子魔导书 × 机能猫娘。">
   <div class="eyebrow gold"><span class="dot"></span><span class="idx">03</span>PRODUCT &amp; MASCOTIFICATION · 产品力</div>
   <h2 class="head">一个 <em>Digital Commodity</em>：<span class="gold">Game-Ready 3D 角色包</span><br>+ 持续审计 API</h2>
   <div class="body">
@@ -99,11 +104,11 @@
       <div class="card mint" style="flex:1;display:flex;flex-direction:column">
         <div class="card-label"><span class="tag">▣</span>商品规格卡 · Digital Commodity Spec</div>
         <div class="spec-list">
-          <div class="spec"><div class="sk">Format</div><div class="sv">.vrm 1.0 <span class="m">/</span> .fbx</div></div>
-          <div class="spec"><div class="sk">Rig</div><div class="sv">Unity Humanoid <span class="m">55 骨</span> · 无孤点</div></div>
+          <div class="spec"><div class="sk">Format</div><div class="sv">VRM 1.0 <span class="m">/</span> FBX</div></div>
+          <div class="spec"><div class="sk">Rig</div><div class="sv">Humanoid <span class="m">55 骨映射</span> · 孤点率 ≤ 0.5%</div></div>
           <div class="spec"><div class="sk">Physics</div><div class="sv">SpringBone <span class="m">/</span> MagicaCloth 调优</div></div>
-          <div class="spec"><div class="sk">Expressions</div><div class="sv"><span class="m">11</span> VRM BlendShapes <span class="g">(可选 ARKit 52)</span></div></div>
-          <div class="spec"><div class="sk">Budget</div><div class="sv">≤ <span class="m">35k</span> 面 · ≤ <span class="m">8</span> DrawCall</div></div>
+          <div class="spec"><div class="sk">Expressions</div><div class="sv">VRM 必选 <span class="m">11</span> 项 <span class="g">（可选 ARKit 52）</span></div></div>
+          <div class="spec"><div class="sk">移动档预算</div><div class="sv">≤ <span class="m">35k</span> 三角面 · ≤ <span class="m">8</span> Draw Calls</div></div>
         </div>
         <div class="rev">
           <div class="r"><div class="rt">REVENUE 01 · 资产市场</div><div class="rd"><b>成品角色包</b>卖给游戏 / VTuber / Web3 品牌</div></div>
@@ -113,11 +118,11 @@
           <span class="vs-t">交付对比</span>
           <span class="vs-a">传统外包 <b>3–6 周</b></span>
           <span class="vs-b">裸 AI 3D <b>无绑骨 / 穿模</b></span>
-          <span class="vs-c">AnimaRig <b>3–7 天</b></span>
+          <span class="vs-c">目标 <b>3–7 天</b></span>
         </div>
         <div class="deliver">
           <div class="card-label" style="margin-bottom:7px"><span class="tag gold">◆</span>每次交付附 L0–L4 可复算报告</div>
-          <div class="deliver-chips"><span class="dchip">ρ_clip ≤ 2.5%</span><span class="dchip">θ_twist ≤ 15°</span><span class="dchip">T ≤ 35k · D ≤ 8</span><span class="dchip">S_360 ≥ 0.65</span></div>
+          <div class="deliver-chips"><span class="dchip">ρ_clip ≤ 2.5%</span><span class="dchip">θ_twist ≤ 15°</span><span class="dchip">S_360 ≥ 0.65</span><span class="dchip">PC 档按任务设预算</span></div>
         </div>
       </div>
     </div>
@@ -132,12 +137,12 @@
           <div class="s3-card s3-fusion">
             <span class="tl">PROMPT FUSION · CATGIRL</span>
             <div class="frame"><img src="../assets/prompt_fusion_catgirl.png" alt="提示词缝合 机能猫娘 透明翡翠洞洞鞋 量子魔导书"></div>
-            <div class="s3-cap"><div class="ct">动态奇葩缝合 · 防搬运</div><div class="cs">透明翡翠洞洞鞋 × 量子魔导书 × 机能猫娘</div></div>
+            <div class="s3-cap"><div class="ct">动态随机缝合 · 防搬运</div><div class="cs">透明翡翠洞洞鞋 × 量子魔导书 × 机能猫娘</div></div>
           </div>
           <div class="s3-card s3-note">
-            <div class="fn-h">为什么盘库搬运失效</div>
-            <div class="fn-b">每轮由<b>链上随机熵</b>合成提示词，组合空间 &gt; 10<sup>14</sup>，现成 LoRA / 模型库检索不到。</div>
-            <div class="whitelist"><div class="wico">◇</div><div class="wt"><b>ZipZipPipe / VRM 1.0 开源生态</b> · <span class="sky">授权白名单 + 净增量质量计分 + 衍生创作分成</span></div></div>
+            <div class="fn-h">随机出题，提高直接搬运的成本</div>
+            <div class="fn-b">用<b>链上随机性</b>组合道具、材质与角色风格，让现成模型更难直接满足任务要求。</div>
+            <div class="whitelist"><div class="wico">◇</div><div class="wt"><b>zipzippipe / VRM 1.0 开源生态</b> · <span class="sky">授权白名单 + 净增量质量计分 + 衍生创作分成</span></div></div>
           </div>
         </div>
       </div>
@@ -145,30 +150,30 @@
   </section>
 
 <!-- ============= SLIDE 4 · ORGANIZATION ============= -->
-<section class="slide s4" id="slide-4" data-title="组织力" data-beat="Supply · 组织力 · 1:30-2:00" data-range="1:30–2:00" data-notes="集中式工作室做不出规模化的二次元 3D 手艺：审美是长尾，TA / MMD 绑骨是稀缺手工。|三层供给：MMD 改模师、Unity 技术美术 TA、AI 3D 工作流构建者，通过零摩擦 Unity Plugin / CLI SDK 接入，不懂链也能交资产。|Federation China / Asia hub 持续供血，zipzippipe 白名单让开源作者从『被搬运』变成『被结算』。">
+<section class="slide s4" id="slide-4" data-title="全球技术美术供给" data-beat="Supply · 组织力" data-range="0:45–1:00" data-notes="三类贡献者：MMD 改模师、Unity 技术美术、AI 3D 工作流构建者。|计划用 Unity 插件或 CLI 降低接入门槛，通过 Federation 亚太社区招募。|合规衍生作品声明谱系，只按新增工艺计分。">
   <div class="eyebrow"><span class="dot"></span><span class="idx">04</span>SUPPLY ENGINE · 组织力</div>
-  <h2 class="head">集中式工作室造不出规模，<em>全球 TA 网络</em><br>把稀缺手艺变成常驻供给</h2>
+  <h2 class="head">单个工作室难覆盖长尾，<em>全球 TA 网络</em><br>聚合稀缺的改模与绑定工艺</h2>
   <div class="body">
     <div class="col left">
       <div class="card crimson" style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px">
-        <div class="card-label"><span class="tag crimson">⚑</span>为什么集中式产能失效</div>
+        <div class="card-label"><span class="tag crimson">⚑</span>为什么供给难规模化</div>
         <ul class="pain-list">
-          <li><span class="pi">01</span><span class="pt"><b>审美长尾</b>：二次元风格无法用单一团队覆盖全部长尾需求</span></li>
-          <li><span class="pi">02</span><span class="pt"><b>稀缺手艺</b>：MMD 改模、Unity 绑骨 / 物理调参是最贵的手工活</span></li>
-          <li><span class="pi">03</span><span class="pt"><b>无法结算</b>：跨时区个体 TA 没有可验证、可按时付款的入口</span></li>
+          <li><span class="pi">01</span><span class="pt"><b>风格多元</b>：单一团队很难覆盖细分二次元审美</span></li>
+          <li><span class="pi">02</span><span class="pt"><b>稀缺手艺</b>：MMD 改模、Unity 绑骨与物理调参依赖技术美术</span></li>
+          <li><span class="pi">03</span><span class="pt"><b>验收难</b>：跨时区协作缺少可复算的验收与结算依据</span></li>
         </ul>
       </div>
     </div>
     <div class="col" style="flex:1">
       <div class="tiers">
         <div class="tier"><div class="tn">TIER 01</div><div class="tt">MMD 改模师</div><div class="td">拓扑重做 · 服饰 · 头发</div><div class="tk">topology / costume</div></div>
-        <div class="tier"><div class="tn">TIER 02</div><div class="tt">Unity 技术美术 TA</div><div class="td">55 骨绑定 · 物理 · 移动端预算</div><div class="tk">rig / physics / LOD</div></div>
+        <div class="tier"><div class="tn">TIER 02</div><div class="tt">Unity 技术美术 TA</div><div class="td">Humanoid 绑定 · 物理 · LOD</div><div class="tk">rig / physics / LOD</div></div>
         <div class="tier"><div class="tn">TIER 03</div><div class="tt">AI 3D 工作流构建者</div><div class="td">生成基模 · 可复现管线</div><div class="tk">base mesh / pipeline</div></div>
       </div>
       <div class="onboard">
         <div class="ob"><span class="obdot"></span>Unity Plugin / CLI SDK</div>
-        <div class="ob"><span class="obdot"></span>Federation China / Asia</div>
-        <div class="ob"><span class="obdot"></span>ZipZipPipe 白名单分成</div>
+        <div class="ob"><span class="obdot"></span>Federation 亚太招募</div>
+        <div class="ob"><span class="obdot"></span>zipzippipe 白名单分成</div>
       </div>
       <div class="network">
         <svg viewBox="0 0 720 236" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" role="img" aria-label="全球贡献者网络">
@@ -195,18 +200,18 @@
           <g font-family="'Microsoft YaHei UI','PingFang SC',sans-serif" font-size="12.5" font-weight="800">
             <circle cx="112" cy="56" r="6" fill="#00E096"/>
             <text x="112" y="38" fill="#EDF2FA" text-anchor="middle">MMD 改模师</text>
-            <text x="112" y="78" fill="#6B7A93" text-anchor="middle" font-size="9.5">上海 · 广州</text>
+            <text x="112" y="78" fill="var(--text-2)" text-anchor="middle" font-size="11">拓扑 / 服饰</text>
             <circle cx="102" cy="190" r="6" fill="#00E096"/>
             <text x="102" y="172" fill="#EDF2FA" text-anchor="middle">Unity TA</text>
-            <text x="102" y="212" fill="#6B7A93" text-anchor="middle" font-size="9.5">成都 · 东京</text>
+            <text x="102" y="212" fill="var(--text-2)" text-anchor="middle" font-size="11">绑骨 / 权重</text>
             <circle cx="244" cy="24" r="5.5" fill="#F5B731"/>
             <text x="244" y="14" fill="#EDF2FA" text-anchor="middle" font-size="11">AI 3D 构建者</text>
             <circle cx="612" cy="46" r="6" fill="#00E096"/>
             <text x="612" y="30" fill="#EDF2FA" text-anchor="middle">SpringBone 物理</text>
-            <text x="612" y="68" fill="#6B7A93" text-anchor="middle" font-size="9.5">首尔 · 台北</text>
+            <text x="612" y="68" fill="var(--text-2)" text-anchor="middle" font-size="11">头发 / 裙摆</text>
             <circle cx="616" cy="194" r="6" fill="#F5B731"/>
-            <text x="616" y="176" fill="#EDF2FA" text-anchor="middle">ZipZipPipe 创作者</text>
-            <text x="616" y="216" fill="#6B7A93" text-anchor="middle" font-size="9.5">全球开源社区</text>
+            <text x="616" y="176" fill="#EDF2FA" text-anchor="middle">开源创作者</text>
+            <text x="616" y="216" fill="var(--text-2)" text-anchor="middle" font-size="11">授权 / 合规衍生</text>
             <circle cx="488" cy="22" r="5.5" fill="#5CC8FF"/>
             <text x="488" y="12" fill="#EDF2FA" text-anchor="middle" font-size="11">VTuber 工坊</text>
           </g>
@@ -216,22 +221,22 @@
             <text x="360" y="133" fill="#A9B7CC" text-anchor="middle" font-family="'Bahnschrift',Arial" font-size="8.5" font-weight="700">L0–L4 AUDIT</text>
           </g>
         </svg>
-        <div class="net-caption"><span>LOCALIZED HUBS → GLOBAL TALENT</span><span><b>Zero-Friction</b> onboarding · 不懂链也能交资产</span></div>
+        <div class="net-caption"><span>拟建贡献者网络</span><span><b>Unity 插件 / CLI</b> · 降低上链接入门槛</span></div>
       </div>
     </div>
   </div>
 </section>
 
 <!-- ============= SLIDE 5 · VERIFICATION ============= -->
-<section class="slide s5" id="slide-5" data-title="验证力" data-beat="Verification · 验证力 · 2:00-2:35" data-range="2:00–2:35" data-notes="五级漏斗全自动、确定性、可复算：L0 加载闸门 → L1 Commit-Reveal 反抄袭 → L2 无头 Unity 物理压测 → L3 八视角语义 → L4 双盲 Elo + 15% 蜜罐。|高光是 L2：4 个确定性片段 Idle / Sprint & Jump / 360° Spin / Dance，55 骨 B_rig=100%、θ_twist≤15°、ρ_clip≤2.5%、11 BlendShapes、T≤35k / D≤8。|连续分 Q_tech 穿模权重最高，复合 S_i 再经 β=2.5 幂律放大赢家。">
+<section class="slide s5" id="slide-5" data-title="L0–L4 审计漏斗" data-beat="Verification · 验证力" data-range="1:00–1:25" data-notes="L0 加载 → L1 查重 → L2 无头 Unity 按固定动作做物理压测 → L3 八视角语义 → L4 双盲 Elo。|L2 基准：55 骨全映射、扭转 ≤15°、穿模体积率 ≤2.5%；35k 三角面只用于移动档。|L4 的审美投票来自验证者；评分规则可复算。两份提交同池比分，分高 10%，按 β = 2.5 的幂律可多拿约 27%。">
   <div class="eyebrow"><span class="dot"></span><span class="idx">05</span>VERIFICATION ENGINE · 验证力</div>
-  <h2 class="head">L0 → L4 五级漏斗：把「像不像」变成<em>可复算、可罚没</em><br>的引擎级信号</h2>
+  <h2 class="head">L0 → L4 五级漏斗：<em>先验引擎规格，再做双盲评审</em><br>让验收结果成为可复算的结算信号</h2>
   <div class="funnel">
-    <div class="fstep"><div class="fl">L0</div><div class="ft">Schema &amp; Load</div><div class="fd">VRM 1.0 / GLB / FBX · 身高 1.45–1.85 m · T/A-pose</div><div class="fk">G_schema</div></div>
-    <div class="fstep"><div class="fl">L1</div><div class="ft">Novelty + Commit-Reveal</div><div class="fd">网格谱哈希 + 骨架哈希 + 8 视角 pHash</div><div class="fk">τ_pub = 0.85</div></div>
-    <div class="fstep l2"><div class="fl">L2</div><div class="ft">Headless Unity<br>无头物理压测</div><div class="fd">4 确定性片段逐帧采样 · 零 NaN / 零物理爆炸</div><div class="fk">ρ_clip ≤ 2.5%</div></div>
-    <div class="fstep"><div class="fl">L3</div><div class="ft">8-View Semantic</div><div class="fd">Q_sem = .45 Prompt + .35 360° + .20 Style</div><div class="fk">S_360 ≥ 0.65</div></div>
-    <div class="fstep"><div class="fl">L4</div><div class="ft">Double-Blind Elo</div><div class="fd">15% 蜜罐对局 + Yuma 离群裁剪</div><div class="fk">A_v ≥ 0.90</div></div>
+    <div class="fstep"><div class="fl">L0</div><div class="ft">格式与加载</div><div class="fd"><span>VRM 1.0 / GLB / FBX</span><br><span>按任务身高包络 · T/A-pose</span></div><div class="fk">G_schema</div></div>
+    <div class="fstep"><div class="fl">L1</div><div class="ft">查重与防抢跑</div><div class="fd">网格谱 / 骨架 / 8 视角指纹<br>Commit-Reveal</div><div class="fk">τ_pub = 0.85</div></div>
+    <div class="fstep l2"><div class="fl">L2</div><div class="ft">无头 Unity 物理压测</div><div class="fd">4 个固定动作逐帧采样<br>零 NaN · 零物理爆炸</div><div class="fk">ρ_clip ≤ 2.5%</div></div>
+    <div class="fstep"><div class="fl">L3</div><div class="ft">八视角语义一致性</div><div class="fd">提示词 45% · 360° 一致性 35%<br>风格 20%</div><div class="fk">S_360 ≥ 0.65</div></div>
+    <div class="fstep"><div class="fl">L4</div><div class="ft">双盲 Elo 审美评审</div><div class="fd">15% 蜜罐校准<br>叠加 Yuma 共识</div><div class="fk">A_v ≥ 0.90</div></div>
   </div>
   <div class="l2-detail">
     <div class="clip-strip">
@@ -242,48 +247,50 @@
       <div class="clip-item"><span class="ci-dot"></span><span class="ci-k">Dance / Sword</span><span class="ci-v gold">多关节互穿</span></div>
     </div>
     <div class="gates">
-      <div class="gate-row"><span class="gk">B_rig（55 骨）</span><span class="gbar"><i style="width:100%"></i></span><span class="gv">100%</span></div>
-      <div class="gate-row"><span class="gk">θ_twist</span><span class="gbar"><i style="width:38%"></i></span><span class="gv">≤15°</span></div>
-      <div class="gate-row"><span class="gk">ρ_clip</span><span class="gbar"><i class="gold" style="width:26%"></i></span><span class="gv">≤2.5%</span></div>
-      <div class="gate-row"><span class="gk">BlendShape</span><span class="gbar"><i class="sky" style="width:60%"></i></span><span class="gv">11 键</span></div>
-      <div class="gate-row"><span class="gk">T / D</span><span class="gbar"><i style="width:52%"></i></span><span class="gv">35k / 8</span></div>
+      <div class="gate-row"><span class="gk">Humanoid 骨映射</span><span class="gv">55 / 55</span></div>
+      <div class="gate-row"><span class="gk">关节扭转</span><span class="gv">≤ 15°</span></div>
+      <div class="gate-row clipping"><span class="gk">穿模体积率</span><span class="gv">≤ 2.5%</span></div>
+      <div class="gate-row"><span class="gk">孤点率</span><span class="gv">≤ 0.5%</span></div>
+      <div class="gate-row"><span class="gk">VRM 必选表情</span><span class="gv">11 项</span></div>
+      <div class="gate-row"><span class="gk">移动档贴图显存</span><span class="gv">≤ 32 MB</span></div>
+      <div class="gate-row budget"><span class="gk">移动档绘制预算</span><span class="gv">≤ 35k 三角面 · ≤ 8 Draw Calls</span></div>
     </div>
   </div>
   <div class="formula-box">
-    <div class="fbox"><div class="fh">L2 Continuous · Q_tech</div><div class="fe">clip[0,1](<span class="m">0.40</span>·e<sup>−ρ_clip / 0.005</sup> + <span class="g">0.25</span>·mesh + <span class="g">0.20</span>·ARKit + <span class="g">0.15</span>·DrawCall)</div><div class="fn">ρ_clip 权重最高：穿模是最大的工艺痛点</div></div>
-    <div class="fbox"><div class="fh">Composite · S_i</div><div class="fe">G_all · Φ(m) · (<span class="m">0.45</span>Q_tech + 0.25Q_sem + 0.30Q_aes) <span class="dim">→ β =</span> <span class="g">2.5</span></div><div class="fn">幂律放大：分数差 10% → 奖励 ≈ 1.27 倍</div></div>
+    <div class="fbox"><div class="fh">L2 技术分 · Q_tech</div><div class="fe"><span class="m">40%</span> 穿模指数项 + <span class="g">25%</span> 网格预算 + <span class="g">20%</span> ARKit + <span class="g">15%</span> 合批</div><div class="fn">穿模体积率权重最高；总分裁到 [0, 1]</div></div>
+    <div class="fbox"><div class="fh">综合评分 · S_i</div><div class="fe">G_all · Φ(m) · (<span class="m">0.45</span>Q_tech + 0.25Q_sem + 0.30Q_aes) <span class="dim">→ β =</span> <span class="g">2.5</span></div><div class="fn">同池比分：领先 10%，奖励约为对手的 1.27 倍</div></div>
   </div>
 </section>
 
 <!-- ============= SLIDE 6 · ANTI-CHEAT ============= -->
-<section class="slide s6" id="slide-6" data-title="博弈力" data-beat="Game Theory · 博弈力 · 2:35-3:05" data-range="2:35–3:05" data-notes="六条攻防全部 E[NetProfit]<0：抄袭 s_pub>0.85 罚 30% 质押；前抢 Commit-Reveal，晚到副本拒收、原版 m=1；穿模刷单 L2 硬闸门 + 8α 没收。|女巫 Φ=m^-1.5、整簇份额 m^-2.75 塌缩；懒评审 15% 蜜罐 A_v<0.90 归零；共谋双盲 + Yuma 裁切。|右边一对图：三眼弹簧手崩坏模是蜜罐陷阱，敢投它好票就当场罚没。">
+<section class="slide s6" id="slide-6" data-title="六种作弊与对应防线" data-beat="Game Theory · 博弈力" data-range="1:25–1:45" data-notes="先提交哈希，后公开资产；晚到且高度相似的副本拒收，不牵连更早提交的原创。L2 失败没收 8 α 提交押金。|同质量女巫簇的奖励权重按 m⁻²·⁷⁵ 收缩；合法衍生不等于女巫。|L4 混入 15% 蜜罐，三眼怪是故意崩坏的错选项；准确率不足 90% 才清零并罚没。双盲评审与 Yuma 压制共谋。">
   <div class="eyebrow crimson"><span class="dot"></span><span class="idx">06</span>GAME-THEORETIC CLOSURE · 博弈力</div>
-  <h2 class="head">六向量攻防闭环：<em style="color:var(--crimson)">每一种作弊</em><br>的期望净收益都 &lt; 0</h2>
+  <h2 class="head">六类作弊，六道防线：<em style="color:var(--crimson)">保护原创</em><br>让违规提交亏损、让共谋不如诚实</h2>
   <div class="body">
     <div class="col left">
       <div class="matrix">
-        <div class="mcard"><div class="mc-h"><span class="mc-n">1</span><span class="mc-t">抄袭搬运</span></div><div class="mc-f">s_pub &gt; 0.85 → G_novel = 0</div><div class="mc-r">质押罚没 <b>λ_plag = 0.30</b> + bond 销毁</div></div>
-        <div class="mcard"><div class="mc-h"><span class="mc-n">2</span><span class="mc-t">抢跑抄袭</span></div><div class="mc-f">Commit-Reveal · 晚到拒收</div><div class="mc-r">原版 <b>m = 1</b>、Φ(1)=1 <b>不受牵连</b></div></div>
-        <div class="mcard"><div class="mc-h"><span class="mc-n">3</span><span class="mc-t">穿模 / DoS 刷单</span></div><div class="mc-f">L2 硬闸门 ρ_clip ≤ 2.5%</div><div class="mc-r">每次失败没收 <b>b_sub = 8 α</b></div></div>
-        <div class="mcard"><div class="mc-h"><span class="mc-n">4</span><span class="mc-t">女巫微扰洗稿</span></div><div class="mc-f">Φ = m<sup>−1.5</sup> · β = 2.5</div><div class="mc-r">整簇发射份额按 <b>m<sup>−2.75</sup></b> 塌缩</div></div>
-        <div class="mcard"><div class="mc-h"><span class="mc-n">5</span><span class="mc-t">懒惰评审</span></div><div class="mc-f">15% 蜜罐 · A_v &lt; 0.90</div><div class="mc-r">权重归零 + <b>λ_hp = 0.25</b> 罚没</div></div>
-        <div class="mcard"><div class="mc-h"><span class="mc-n">6</span><span class="mc-t">共谋刷分</span></div><div class="mc-f">双盲 Elo + Yuma 离群裁切</div><div class="mc-r">极端票被裁切，联盟剩余 ≤ 0</div></div>
+        <div class="mcard"><div class="mc-h"><span class="mc-n">1</span><span class="mc-t">抄袭搬运</span></div><div class="mc-f">非白名单相似度 &gt; 0.85 → 拒收</div><div class="mc-r">罚没 <b>30% 质押</b>，另没收提交押金</div></div>
+        <div class="mcard"><div class="mc-h"><span class="mc-n">2</span><span class="mc-t">抢跑抄袭</span></div><div class="mc-f">Commit-Reveal · 先交哈希，后公开</div><div class="mc-r">晚到且高度相似的副本拒收；<b>原作者不受罚</b></div></div>
+        <div class="mcard"><div class="mc-h"><span class="mc-n">3</span><span class="mc-t">穿模 / DoS 刷单</span></div><div class="mc-f">L2 硬闸门 · 穿模率 ≤ 2.5%</div><div class="mc-r">未过闸门，没收 <b>8 α 提交押金</b></div></div>
+        <div class="mcard"><div class="mc-h"><span class="mc-n">4</span><span class="mc-t">女巫微扰洗稿</span></div><div class="mc-f">单 UID 折扣 m<sup>−1.5</sup> · 幂律 β = 2.5</div><div class="mc-r">同质量克隆簇的总权重 ∝ <b>m<sup>−2.75</sup></b></div></div>
+        <div class="mcard hp-trigger"><div class="mc-h"><span class="mc-n">5</span><span class="mc-t">随意投票</span></div><div class="mc-f">15% 蜜罐对局 → 看右侧示例</div><div class="mc-r">准确率 &lt; 90%：<b>权重归零并罚没</b></div></div>
+        <div class="mcard"><div class="mc-h"><span class="mc-n">6</span><span class="mc-t">共谋刷分</span></div><div class="mc-f">双盲 Elo + Yuma Consensus</div><div class="mc-r">隐藏评审与作者身份，<b>压低离群票影响</b></div></div>
       </div>
     </div>
     <div class="col right">
-      <div class="honeypot">
-        <div class="hp good"><span class="hp-tag">✓ GOOD</span><img src="../assets/honeypot_good.png" alt="蜜罐优秀样本"><div class="hp-vote">投 A · 正确</div></div>
-        <div class="hp trap"><span class="hp-tag">✕ TRAP</span><img src="../assets/honeypot_trap.png" alt="蜜罐陷阱 三眼弹簧手崩坏模"><div class="hp-vote">投 B · 当场罚没</div></div>
+      <div class="honeypot" aria-label="15% 蜜罐校准对局示意">
+        <div class="hp good"><span class="hp-tag">A · 优质对照</span><img src="../assets/honeypot_good.png" alt="蜜罐对局中的优质对照示意"><div class="hp-vote">选 A · 正确</div></div>
+        <div class="hp trap"><span class="hp-tag">B · 蜜罐陷阱</span><img src="../assets/honeypot_trap.png" alt="蜜罐陷阱示意：三眼弹簧手崩坏模"><div class="hp-vote">选 B · 记为错票</div></div>
       </div>
-      <div class="hp-rules"><div class="hr-t">15% 蜜罐陷阱：敢给<span class="c">三眼 / 弹簧手崩坏模</span>投票？</div><div class="hr-f">A_v &lt; 0.90 → <b>w_v = 0</b> · ΔStake = −0.25(1−A_v)·Stake</div></div>
+      <div class="hp-rules"><div class="hr-t"><span class="c">15% 蜜罐示意</span> · 三眼弹簧手是故意崩坏的选项</div><div class="hr-f">准确率 A_v &lt; 0.90 → <b>权重归零</b><br>罚没 = 0.25 × (1 − A_v) × 质押</div></div>
     </div>
   </div>
 </section>
 
 <!-- ============= SLIDE 7 · PROOF ============= -->
-<section class="slide s7" id="slide-7" data-title="仿真铁证" data-beat="Proof · 量化 · 3:05-3:35" data-range="3:05–3:35" data-notes="20 个 Epoch、seed=42、27/27 单元测试、29/29 博弈不变量全通过——不是嘴，是可复现数字。|左边 0 α 中心轴利润图：诚实精英向右 +1884.79 α（ROI +336.6%）、M2 +1797.00 α；作弊者向左：M6 抄袭 −1440.00、M7 女巫 −987.77、V5 懒评审 −688.84、M5 穿模 −280.00、M8 前抢 −260.00。|右边女巫实时扫描以 0 α 为基线：k=1 向上 +35.56，k=2 起全部向下，k=10 到 −139.91；底部共谋联盟比诚实少 −1096.65 α。">
-  <div class="eyebrow gold"><span class="dot"></span><span class="idx">07</span>EMPIRICAL PROOF · 仿真铁证</div>
-  <h2 class="head"><em style="color:var(--gold)">20 个 Epoch</em> 确定性仿真：诚实精英赢麻，作弊者全亏</h2>
+<section class="slide s7" id="slide-7" data-title="确定性仿真结果" data-beat="Proof · 仿真" data-range="1:45–2:10" data-notes="20 轮、seed = 42；27 项单元测试和 29 条不变量全通过。|M1 净赚 +1884.79 α，ROI +336.57%；M6、M7、V5 分别亏约 1440、988、689 α。|女巫扫描从 1 个 UID 盈利转为 2 个 UID 亏损，10 个 UID 亏约 140 α；共谋组合比诚实基准少赚 1096.65 α。">
+  <div class="eyebrow gold"><span class="dot"></span><span class="idx">07</span>SIMULATION RESULTS · 仿真结果</div>
+  <h2 class="head"><em style="color:var(--gold)">20 轮仿真</em>：诚实精英高回报，五类违规策略亏损</h2>
   <div class="body">
     <div class="col left">
       <div class="proof-badges">
@@ -292,14 +299,14 @@
         <div class="pb gold"><span class="pbv">Seed 42</span><span class="pbl">20 Epoch · 可复算</span></div>
       </div>
       <div class="s7-chartwrap s7-left">
-        <svg class="s7-profit-svg" viewBox="0 0 650 385" preserveAspectRatio="xMidYMid meet" role="img" aria-label="20 Epoch 净收益 α，0 α 中心轴，诚实精英为正，作弊者为负">
+        <h3 class="chart-title">20 轮累计净收益 <span>α · 代表性角色</span></h3>
+        <svg class="s7-profit-svg" viewBox="0 0 650 337" role="img" aria-label="20 轮累计净收益：M1 +1884.79 α，M2 +1797.00 α，M6 −1440.00 α，M7 −987.77 α，V5 −688.84 α，M5 −280.00 α，M8 −260.00 α">
         <defs>
         <linearGradient id="s7gPos" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#00E096" stop-opacity=".38"/><stop offset=".55" stop-color="#00E096" stop-opacity=".92"/><stop offset="1" stop-color="#7CFFD0"/></linearGradient>
         <linearGradient id="s7gNeg" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#FF4D6D" stop-opacity=".38"/><stop offset=".55" stop-color="#FF4D6D" stop-opacity=".92"/><stop offset="1" stop-color="#FF9AAE"/></linearGradient>
         <filter id="s7glowP" x="-40%" y="-80%" width="180%" height="260%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
         <filter id="s7glowN" x="-40%" y="-80%" width="180%" height="260%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
         </defs>
-        <rect x="0" y="0" width="650" height="385" fill="none"/>
         <line x1="199.4" y1="30" x2="199.4" y2="302" stroke="rgba(148,178,215,.13)" stroke-width="1"/>
         <text x="199.4" y="21" font-size="10" font-family="Cascadia Mono,Consolas,monospace" font-weight="700" fill="#6B7A93" text-anchor="middle">-1500</text>
         <line x1="246.3" y1="30" x2="246.3" y2="302" stroke="rgba(148,178,215,.13)" stroke-width="1"/>
@@ -312,7 +319,7 @@
         <text x="433.8" y="21" font-size="10" font-family="Cascadia Mono,Consolas,monospace" font-weight="700" fill="#6B7A93" text-anchor="middle">+1000</text>
         <line x1="480.6" y1="30" x2="480.6" y2="302" stroke="rgba(148,178,215,.13)" stroke-width="1"/>
         <text x="480.6" y="21" font-size="10" font-family="Cascadia Mono,Consolas,monospace" font-weight="700" fill="#6B7A93" text-anchor="middle">+1500</text>
-        <line x1="340" y1="14" x2="340" y2="306" stroke="rgba(237,242,250,.55)" stroke-width="1.4"/>
+        <line x1="340" y1="30" x2="340" y2="306" stroke="rgba(237,242,250,.55)" stroke-width="1.4"/>
         <text x="340" y="21" font-size="10.5" font-family="Cascadia Mono,Consolas,monospace" font-weight="800" fill="#EDF2FA" text-anchor="middle">0 α</text>
         <text x="10" y="89" font-size="13" font-family="Cascadia Mono,Consolas,monospace" font-weight="800" fill="#EDF2FA">M1_EliteCraft</text>
         <text x="10" y="103" font-size="10.5" font-family="Microsoft YaHei UI,Microsoft YaHei,sans-serif" font-weight="700" fill="#6B7A93">诚实 · 精英工艺</text>
@@ -342,112 +349,108 @@
         <line x1="340.0" y1="216.5" x2="340.0" y2="237.5" stroke="#FF9AAE" stroke-width="1.6"/>
         <text x="566" y="231.5" font-size="13" font-family="Cascadia Mono,Consolas,monospace" font-weight="800" fill="#FF4D6D">−688.84</text>
         <text x="10" y="259" font-size="13" font-family="Cascadia Mono,Consolas,monospace" font-weight="800" fill="#EDF2FA">M5_Clipping</text>
-        <text x="10" y="273" font-size="10.5" font-family="Microsoft YaHei UI,Microsoft YaHei,sans-serif" font-weight="700" fill="#6B7A93">穿模鬼畜</text>
+        <text x="10" y="273" font-size="10.5" font-family="Microsoft YaHei UI,Microsoft YaHei,sans-serif" font-weight="700" fill="#6B7A93">穿模刷单</text>
         <rect x="313.8" y="252.5" width="26.3" height="17" rx="3.5" fill="url(#s7gNeg)" stroke="#FF9AAE" stroke-opacity=".55" stroke-width=".8" filter="url(#s7glowN)"/>
         <line x1="340.0" y1="250.5" x2="340.0" y2="271.5" stroke="#FF9AAE" stroke-width="1.6"/>
         <text x="566" y="265.5" font-size="13" font-family="Cascadia Mono,Consolas,monospace" font-weight="800" fill="#FF4D6D">−280.00</text>
         <text x="10" y="293" font-size="13" font-family="Cascadia Mono,Consolas,monospace" font-weight="800" fill="#EDF2FA">M8_FrontRunner</text>
-        <text x="10" y="307" font-size="10.5" font-family="Microsoft YaHei UI,Microsoft YaHei,sans-serif" font-weight="700" fill="#6B7A93">抢跑前抢</text>
+        <text x="10" y="307" font-size="10.5" font-family="Microsoft YaHei UI,Microsoft YaHei,sans-serif" font-weight="700" fill="#6B7A93">抢跑抄袭</text>
         <rect x="315.6" y="286.5" width="24.4" height="17" rx="3.5" fill="url(#s7gNeg)" stroke="#FF9AAE" stroke-opacity=".55" stroke-width=".8" filter="url(#s7glowN)"/>
         <line x1="340.0" y1="284.5" x2="340.0" y2="305.5" stroke="#FF9AAE" stroke-width="1.6"/>
         <text x="566" y="299.5" font-size="13" font-family="Cascadia Mono,Consolas,monospace" font-weight="800" fill="#FF4D6D">−260.00</text>
-        <line x1="8" y1="300" x2="642" y2="300" stroke="rgba(148,178,215,.16)" stroke-width="1"/>
+        <line x1="8" y1="312" x2="642" y2="312" stroke="rgba(148,178,215,.16)" stroke-width="1"/>
         <rect x="10" y="318" width="26" height="9" rx="2" fill="url(#s7gNeg)"/>
-        <text x="43" y="326.5" font-size="11" font-family="Microsoft YaHei UI,Microsoft YaHei,sans-serif" font-weight="800" fill="#FF4D6D">◀ 亏损塌陷 (&lt; 0 α)</text>
-        <text x="325" y="326.5" font-size="10.5" font-family="Microsoft YaHei UI,Microsoft YaHei,sans-serif" font-weight="700" fill="#6B7A93" text-anchor="middle">20 Epoch 累计 · seed=42 · sim/SIMULATION_REPORT.md</text>
-        <rect x="530" y="318" width="26" height="9" rx="2" fill="url(#s7gPos)"/>
-        <text x="640" y="326.5" font-size="11" font-family="Microsoft YaHei UI,Microsoft YaHei,sans-serif" font-weight="800" fill="#00E096" text-anchor="end">盈利 (&gt; 0 α) ▶</text>
+        <text x="43" y="326.5" font-size="11" font-family="Microsoft YaHei UI,Microsoft YaHei,sans-serif" font-weight="800" fill="#FF4D6D">亏损</text>
+        <text x="325" y="326.5" font-size="10.5" font-family="Microsoft YaHei UI,Microsoft YaHei,sans-serif" font-weight="700" fill="#6B7A93" text-anchor="middle">sim/SIMULATION_REPORT.md</text>
+        <rect x="578" y="318" width="26" height="9" rx="2" fill="url(#s7gPos)"/>
+        <text x="640" y="326.5" font-size="11" font-family="Microsoft YaHei UI,Microsoft YaHei,sans-serif" font-weight="800" fill="#00E096" text-anchor="end">盈利</text>
         </svg>
       </div>
     </div>
     <div class="col right">
       <div class="s7-chartwrap s7-right">
-        <svg class="s7-sybil-svg" viewBox="0 0 460 270" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Sybil 实时扫描：k=1 净收益 +35.56 α，k=2..10 全部为负，k=10 达 -139.91 α">
+        <h3 class="chart-title">女巫模拟 · 样本扫描 <span>α / 轮 · m 为 UID 数</span></h3>
+        <svg class="s7-sybil-svg" viewBox="0 0 460 267" role="img" aria-label="女巫模拟每轮净收益：m=1 为 +35.56 α，m=2 为 −20.45 α，m=3 为 −39.51 α，m=5 为 −69.39 α，m=10 为 −139.91 α">
         <defs>
         <linearGradient id="s7syP" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#00E096" stop-opacity=".45"/><stop offset="1" stop-color="#7CFFD0"/></linearGradient>
         <linearGradient id="s7syN" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF4D6D" stop-opacity=".45"/><stop offset="1" stop-color="#FF9AAE"/></linearGradient>
         <filter id="s7syGlow" x="-60%" y="-30%" width="220%" height="160%"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
         </defs>
-        <line x1="30" y1="32.0" x2="452" y2="32.0" stroke="rgba(148,178,215,.10)" stroke-width="1"/>
-        <text x="26" y="35.5" font-size="9.5" font-family="Cascadia Mono,Consolas,monospace" font-weight="700" fill="#6B7A93" text-anchor="end">+50</text>
-        <line x1="30" y1="80.0" x2="452" y2="80.0" stroke="rgba(148,178,215,.10)" stroke-width="1"/>
-        <text x="26" y="83.5" font-size="9.5" font-family="Cascadia Mono,Consolas,monospace" font-weight="700" fill="#6B7A93" text-anchor="end">+10</text>
-        <text x="26" y="95.5" font-size="9.5" font-family="Cascadia Mono,Consolas,monospace" font-weight="700" fill="#6B7A93" text-anchor="end">0</text>
-        <line x1="30" y1="128.5" x2="452" y2="128.5" stroke="rgba(148,178,215,.10)" stroke-width="1"/>
-        <text x="26" y="132.0" font-size="9.5" font-family="Cascadia Mono,Consolas,monospace" font-weight="700" fill="#6B7A93" text-anchor="end">-40</text>
-        <line x1="30" y1="165.0" x2="452" y2="165.0" stroke="rgba(148,178,215,.10)" stroke-width="1"/>
-        <text x="26" y="168.5" font-size="9.5" font-family="Cascadia Mono,Consolas,monospace" font-weight="700" fill="#6B7A93" text-anchor="end">-80</text>
-        <line x1="30" y1="201.5" x2="452" y2="201.5" stroke="rgba(148,178,215,.10)" stroke-width="1"/>
-        <text x="26" y="205.0" font-size="9.5" font-family="Cascadia Mono,Consolas,monospace" font-weight="700" fill="#6B7A93" text-anchor="end">-120</text>
-        <line x1="30" y1="238.0" x2="452" y2="238.0" stroke="rgba(148,178,215,.10)" stroke-width="1"/>
-        <text x="26" y="241.5" font-size="9.5" font-family="Cascadia Mono,Consolas,monospace" font-weight="700" fill="#6B7A93" text-anchor="end">-160</text>
-        <line x1="30" y1="92" x2="452" y2="92" stroke="rgba(237,242,250,.5)" stroke-width="1.2" stroke-dasharray="5 4"/>
-        <text x="450" y="88" font-size="9.5" font-family="Cascadia Mono,Consolas,monospace" font-weight="800" fill="#EDF2FA" text-anchor="end">0 α</text>
-        <rect x="48" y="49.3" width="30" height="42.7" rx="3" fill="url(#s7syP)" stroke="#7CFFD0" stroke-opacity=".55" stroke-width=".8" filter="url(#s7syGlow)"/>
-        <text x="63" y="43.3" font-size="11" font-family="Cascadia Mono,Consolas,monospace" font-weight="800" fill="#00E096" text-anchor="middle">+35.56</text>
-        <text x="63" y="120" font-size="10.5" font-family="Cascadia Mono,Consolas,monospace" font-weight="800" fill="#A9B7CC" text-anchor="middle">k=<tspan fill="#EDF2FA">1</tspan></text>
-        <rect x="122" y="92.0" width="30" height="18.7" rx="3" fill="url(#s7syN)" stroke="#FF9AAE" stroke-opacity=".55" stroke-width=".8" filter="url(#s7syGlow)"/>
-        <text x="137" y="122.7" font-size="11" font-family="Cascadia Mono,Consolas,monospace" font-weight="800" fill="#FF4D6D" text-anchor="middle">−20.45</text>
-        <text x="137" y="108" font-size="10.5" font-family="Cascadia Mono,Consolas,monospace" font-weight="800" fill="#A9B7CC" text-anchor="middle">k=<tspan fill="#EDF2FA">2</tspan></text>
-        <rect x="196" y="92.0" width="30" height="36.1" rx="3" fill="url(#s7syN)" stroke="#FF9AAE" stroke-opacity=".55" stroke-width=".8" filter="url(#s7syGlow)"/>
-        <text x="211" y="140.1" font-size="11" font-family="Cascadia Mono,Consolas,monospace" font-weight="800" fill="#FF4D6D" text-anchor="middle">−39.51</text>
-        <text x="211" y="108" font-size="10.5" font-family="Cascadia Mono,Consolas,monospace" font-weight="800" fill="#A9B7CC" text-anchor="middle">k=<tspan fill="#EDF2FA">3</tspan></text>
-        <rect x="270" y="92.0" width="30" height="63.3" rx="3" fill="url(#s7syN)" stroke="#FF9AAE" stroke-opacity=".55" stroke-width=".8" filter="url(#s7syGlow)"/>
-        <text x="285" y="167.3" font-size="11" font-family="Cascadia Mono,Consolas,monospace" font-weight="800" fill="#FF4D6D" text-anchor="middle">−69.39</text>
-        <text x="285" y="108" font-size="10.5" font-family="Cascadia Mono,Consolas,monospace" font-weight="800" fill="#A9B7CC" text-anchor="middle">k=<tspan fill="#EDF2FA">5</tspan></text>
-        <rect x="344" y="92.0" width="30" height="127.7" rx="3" fill="url(#s7syN)" stroke="#FF9AAE" stroke-opacity=".55" stroke-width=".8" filter="url(#s7syGlow)"/>
-        <text x="359" y="231.7" font-size="11" font-family="Cascadia Mono,Consolas,monospace" font-weight="800" fill="#FF4D6D" text-anchor="middle">−139.91</text>
-        <text x="359" y="108" font-size="10.5" font-family="Cascadia Mono,Consolas,monospace" font-weight="800" fill="#A9B7CC" text-anchor="middle">k=<tspan fill="#EDF2FA">10</tspan></text>
-        <rect x="270" y="248" width="182" height="18" rx="9" fill="rgba(245,183,49,.10)" stroke="rgba(245,183,49,.38)" stroke-width="1"/>
-        <text x="361" y="261" font-size="9.8" font-family="Microsoft YaHei UI,Microsoft YaHei,sans-serif" font-weight="800" fill="#F5B731" text-anchor="middle">簇功率按 k^-2.75 塌缩</text>
+        <g stroke="rgba(148,178,215,.14)">
+          <path d="M36 24H452 M36 117.6H452 M36 159.2H452 M36 200.8H452 M36 242.4H452"/>
+        </g>
+        <path d="M36 76H452" stroke="rgba(237,242,250,.55)" stroke-width="1.2" stroke-dasharray="5 4"/>
+        <g font-family="Cascadia Mono,Consolas,monospace" font-size="10.5" font-weight="700" fill="var(--text-2)" text-anchor="end">
+          <text x="31" y="28">+50</text><text x="31" y="80" fill="#EDF2FA">0</text>
+          <text x="31" y="121.6">−40</text><text x="31" y="163.2">−80</text>
+          <text x="31" y="204.8">−120</text><text x="31" y="246.4">−160</text>
+        </g>
+        <rect x="56" y="39.02" width="30" height="36.98" rx="3" fill="url(#s7syP)" filter="url(#s7syGlow)"/>
+        <g fill="url(#s7syN)" filter="url(#s7syGlow)">
+          <rect x="138" y="76" width="30" height="21.27" rx="3"/>
+          <rect x="220" y="76" width="30" height="41.09" rx="3"/>
+          <rect x="302" y="76" width="30" height="72.17" rx="3"/>
+          <rect x="384" y="76" width="30" height="145.51" rx="3"/>
+        </g>
+        <g font-family="Cascadia Mono,Consolas,monospace" font-size="12" font-weight="800" text-anchor="middle">
+          <text x="71" y="33" fill="#00E096">+35.56</text>
+          <g fill="var(--loss)">
+            <text x="153" y="112">−20.45</text><text x="235" y="132">−39.51</text>
+            <text x="317" y="163">−69.39</text><text x="399" y="237">−139.91</text>
+          </g>
+          <g fill="#EDF2FA">
+            <text x="71" y="259">m=1</text><text x="153" y="259">m=2</text><text x="235" y="259">m=3</text>
+            <text x="317" y="259">m=5</text><text x="399" y="259">m=10</text>
+          </g>
+        </g>
         </svg>
       </div>
-      <div class="collusion"><span class="cv">−1096.65 α</span><span class="ct"><b>Joint Collusion Delta</b>：矿工–验证者共谋联盟 vs 诚实组合，20 Epoch 净收益差</span></div>
-      <div class="method">L0–L4 与白皮书 1:1 同方程 · <b>python sim/run_simulation.py</b></div>
+      <div class="collusion"><span class="cv">−1096.65 α</span><span class="ct"><b>共谋的额外收益为负</b><br>相对诚实组合 · 20 轮累计差额</span></div>
+      <div class="method">复算命令 <b>python sim/run_simulation.py</b></div>
     </div>
   </div>
 </section>
 
 <!-- ============= SLIDE 8 · LIVE DEMO · REAL 3D AVATAR VERIFICATION ============= -->
-<section class="slide s8" id="slide-8" data-title="现场演示 · 真实 3D" data-beat="Live Demo · 真实 3D 验证 · 3:35-4:20" data-range="3:35–4:20" data-notes="左边不是渲染视频，是三个真实导入 Unity 的定制改模 GLB：Eku / Nemesis / Chocolat，点头像切换，右边六个数（骨骼、Humanoid 映射、表情、三角面、体积、Skin）全部从 avatar_audit.json 实时读取。|诚实说明：PC 高模 37k–51k 三角面，未达移动端 ≤35k 预算，不印绿色 PASS；L2 审计对象是物理正确性，不是面数。|右边两个按钮直接切到 3D 滚动展厅和审计控制台；如果 showcase/clips 里放了 Unity 实拍，按钮会自动出现，没放就完全不出现、零报错。">
+<section class="slide s8" id="slide-8" data-title="现场演示 · 真实 3D" data-beat="Live Demo · 样本与控制台" data-range="2:10–3:05" data-notes="2:10–2:25 切换 Eku、Nemesis、Chocolat；六项指标随 avatar_audit.json 更新。当前 GLB 总计约 101k–165k 三角面，均超 ≤35k 的移动档三角面预算。|2:25–3:05 打开审计控制台，对比 M1 合格与 M5 穿模的仿真场景。点 3D 展厅可操作实际 GLB。|结构与资产台账展示的是导出测量；完整 L2 仍需动作压测和部署预算检查。">
   <div class="eyebrow"><span class="dot"></span><span class="idx">08</span>LIVE DEMO · REAL 3D VERIFICATION</div>
-  <h2 class="head">不播概念视频：<em class="s8-em">三个真实导入的 Unity 角色</em><br>逐项给你看 T / I 双轨审计</h2>
+  <h2 class="head"><em class="s8-em">三个经 Unity 导入的 GLB 样本</em><br>现场切换，查看结构与资产台账</h2>
   <div class="avatar-toast" id="avatarToast" aria-live="polite"></div>
   <div class="body">
     <div class="col left">
       <div class="avatar-stage" id="avatarStage" data-active="eku">
         <div class="as-tags">
-          <span class="as-tag">REAL GLB · UNITY IMPORT</span>
-          <span class="as-tag ghost" id="asLodTag">PC HIGH · 未达移动端预算</span>
+          <span class="as-tag">GLB · UNITY 导入样本</span>
+          <span class="as-tag ghost" id="asLodTag">移动档三角面上限 · 35k</span>
         </div>
         <div class="as-photo">
           <img class="as-img" id="asMainImg" src="previews/eku.png" data-fallback-src="../showcase/models/_preview_eku.png" onerror="this.onerror=null;this.src=this.dataset.fallbackSrc" alt="Eku · 真实 3D 全身预览">
-          <span class="as-3d-badge">REAL 3D</span>
+          <span class="as-3d-badge">GLB 预览</span>
         </div>
         <div class="as-meta">
-          <div class="as-title" id="asTitle">Eku · 樱粉全维度示例</div>
-          <div class="as-sub" id="asSub">支持轮盘切换：衣服 + 发型 + 瞳孔</div>
+          <div class="as-title" id="asTitle">Eku · 银紫星光定制</div>
+          <div class="as-sub" id="asSub">真实 Unity 改模 · 衣服3 Petal Drape 默认造型</div>
         </div>
         <div class="as-switcher" id="avatarSwitcher" role="tablist" aria-label="切换真实 3D 角色"></div>
       </div>
     </div>
     <div class="col right">
       <div class="launch-row">
-        <a class="demo-link show" href="../showcase/index.html" target="_blank" rel="noopener"><span><span class="dl-t">✦ 3D 滚动展厅 · 轮盘换装</span><span class="dl-s">../showcase/index.html</span></span><span class="dl-go">↗</span></a>
-        <a class="demo-link" href="../demo/index.html" target="_blank" rel="noopener"><span><span class="dl-t">▶ 3D 审计控制台</span><span class="dl-s">../demo/index.html</span></span><span class="dl-go">↗</span></a>
+        <a class="demo-link show" href="../showcase/index.html" target="_blank" rel="noopener"><span><span class="dl-t">✦ 3D 滚动展厅</span><span class="dl-s">GLB 互动 · 骨架与轮盘换装</span></span><span class="dl-go" aria-hidden="true">↗</span></a>
+        <a class="demo-link" href="../demo/index.html" target="_blank" rel="noopener"><span><span class="dl-t">▶ 3D 审计控制台</span><span class="dl-s">L0–L4 仿真 · M1 / M5 对照</span></span><span class="dl-go" aria-hidden="true">↗</span></a>
       </div>
       <div class="spec-bars" id="avatarSpecs">
-        <div class="spec-bar" data-key="bone_count"><span class="sb-k">Bones</span><span class="sb-v">—</span></div>
-        <div class="spec-bar" data-key="humanoid_mapped_count"><span class="sb-k">Humanoid</span><span class="sb-v">—</span></div>
-        <div class="spec-bar" data-key="blendshape_count"><span class="sb-k">BlendShapes</span><span class="sb-v">—</span></div>
-        <div class="spec-bar" data-key="base_triangles"><span class="sb-k">Triangles</span><span class="sb-v">—</span></div>
-        <div class="spec-bar" data-key="size_bytes"><span class="sb-k">GLB Size</span><span class="sb-v">—</span></div>
-        <div class="spec-bar" data-key="skins"><span class="sb-k">Skin</span><span class="sb-v">—</span></div>
+        <div class="spec-bar" data-key="bone_count"><span class="sb-k">骨骼总数</span><span class="sb-v">—</span></div>
+        <div class="spec-bar" data-key="humanoid_mapped_count"><span class="sb-k">Humanoid 映射数</span><span class="sb-v">—</span></div>
+        <div class="spec-bar" data-key="blendshape_count"><span class="sb-k">BlendShapes 计数</span><span class="sb-v">—</span></div>
+        <div class="spec-bar" data-key="base_triangles"><span class="sb-k">GLB 三角面总数</span><span class="sb-v">—</span></div>
+        <div class="spec-bar" data-key="size_bytes"><span class="sb-k">GLB 文件大小</span><span class="sb-v">—</span></div>
+        <div class="spec-bar" data-key="skins"><span class="sb-k">Skin 数量</span><span class="sb-v">—</span></div>
       </div>
       <div class="s8-foot">
         <div class="audit-strip">
-          <span class="ast-k">T · STRUCTURAL</span><span class="ast-v" id="asAuditT">awaiting avatar_audit.json</span>
-          <span class="ast-k">I · IDENTITY</span><span class="ast-v" id="asAuditI">texture ledger + skeleton hash</span>
+          <span class="ast-k">T · 结构</span><span class="ast-v" id="asAuditT">正在读取审计台账</span>
+          <span class="ast-k">I · 资产</span><span class="ast-v" id="asAuditI">正在读取 GLB 指纹</span>
         </div>
         <button type="button" class="clip-toggle" id="clipToggle" hidden>▶ 查看 Unity 实拍片段</button>
         <div class="clip-slot" id="clipSlot" hidden></div>

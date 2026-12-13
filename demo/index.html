@@ -4,27 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AnimaRig 灵骨子网 · 真实 3D 骨骼审计</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230B0C10'/%3E%3Ccircle cx='16' cy='16' r='6' fill='none' stroke='%23EED8B5' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body data-avatar-palette="custom">
 <div id="app">
   <header class="topbar">
-    <div class="brand">
+    <a class="brand" href="../index.html" aria-label="返回 AnimaRig 入口">
       <div class="tau" aria-hidden="true"><span>τ</span></div>
       <div class="brand-text"><b>AnimaRig</b><span>灵骨子网</span></div>
-    </div>
+    </a>
     <div class="status-pill" id="statusPill"><i class="dot ok"></i><code>41/41/18 dTAO</code><em>·</em><code>27/27 Tests</code><em>·</em><code class="mint">Offline Ready</code></div>
-    <nav class="tabs" role="tablist">
-      <button class="tab active" data-stage="3d" role="tab">真实 3D 骨骼审计</button>
-      <button class="tab" data-stage="sim" role="tab">20-Epoch 仿真看板</button>
-      <button class="tab" data-stage="tau" role="tab">Tau-HQ 参考图（2D）</button>
+    <nav class="tabs" role="tablist" aria-label="演示视图">
+      <button class="tab active" data-stage="3d" role="tab" aria-label="真实 3D 骨骼审计"><span>真实 3D 骨骼审计</span><span class="short-tab">3D 审计</span></button>
+      <button class="tab" data-stage="sim" role="tab" aria-label="20-Epoch 仿真看板"><span>20-Epoch 仿真看板</span><span class="short-tab">20-Epoch</span></button>
+      <button class="tab" data-stage="tau" role="tab" aria-label="Tau-HQ 参考图（2D）"><span>Tau-HQ 参考图（2D）</span><span class="short-tab">Tau-HQ 2D</span></button>
     </nav>
     <div class="top-links"><a class="pitch-link" href="../pitch/slides.html" title="打开路演幻灯片">路演 Slides ↗</a><a class="portal-link" href="../showcase/index.html" title="打开 3D 展厅">3D 展厅 ↗</a></div>
   </header>
 
   <main class="workbench">
     <aside class="col-left">
-      <section class="panel">
+      <section class="panel objects">
         <h2 class="panel-title"><span class="ic mint"></span>3D 验收对象 <small id="availCount">读取 avatar_audit.json…</small></h2>
         <div class="avatar-cards" id="avatarCards">
           <div class="avatar-loading">正在读取 <code>../showcase/models/avatar_audit.json</code> …</div>
@@ -35,8 +36,19 @@
         </div>
       </section>
 
-      <section class="panel">
-        <h2 class="panel-title"><span class="ic gold"></span>只读导入本地 Unity 改模素材 <small>内存验收</small></h2>
+      <section class="panel meas" id="measPanel">
+        <h2 class="panel-title"><span class="ic gold"></span>GLB 实测 <small id="measHint">等待载入</small></h2>
+        <ul class="kv" id="measList">
+          <li><span>状态</span><b>等待载入…</b></li>
+        </ul>
+        <div class="meas-foot" id="measFoot">
+          <div><span>声明（manifest）</span><b id="measDecl">—</b></div>
+          <div><span>实测（loaded GLB）</span><b id="measReal">—</b></div>
+        </div>
+        <div class="morph-groups" id="morphGroups"></div>
+      </section>
+      <section class="panel imports">
+        <h2 class="panel-title"><span class="ic gold"></span>导入本地素材 <small>只读 · 不上传</small></h2>
         <div class="dropzone" id="dropzone" tabindex="0">
           <b>拖拽到此处</b>
           <span>站内 3D：<code>.vrm</code> <code>.glb</code> <code>.gltf</code><br>录制/截图：<code>.mp4</code> <code>.webm</code> <code>.gif</code> <code>.png</code> <code>.jpg</code></span>
@@ -51,7 +63,7 @@
           </div>
         </div>
         <div class="dz-note"><code id="modelInfo">未加载本地模型</code></div>
-        <button class="btn ghost full" id="btnReset">↺ 恢复内置真实 3D 验收</button>
+        <button class="btn ghost full" id="btnReset">↺ 恢复默认演示</button>
         <input type="file" id="fileModel" accept=".vrm,.glb,.gltf,model/gltf-binary,model/gltf+json" hidden>
         <input type="file" id="filePass" accept=".mp4,.webm,.gif,.png,.jpg,.jpeg" hidden>
         <input type="file" id="fileFail" accept=".mp4,.webm,.gif,.png,.jpg,.jpeg" hidden>
@@ -60,6 +72,9 @@
 
     <section class="col-center">
       <div class="stage" data-stage-view="3d">
+        <div class="model-notice" id="modelNotice" role="status" hidden>
+          <span id="noticeText"></span><button id="noticeImport">导入 .glb / .vrm</button>
+        </div>
         <div class="stage-toolbar">
           <div class="av-identity">
             <span class="av-kicker" id="avSource">AVATAR_0 · GLB</span>
@@ -75,6 +90,7 @@
             <button class="tool" id="btnSpin" title="360° 转台">转台</button>
             <button class="tool" id="btnFit" title="重设视角">Fit</button>
             <button class="tool" data-view="mechanism" title="切换 2D 机制动画演示">机制动画</button>
+            <button class="tool" data-view="3d" title="切回真实 3D 骨骼审计" hidden>返回 3D</button>
           </div>
         </div>
 
@@ -83,20 +99,8 @@
           <canvas id="stageAvatar" aria-label="真实 GLB 角色渲染"></canvas>
           <canvas id="stage3d" aria-label="机制舞台备份缓冲" hidden></canvas>
           <div class="hud scenario-chrome">
-            <div class="scn-switch" id="scnSwitch" role="tablist" aria-label="机制场景">
-              <span class="scn-kicker">机制场景</span>
-              <button class="scn active" data-scn="M1_EliteCraft" title="键 1"><span class="ok">✓</span>M1 诚实</button>
-              <button class="scn" data-scn="M5_ClippingLazy" title="键 2"><span class="bad">✕</span>M5 穿模</button>
-              <button class="scn" data-scn="M6_Plagiarist" title="键 3"><span class="bad">✕</span>M6 搬运</button>
-              <button class="scn" data-scn="M7_SybilFarm" title="键 4"><span class="bad">✕</span>M7 洗稿</button>
-              <button class="scn" data-scn="V5_LazyRandom" title="键 5"><span class="bad">✕</span>V5 评审</button>
-            </div>
             <div class="scenario-hud" id="hudVenue"></div>
             <div class="scenario-metrics" id="hudMetrics"></div>
-            <div class="stage-tools view-tools scenario-tools">
-              <button class="tool" data-view="3d" title="切回真实 3D 头像画面">3D 主视图</button>
-              <button class="tool" data-view="mechanism" title="切到 2D 机制观测画面">机制画面</button>
-            </div>
           </div>
           <div class="av-hud">
             <div class="av-badges" id="avBadges">
@@ -109,10 +113,10 @@
             </div>
           </div>
           <div class="hud" id="motionBar">
-            <button class="mv" data-motion="idle">Idle 待机</button>
-            <button class="mv" data-motion="sprint">Sprint &amp; Jump 跑跳</button>
-            <button class="mv" data-motion="spin">360° Spin 旋转</button>
-            <button class="mv" data-motion="dance">Dance 宅舞挥剑</button>
+            <button class="mv" data-motion="idle">待机</button>
+            <button class="mv" data-motion="sprint">跑跳</button>
+            <button class="mv" data-motion="spin">旋转</button>
+            <button class="mv" data-motion="dance">宅舞</button>
             <button class="mv play" id="btnPlay" title="Space">❚❚</button>
           </div>
           <div class="model-legend" id="modelLegend" hidden></div>
@@ -129,13 +133,13 @@
 
 
         <div class="labbar" id="labbar">
-          <button class="lab-toggle" id="labToggle" title="展开/收起（C）">Live Threshold Lab <kbd>C</kbd><i id="labChev">▲</i></button>
+          <button class="lab-toggle" id="labToggle" aria-expanded="false" aria-controls="labBody" title="展开/收起（C）">Live Threshold Lab <kbd>C</kbd><i id="labChev">▲</i></button>
           <div class="lab-body" id="labBody">
-            <label>ρ_clip<input type="range" id="sClip" min="0" max="4" step="0.05" value="0.1"></label><output id="oClip">0.10%</output>
-            <label>Triangles T<input type="range" id="sTri" min="15" max="40" step="0.5" value="22.4"></label><output id="oTri">22.4k</output>
+            <label>ρ_clip<input type="range" id="sClip" min="0" max="8" step="0.05" value="0.1"></label><output id="oClip">0.10%</output>
+            <label>Triangles T<input type="range" id="sTri" min="15" max="40" step="0.1" value="22.4"></label><output id="oTri">22.4k</output>
             <label>Sybil m<input type="range" id="sSyb" min="1" max="10" step="1" value="1"></label><output id="oSyb">1</output>
             <div class="lab-scores">
-              <span>G_phys <b id="rG">1</b></span><span>Q_tech <b id="rQt">0.9275</b></span><span>Φ_sybil <b id="rPhi">1.0000</b></span><span>S_i <b id="rS">0.7789</b></span><span>Epoch α <b id="oRew" class="mint">+121.20</b></span>
+              <span>G_all <b id="rG">1</b></span><span>Q_tech <b id="rQt">0.9275</b></span><span>Φ_sybil <b id="rPhi">1.0000</b></span><span>S_i <b id="rS">0.7789</b></span><span>单轮奖励 <b id="oRew" class="mint">+121.20</b></span>
             </div>
           </div>
         </div>
@@ -162,7 +166,7 @@
         </div>
         <div class="tau-grid">
           <div class="tau-video panelish">
-            <video id="tauVideo" src="../assets/tau_hq_showcase.mp4" loop muted autoplay playsinline></video>
+            <video id="tauVideo" src="../assets/tau_hq_showcase.mp4" loop muted playsinline preload="none" poster="../assets/tau_hq_hero.png"></video>
             <div class="tau-video-hud">
               <span class="lbl">2D 概念参考 · AI 生成图序列</span>
               <span>Tau-HQ Concept Reel · 1280×720</span>
@@ -184,32 +188,24 @@
           <img src="../assets/tau_hq_hero.png" id="heroThumb" alt="Tau-HQ 2D 概念主视觉" title="点击放大">
           <div class="tau-copy">
             <h3>Tau-HQ · 塔奥·灵骨姬 <small>2D 概念参考 / Prompt 目标</small></h3>
-            <p>这是生成式概念图与 Prompt 目标，用于说明希望达到的视觉方向；<b>不是</b>可播放的 3D 骨架资产。<br>真实的骨骼 / BlendShape / 三角面验收请看左侧「真实 3D 骨骼审计」中加载的实际 <code>.glb</code>。</p>
+            <p>这是生成式概念图与 Prompt 目标，用于说明希望达到的视觉方向；<b>不是</b>可播放的 3D 骨架资产。<br>真实的骨骼 / BlendShape / 三角面验收请看「真实 3D 骨骼审计」中加载的实际 <code>.glb</code>。</p>
           </div>
         </div>
       </div>
     </section>
 
     <aside class="col-right">
-      <section class="panel meas" id="measPanel">
-        <h2 class="panel-title"><span class="ic gold"></span>实测验收数据 <small id="measHint">来自加载的 GLB</small></h2>
-        <ul class="kv" id="measList">
-          <li><span>状态</span><b>等待载入…</b></li>
-        </ul>
-        <div class="meas-foot" id="measFoot">
-          <div><span>声明（manifest）</span><b id="measDecl">—</b></div>
-          <div><span>实测（loaded GLB）</span><b id="measReal">—</b></div>
-        </div>
-        <div class="morph-groups" id="morphGroups"></div>
-      </section>
       <section class="panel pipeline">
-        <h2 class="panel-title"><span class="ic mint"></span>L0–L4 无头审计流水线 <small>点选或按 1–5</small></h2>
-        <div class="pipe-scns" role="tablist" aria-label="快速切换审计场景">
+        <h2 class="panel-title"><span class="ic mint"></span>L0–L4 审计流水线 <small>仿真场景 · 1–5</small></h2>
+        <div class="pipe-scns" role="group" aria-label="快速切换审计场景">
           <button class="scn active" data-scn="M1_EliteCraft" title="键 1"><span class="ok">✓</span>M1 诚实</button>
           <button class="scn" data-scn="M5_ClippingLazy" title="键 2"><span class="bad">✕</span>M5 穿模</button>
           <button class="scn" data-scn="M6_Plagiarist" title="键 3"><span class="bad">✕</span>M6 搬运</button>
           <button class="scn" data-scn="M7_SybilFarm" title="键 4"><span class="bad">✕</span>M7 洗稿</button>
           <button class="scn" data-scn="V5_LazyRandom" title="键 5"><span class="bad">✕</span>V5 评审</button>
+        </div>
+        <div class="verdict" id="verdict" role="status" aria-live="polite" aria-atomic="true">
+          <strong id="gateResult"></strong><span id="gateDetail"></span>
         </div>
         <ul id="pipeline"></ul>
       </section>
@@ -218,7 +214,7 @@
         <div class="log" id="log"></div>
       </section>
       <section class="panel formula">
-        <h2 class="panel-title"><span class="ic mint"></span>复合评分 <small>即时代入</small></h2>
+        <h2 class="panel-title"><span class="ic mint"></span>复合评分 <small id="scorePeriod">20 轮累计</small></h2>
         <div class="eq">S<sub>i</sub> = G<sub>all</sub> · Φ<sub>sybil</sub> · (0.45·Q<sub>tech</sub> + 0.25·Q<sub>sem</sub> + 0.30·Q<sub>aes</sub>)</div>
         <div class="subst" id="formulaSubst"></div>
         <div class="fnum">
@@ -229,7 +225,7 @@
         </div>
       </section>
       <section class="panel emission">
-        <h2 class="panel-title"><span class="ic gold"></span>Epoch 发射分布 <small>1000 α · 41/41/18</small></h2>
+        <h2 class="panel-title"><span class="ic gold"></span>第 1 轮发射分布 <small>1000 α · 41/41/18</small></h2>
         <div class="em-bar"><i class="em-miner" style="width:41%"></i><i class="em-val" style="width:41%"></i><i class="em-tre" style="width:18%"></i></div>
         <div class="em-legend"><span class="mint">Miner 410 α</span><span>Validator 410 α</span><span class="gold">Treasury 180 α</span></div>
         <div class="em-rows" id="emRows"></div>
@@ -252,7 +248,7 @@
 <script src="charts.js"></script>
 <script src="../showcase/chocolat_cuff_motion.js"></script>
 <script src="../showcase/eku_hand_pose.js?v=unity-idle"></script>
-<script src="viewer.js?v=20261212-eku-hands&amp;nemesis=relaxed-bind&amp;chrono=material"></script>
+<script src="viewer.js?v=20261212-eku-hands&amp;nemesis=relaxed-bind&amp;chrono=horizontal"></script>
 <script src="app.js"></script>
 </body>
 </html>

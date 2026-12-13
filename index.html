@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>AnimaRig 灵骨子网 · Master Launch Portal</title>
-<meta name="description" content="AnimaRig 灵骨子网 · 3D 滚动艺术展厅 / 矿工验证者审核控制台 / Ideathon 路演 PPT · 100% 离线本地运行">
+<meta name="description" content="AnimaRig 灵骨子网 · 可驱动 3D 角色的生产与验证 · Ideathon 路演、交互审计和六幕展厅">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230B0C10'/%3E%3Ccircle cx='16' cy='16' r='6' fill='none' stroke='%23EED8B5' stroke-width='2'/%3E%3C/svg%3E">
 <style>
   *, *::before, *::after { box-sizing: border-box; }
@@ -15,7 +15,7 @@
     --panel-2: #14161d;
     --ink: #F2EFEA;
     --dim: #B6B2C4;
-    --faint: #7A7789;
+    --faint: #9A99AD;
     --line: rgba(226,228,255,.09);
     --line-strong: rgba(226,228,255,.16);
     --lav: #C9C3E8;
@@ -49,7 +49,7 @@
   a { color: inherit; }
   .mono { font-family: "Cascadia Code", Consolas, "SFMono-Regular", Menlo, monospace; }
 
-  .shell { position: relative; z-index: 1; width: min(1240px, 100%); margin: 0 auto; padding: 30px clamp(20px, 4vw, 56px) 40px; }
+  .shell { position: relative; z-index: 1; width: min(1480px, 100%); margin: 0 auto; padding: 30px clamp(20px, 4vw, 56px) 40px; }
 
   /* ---------- top bar ---------- */
   .topbar { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
@@ -75,7 +75,7 @@
   @media (prefers-reduced-motion: reduce) { .pulse { animation: none; } html { scroll-behavior: auto; } }
 
   /* ---------- hero ---------- */
-  .hero { display: grid; grid-template-columns: minmax(0,1.05fr) minmax(0,.95fr); gap: clamp(28px, 5vw, 64px); align-items: end; margin-top: clamp(30px, 4.6vh, 56px); }
+  .hero { display: grid; grid-template-columns: minmax(0,.88fr) minmax(0,1.12fr); gap: clamp(28px, 4vw, 64px); align-items: center; margin-top: clamp(30px, 4.6vh, 56px); }
   .kick { display: inline-flex; align-items: center; gap: 10px; font-size: 10px; letter-spacing: .3em; text-transform: uppercase; color: var(--gold); }
   .kick i { width: 22px; height: 1px; background: linear-gradient(90deg, var(--gold), transparent); display: inline-block; }
   h1 {
@@ -89,7 +89,7 @@
   .lede { margin: 18px 0 0; max-width: 50ch; font-size: clamp(13px, 1.1vw, 15px); line-height: 1.78; color: var(--dim); }
   .lede em { font-style: normal; color: var(--ink); font-weight: 550; }
   .lede .tag { color: var(--rose); }
-  .proof { margin-top: 24px; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: linear-gradient(165deg, rgba(20,22,29,.9), rgba(13,14,19,.9)); }
+  .proof { margin-top: 0; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: linear-gradient(165deg, rgba(20,22,29,.9), rgba(13,14,19,.9)); }
   .proof-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line);
     font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--faint); }
   .proof-head b { color: var(--gold); font-weight: 500; letter-spacing: .16em; }
@@ -97,7 +97,7 @@
   .avatars { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 1px; background: var(--line); }
   .av { position: relative; padding: 14px 14px 13px; background: var(--panel); }
   .av figure {
-    margin: 0; height: clamp(150px, 17vw, 196px); display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); border-radius: 12px; overflow: hidden;
+    margin: 0; height: clamp(156px, 20vh, 236px); display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); border-radius: 12px; overflow: hidden;
     background:
       radial-gradient(80% 70% at 50% 30%, color-mix(in srgb, var(--a, #C9C3E8) 16%, transparent), transparent 70%),
       #0B0C10;
@@ -123,7 +123,7 @@
   .section-head { margin: clamp(34px, 5vh, 54px) 0 14px; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
   .section-head h2 { margin: 0; font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: var(--faint); font-weight: 500; }
   .section-head span { font-size: 10.5px; color: var(--faint); }
-  .cards { display: grid; grid-template-columns: 1.35fr 1fr 1fr; gap: 14px; }
+  .cards { display: grid; grid-template-columns: 1fr 1.08fr 1fr; gap: 14px; }
   .card {
     --a: #C9C3E8;
     position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 26px;
@@ -143,16 +143,17 @@
   .card:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--a) 38%, transparent); box-shadow: 0 34px 70px -40px color-mix(in srgb, var(--a) 45%, #000); }
   .card:hover::before { opacity: 1; }
   .card:focus-visible { outline: 2px solid var(--a); outline-offset: 3px; }
-  .card.flagship { background: linear-gradient(168deg, #171a22, #0E1015 82%); }
+  .card.flagship { border-color: #77e7c14d; background: radial-gradient(ellipse at top right, #22423b70, transparent 80%), linear-gradient(168deg, #151f21, #0E1015 82%); }
   .card-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .idx { font-size: 10px; letter-spacing: .22em; color: var(--faint); }
   .idx b { color: var(--a); font-weight: 600; }
   .badge { font-size: 9.5px; letter-spacing: .18em; text-transform: uppercase; padding: 4px 9px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--a) 34%, transparent); color: var(--a); }
-  .card h3 { margin: 0; font-size: 19px; font-weight: 600; letter-spacing: -.01em; line-height: 1.32; }
+  .card h3 { margin: 0; font-size: clamp(20px,1.55vw,25px); font-weight: 600; letter-spacing: -.01em; line-height: 1.32; }
   .card.flagship h3 { font-size: clamp(22px, 2.1vw, 27px); }
-  .card p { margin: 8px 0 0; font-size: 12px; line-height: 1.68; color: var(--dim); max-width: 40ch; }
-  .card-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-  .path { font-size: 10px; color: var(--faint); letter-spacing: .02em; }
+  .card p { margin: 8px 0 0; font-size: 13px; line-height: 1.68; color: var(--dim); max-width: 40ch; }
+  .card-foot { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
+  .av figure a { min-width: 0; min-height: 0; }
+  .av figure a:focus-visible { outline: 2px solid var(--a); outline-offset: -3px; }
   .go { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--a); }
   .go svg { transition: transform .35s cubic-bezier(.16,1,.3,1); }
   .card:hover .go svg { transform: translateX(3px); }
@@ -179,17 +180,41 @@
 
   /* ---------- responsive ---------- */
   @media (max-width: 1080px) {
-    .hero { grid-template-columns: 1fr; align-items: start; }
-    .cards { grid-template-columns: 1fr 1fr; }
-    .card.flagship { grid-column: 1 / -1; }
+    .hero { grid-template-columns: minmax(0,1fr); align-items: start; }
+    .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .card { padding: 16px; }
+    .card-top .badge { display: none; }
     .links { grid-template-columns: 1fr; }
   }
   @media (max-width: 720px) {
-    .avatars { grid-template-columns: 1fr; }
-    .av { display: grid; grid-template-columns: 128px 1fr; gap: 14px; align-items: center; }
-    .av figure { height: 150px; grid-row: 1 / span 3; }
-    .cards { grid-template-columns: 1fr; }
-    .topbar { flex-wrap: wrap; }
+    .shell { padding: 16px clamp(14px,4vw,24px) 28px; }
+    .brand { gap: 8px; }
+    .brand span, .av .sub, .card p, .section-head span, .proof-head .src { display: none; }
+    .status { padding: 7px 9px; letter-spacing: 0; font-size: 10px; }
+    .hero { margin-top: 25px; gap: 18px; }
+    .kick { font-size: 9px; letter-spacing: .19em; }
+    h1 { font-size: clamp(41px,12vw,62px); margin-top: 10px; }
+    h1 small { display: inline-block; margin: 0 0 0 12px; font-size: 14px; letter-spacing: .07em; }
+    .lede { margin-top: 12px; font-size: 13px; line-height: 1.6; }
+    .proof-head { padding: 8px 12px; }
+    .proof-head::after { content: '3 个角色 · 只读审计'; letter-spacing: 0; }
+    .av { padding: 6px 5px 9px; }
+    .av figure { height: clamp(98px,13vh,132px); border-radius: 9px; }
+    .av h3 { justify-content: center; font-size: 12px; margin-top: 6px; }
+    .av .stats { margin: 6px auto 0; max-width: 112px; flex-direction: column; gap: 2px; }
+    .av .stats span { font-size: 10px; padding: 1px 3px; border: 0; display: flex; justify-content: space-between; letter-spacing: 0; }
+    .proof-foot { gap: 8px; justify-content: space-between; padding: 8px 10px; }
+    .proof-foot span:first-child, .proof-foot span:last-child { display: none; }
+    .section-head { margin: 20px 0 9px; }
+    .cards { grid-template-columns: 1fr; gap: 8px; }
+    .card { min-height: 70px; display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 4px; padding: 11px 15px; border-radius: 14px; }
+    .card-foot { grid-column: 2; grid-row: 1 / 3; }
+    .card h3, .card.flagship h3 { font-size: 17px; }
+    .card-top .idx { font-size: 9px; }
+    .foot { margin-top: 22px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .av figure img, .card, .go svg { transition: none; }
   }
   /* 1280x720 laptop: keep hero + cards above the fold */
   @media (min-width: 1000px) and (max-height: 760px) {
@@ -199,13 +224,13 @@
     h1 { font-size: clamp(44px, 5vw, 62px); }
     h1 small { margin-top: 8px; }
     .lede { margin-top: 10px; line-height: 1.6; font-size: 12.5px; }
-    .proof { margin-top: 14px; }
-    .av figure { height: 128px; }
+    .proof { margin-top: 0; }
+    .av figure { height: 146px; }
     .av .sub { min-height: 0; }
     .section-head { margin: 22px 0 10px; }
     .card { min-height: 176px; padding: 18px 20px 16px; gap: 14px; }
     .card h3, .card.flagship h3 { font-size: 18px; }
-    .card p { font-size: 11px; line-height: 1.55; margin-top: 5px; }
+    .card p { font-size: 12px; line-height: 1.55; margin-top: 5px; }
     .foot { margin-top: 20px; }
   }
 </style>
@@ -225,19 +250,17 @@
     </div>
     <div class="status" id="status" data-state="loading" role="status" aria-live="polite">
       <span class="pulse" aria-hidden="true"></span>
-      <span id="status-text">Auditing avatars…</span>
+      <span id="status-text">读取审计数据…</span>
     </div>
   </header>
 
   <main>
     <section class="hero" aria-labelledby="title">
       <div>
-        <div class="kick"><i aria-hidden="true"></i> Master Launch Portal · 100% Offline</div>
+        <div class="kick"><i aria-hidden="true"></i> Bittensor · Ideathon 2026</div>
         <h1 id="title">AnimaRig<small>灵 骨 子 网</small></h1>
-        <p class="lede"><em>Not Images — Game-Ready Souls.</em><br>
-          去中心化二次元 3D 角色生产与自动化物理验证子网：<span class="tag">L0–L4</span> 五级漏斗审计、
-          <span class="tag">Commit-Reveal</span> 反抄袭、真实 GLB 角色与可复算激励。<br>
-          从下方任一入口进入现场展演。</p>
+        <p class="lede"><em>让每个可驱动 3D 角色，都有一份可复核的验收报告。</em><br>
+          矿工提交模型，验证者通过 <span class="tag">L0–L4</span> 五级审计检查原创性、穿模和动作表现，再按质量分配奖励。</p>
       </div>
 
       <aside class="proof" aria-label="真实角色审计证据">
@@ -247,69 +270,51 @@
         </div>
         <div class="avatars" id="avatars">
           <article class="av" style="--a:#B996FF">
-            <figure><a href="showcase/index.html?avatar=chocolat" tabindex="-1" aria-hidden="true"><img src="pitch/previews/chocolat.png" alt="Chocolat · 真实定制化 3D 角色预览" width="512" height="768" loading="eager" decoding="async"></a></figure>
+            <figure><a href="showcase/index.html?avatar=chocolat"><img src="pitch/previews/chocolat.png" alt="Chocolat · 真实定制化 3D 角色预览" width="512" height="768" loading="eager" decoding="async"></a></figure>
             <h3><span class="swatch" aria-hidden="true"></span>Chocolat</h3>
             <p class="sub">真实 Unity 改模 · 4 项眼型烘焙与高跟鞋默认造型</p>
-            <div class="stats"><span>骨骼 <b class="v-bones">419</b></span><span>形态键 <b class="v-blend">225</b></span><span>三角面 <b class="v-tris">124.8k</b></span></div>
+            <div class="stats"><span>骨骼 <b class="v-bones">419</b></span><span>形态键 <b class="v-blend">225</b></span><span>三角面 <b class="v-tris">124,832</b></span></div>
           </article>
           <article class="av" style="--a:#F4A6B8">
-            <figure><a href="showcase/index.html?avatar=eku" tabindex="-1" aria-hidden="true"><img src="pitch/previews/eku.png" alt="Eku · 真实定制化 3D 角色预览" width="512" height="768" loading="eager" decoding="async"></a></figure>
+            <figure><a href="showcase/index.html?avatar=eku"><img src="pitch/previews/eku.png" alt="Eku · 真实定制化 3D 角色预览" width="512" height="768" loading="eager" decoding="async"></a></figure>
             <h3><span class="swatch" aria-hidden="true"></span>Eku</h3>
             <p class="sub">真实 Unity 改模 · 衣服3 Petal Drape 默认造型</p>
-            <div class="stats"><span>骨骼 <b class="v-bones">361</b></span><span>形态键 <b class="v-blend">24</b></span><span>三角面 <b class="v-tris">165.3k</b></span></div>
+            <div class="stats"><span>骨骼 <b class="v-bones">361</b></span><span>形态键 <b class="v-blend">24</b></span><span>三角面 <b class="v-tris">165,349</b></span></div>
           </article>
           <article class="av" style="--a:#E05263">
-            <figure><a href="showcase/index.html?avatar=nemesis" tabindex="-1" aria-hidden="true"><img src="pitch/previews/nemesis.png" alt="Nemesis · 真实定制化 3D 角色预览" width="512" height="768" loading="eager" decoding="async"></a></figure>
+            <figure><a href="showcase/index.html?avatar=nemesis"><img src="pitch/previews/nemesis.png" alt="Nemesis · 真实定制化 3D 角色预览" width="512" height="768" loading="eager" decoding="async"></a></figure>
             <h3><span class="swatch" aria-hidden="true"></span>Nemesis</h3>
             <p class="sub">真实 Unity 改模 · 时钟光环与 RE216 女仆造型</p>
-            <div class="stats"><span>骨骼 <b class="v-bones">374</b></span><span>形态键 <b class="v-blend">0</b></span><span>三角面 <b class="v-tris">101.3k</b></span></div>
+            <div class="stats"><span>骨骼 <b class="v-bones">374</b></span><span>形态键 <b class="v-blend">0</b></span><span>三角面 <b class="v-tris">101,320</b></span></div>
           </article>
                 </div>
         <div class="proof-foot" id="proof-foot">
-          <span>Humanoid <b id="sum-humanoid">155 / 165</b></span>
+          <span>Humanoid 映射 <b id="sum-humanoid">155</b></span>
           <span>骨骼合计 <b id="sum-bones">1,154</b></span>
-          <span>Morph Targets <b id="sum-morph">273</b></span>
+          <span>形态键合计 <b id="sum-morph">249</b></span>
           <span>只读审计 <b id="sum-readonly">true</b></span>
         </div>
         <p class="fallback-note" id="fallback-note"></p>
       </aside>
     </section>
 
-    <div class="section-head"><h2>Enter the Subnet</h2><span>三个现场体验 · 全部离线运行</span></div>
+    <div class="section-head"><h2>Enter the Subnet</h2><span>路演 · 交互审计 · 角色展厅</span></div>
 
     <section class="cards" aria-label="入口卡片">
-      <a class="card flagship" href="showcase/index.html" style="--a:#EED8B5">
-        <div class="card-top"><span class="idx"><b>01</b> / 主秀</span><span class="badge">Flagship</span></div>
-        <div>
-          <h3>3D 滚动艺术展厅（旗舰演示）</h3>
-          <p>真实 GLB 角色 · 6 幕电影镜头推拉 · VRChat 轮盘变装 · 20 Epoch 激励全景。</p>
-        </div>
-        <div class="card-foot">
-          <span class="path mono">showcase/index.html</span>
-          <span class="go">进入展演 <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        </div>
+      <a class="card" href="pitch/slides.html" style="--a:#EED8B5">
+        <div class="card-top"><span class="idx"><b>01</b> / Pitch</span><span class="badge">路演</span></div>
+        <div><h3>10 页路演 PPT</h3><p>从用户需求、角色生产到代币分配，沿着十页讲清灵骨子网。</p></div>
+        <div class="card-foot"><span class="go">开始放映 <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8h11M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
       </a>
-      <a class="card" href="demo/index.html" style="--a:#C9C3E8">
-        <div class="card-top"><span class="idx"><b>02</b> / Demo</span><span class="badge">Interactive</span></div>
-        <div>
-          <h3>3D 矿工/验证者审核控制台</h3>
-          <p>L0–L4 流水线、作弊原型对抗与逐 Epoch 结算曲线的可交互沙盘。</p>
-        </div>
-        <div class="card-foot">
-          <span class="path mono">demo/index.html</span>
-          <span class="go">打开控制台 <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        </div>
+      <a class="card flagship" href="demo/index.html" style="--a:#77E7C1">
+        <div class="card-top"><span class="idx"><b>02</b> / Live demo</span><span class="badge">现场互动</span></div>
+        <div><h3>3D 审计控制台</h3><p>切换诚实与穿模样本，观察 L2 物理闸门如何改变收益。</p></div>
+        <div class="card-foot"><span class="go">开始审计 <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8h11M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
       </a>
-      <a class="card" href="pitch/slides.html" style="--a:#DDE6FF">
-        <div class="card-top"><span class="idx"><b>03</b> / Pitch</span><span class="badge">10 Slides</span></div>
-        <div>
-          <h3>Ideathon 10 页路演 PPT</h3>
-          <p>从行业死穴到组织力、验证力与代币经济学的一页式叙事。</p>
-        </div>
-        <div class="card-foot">
-          <span class="path mono">pitch/slides.html</span>
-          <span class="go">放映路演 <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        </div>
+      <a class="card" href="showcase/index.html" style="--a:#C9B8FF">
+        <div class="card-top"><span class="idx"><b>03</b> / Gallery</span><span class="badge">沉浸体验</span></div>
+        <div><h3>6 幕 3D 展厅</h3><p>跟随镜头探索三位定制角色、骨骼结构与轮盘换装。</p></div>
+        <div class="card-foot"><span class="go">进入展厅 <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8h11M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
       </a>
     </section>
 
@@ -364,20 +369,13 @@
   var avatars = $("avatars");
   var cards = avatars ? [].slice.call(avatars.querySelectorAll(".av")) : [];
   var statusEl = $("status"), statusText = $("status-text"), noteEl = $("fallback-note");
-  var broken = false;
 
-  function fmtInt(n) {
-    if (typeof n !== "number" || !isFinite(n)) return "—";
-    var t = String(Math.round(n)), o = "", k = 0;
-    for (var i = t.length - 1; i >= 0; i--) { o = t.charAt(i) + o; if (++k % 3 === 0 && i > 0) o = "," + o; }
-    return o;
-  }
-  function fmtK(n) { return typeof n === "number" && isFinite(n) ? (n / 1000).toFixed(1) + "k" : "—"; }
+  function fmtInt(value) { return Number.isFinite(value) ? value.toLocaleString('en-US') : '—'; }
   function setText(el, v) { if (el) el.textContent = v; }
   function safeAccent(c) { return typeof c === "string" && /^#[0-9a-fA-F]{3,8}$/.test(c) ? c : "#C9C3E8"; }
 
   function render(rows, isFallback) {
-    var bonesSum = 0, morphSum = 0, mapped = 0, mappedRef = 0, partial = false;
+    var bonesSum = 0, morphSum = 0, mapped = 0, partial = false;
     for (var i = 0; i < cards.length; i++) {
       var card = cards[i], a = rows[i];
       if (!a) continue;
@@ -395,7 +393,7 @@
       setText(card.querySelector(".sub"), a.subtitle || a.title_zh || "");
       setText(card.querySelector(".v-bones"), fmtInt(a.bone_count));
       setText(card.querySelector(".v-blend"), fmtInt(a.blendshape_count));
-      setText(card.querySelector(".v-tris"), fmtK(a.base_triangles));
+      setText(card.querySelector(".v-tris"), fmtInt(a.base_triangles));
       var fig = card.querySelector("figure");
       if (fig) fig.style.background = "radial-gradient(80% 70% at 50% 30%, " + glow + ", transparent 70%), #0B0C10";
       var link = card.querySelector("figure a");
@@ -403,25 +401,24 @@
       var img = card.querySelector("figure img");
       if (img) img.alt = (a.name || "") + " · 真实定制化 3D 角色预览";
       bonesSum += +a.bone_count || 0;
-      morphSum += +a.morph_target_count || 0;
+      morphSum += +a.blendshape_count || 0;
       if (typeof a.humanoid_mapped_count === "number") {
         mapped += a.humanoid_mapped_count;
-        mappedRef += (typeof a.humanoid_total_count === "number" ? a.humanoid_total_count : 55);
       }
       if (a.humanoid_missing && a.humanoid_missing.length) partial = true;
     }
     setText($("sum-bones"), fmtInt(bonesSum));
     setText($("sum-morph"), fmtInt(morphSum));
-    setText($("sum-humanoid"), mapped ? mapped + " / " + mappedRef : "—");
+    setText($("sum-humanoid"), fmtInt(mapped));
     setText($("sum-readonly"), partial ? "partial" : (isFallback ? "cached" : "true"));
     if (isFallback) {
       statusEl.setAttribute("data-state", "err");
-      setText(statusText, "Cached snapshot · audit JSON offline");
+      setText(statusText, "内置数据快照");
       setText(noteEl, "未能读取 " + AUDIT_URL + "（file:// 直接打开或本地服务器未启动），已展示内置快照；双击 START_SHOWCASE.bat 即可实时读取。");
       if (noteEl) noteEl.classList.add("show");
     } else {
       statusEl.setAttribute("data-state", "ok");
-      setText(statusText, "3 avatars audited · live");
+      setText(statusText, "3 个角色已核验");
     }
   }
 
@@ -447,7 +444,7 @@
       .then(function (data) {
         if (settled) return;
         var list = data && data.avatars && data.avatars.length ? data.avatars.slice() : null;
-        if (!list) throw new Error("no avatars");
+        if (!list || !ORDER.every(function (id) { return list.some(function (row) { return row.id === id; }); })) throw new Error("incomplete avatars");
         settled = true;
         clearTimeout(timer);
         list.sort(byOrder);
@@ -462,7 +459,7 @@
       });
   }
 
-  try { load(); } catch (e) { broken = true; if (!broken) render(FALLBACK, true); }
+  try { load(); } catch (error) { render(FALLBACK, true); }
 
   try {
     var d = new Date();

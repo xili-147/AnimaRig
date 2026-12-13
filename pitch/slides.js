@@ -18,6 +18,8 @@
   var mobilePrev = mobileControls.querySelector('[data-act="prev"]');
   var mobileNext = mobileControls.querySelector('[data-act="next"]');
   var mobileCount = document.getElementById('mobileSlideCount');
+  var mobileHeading = viewport.querySelector('.mobile-heading');
+  var mobileTitle = document.getElementById('mobileSlideTitle');
   var current = 1, notesOpen = false, overviewOpen = false, overviewBuilt = false;
   var slide8El = document.getElementById('slide-8');
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
@@ -116,9 +118,11 @@
     });
     if (progressBar) progressBar.style.width = ((n / TOTAL) * 100) + '%';
     mobileCount.textContent = n + '/' + TOTAL;
+    mobileTitle.textContent = n === 1 ? '可驱动、可审计的 3D 角色' : slides[n - 1].dataset.title;
     mobilePrev.disabled = n === 1;
     mobileNext.disabled = n === TOTAL;
     renderNotes(slides[n - 1]);
+    if (mobileHeading.offsetHeight) fitStage();
     if (slide8El) {
       var vs = slide8El.querySelectorAll('video');
       Array.prototype.forEach.call(vs, function (v) { if (!v.paused) return; try { var p = v.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} });
@@ -176,7 +180,11 @@
     var vw = viewport.clientWidth || window.innerWidth;
     var vh = viewport.clientHeight || window.innerHeight;
     var controlsHeight = mobileControls.offsetHeight;
-    if (controlsHeight) vh = Math.max(0, vh - controlsHeight - parseFloat(getComputedStyle(viewport).rowGap));
+    if (controlsHeight) {
+      var headingHeight = mobileHeading.offsetHeight;
+      var gap = parseFloat(getComputedStyle(viewport).rowGap) || 0;
+      vh = Math.max(0, vh - controlsHeight - headingHeight - gap * (headingHeight ? 2 : 1));
+    }
     var scale = Math.min(vw / STAGE_W, vh / STAGE_H);
     if (controlsHeight) viewport.style.setProperty('--deck-height', (STAGE_H * scale) + 'px');
     stage.style.transform = 'scale(' + scale + ')';

@@ -767,6 +767,13 @@
     });
     list.forEach(function (m) {
       if (m.transparent || (m.alphaTest || 0) > 0) { studio.alphaMaterials = (studio.alphaMaterials || 0) + 1; }
+      if (m.userData.animaPreserveMaterial === true) {
+        if (m.map) {
+          m.map.anisotropy = Math.min(8, studio.renderer.capabilities.getMaxAnisotropy()) || 1;
+          m.map.needsUpdate = true;
+        }
+        return;
+      }
       if (m.transparent) { m.alphaTest = Math.max(m.alphaTest || 0, 0.25); m.transparent = m.opacity < 0.99; m.depthWrite = m.opacity >= 0.99; }
       if (m.side !== 2 && (m.transparent || (m.alphaTest || 0) > 0)) m.side = 2;
       if (m.vertexColors) m.vertexColors = false;
@@ -945,12 +952,12 @@
       if (x.isSkinnedMesh && x.skeleton && x.skeleton.bones) { skinJoints = Math.max(skinJoints, x.skeleton.bones.length); skinnedCount++; }
       if (x.isBone) bones++;
     });
-    var morphCount = indexMorphTargets(root);
+    indexMorphTargets(root);
     var h = Math.max(0.0001, box.max.y - box.min.y);
     studio.measurements = {
       scale: scale, rawHeight: rawH, height: h, tris: s.tris, verts: s.verts, meshes: s.meshes, skinnedMeshes: skinnedCount,
       materials: s.materialCount, families: s.families, bones: bones, skinJoints: skinJoints,
-      morphMeshes: s.morphMeshes, morphCount: morphCount, morphUnique: studio.morphNames.length,
+      morphMeshes: s.morphMeshes, morphCount: s.morphTargets, morphUnique: studio.morphNames.length,
       animations: gltf.animations ? gltf.animations.length : 0, bonesFromManifest: info && info.bone_count != null ? info.bone_count : null
     };
     return studio.measurements;
@@ -1119,14 +1126,7 @@
       studio.loading = false; setStatus("已载入 " + ((info && info.name) || url) + " · " + (res.measurements.tris / 1000).toFixed(1) + "k tris · " + res.measurements.morphUnique + " morphs", "ok");
       return res;
     }).catch(function (e) {
-      studio.loading = false;
-      var msg = (e && e.message) || String(e);
-      if (/HTTP 404/i.test(msg)) {
-        setStatus("公开网页版不含第三方商业 GLB（版权合规）· 可拖入本地 .glb/.vrm 实测，或按 1–5 体验审计演示", "info");
-      } else {
-        setStatus("载入失败：" + msg, "err");
-      }
-      notify("error");
+      studio.loading = false; setStatus("载入失败：" + ((e && e.message) || e), "err"); notify("error");
       throw e;
     });
   }

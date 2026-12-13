@@ -3,655 +3,417 @@
 > **Decentralized Stylized 3D Character Production & Automated Physics Verification Subnet**
 > 面向二次元游戏、VTuber 与品牌拟人化的去中心化游戏级 3D 角色生产与自动化物理验证子网。
 >
-> Bittensor & Federation Ideathon（HackQuest）参赛白皮书 · AnimaRig（灵骨子网） · Bittensor & Federation Ideathon 2026
+> Bittensor & Federation Ideathon 2026 · Track 1: Build a Subnet · Solo Builder
 
 ---
 
 ## 目录
 
-1. [Executive Summary](#1-executive-summary)
-2. [为什么静态 AI 美术无法进入游戏管线](#2-为什么静态-ai-美术无法进入游戏管线)
-3. [产品定义](#3-产品定义)
-4. [四力机制拆解](#4-四力机制拆解)
-5. [L0–L4 五层自动化验证漏斗](#5-l0l4-五层自动化验证漏斗)
-6. [数值推演：诚实精英矿工 vs 穿模作弊者 vs 女巫克隆者](#6-数值推演诚实精英矿工-vs-穿模作弊者-vs-女巫克隆者)
-    - [6.5 经验验证：确定性 20-Epoch 模拟](#65-经验验证确定性-20-epoch-模拟deterministic-simulator-seed--42)
-7. [六向量对抗攻防矩阵](#7-六向量对抗攻防矩阵)
-8. [架构图](#8-架构图)
-9. [Bittensor 技术映射](#9-bittensor-技术映射)
-10. [孵化路线图（6 个月执行计划）](#10-孵化路线图6-个月执行计划)
-11. [附录：符号表](#11-附录符号表)
-
----
+[1. 摘要](#1-executive-summary) · [2. 采购痛点](#2-采购痛点) · [3. 产品](#3-产品定义) · [4. 评审维度](#4-四个评审维度) · [5. L0–L4](#5-验证漏斗) · [6. 数值推演](#6-数值推演) · [6.5 仿真](#65-可复现机制仿真) · [7. 对抗分析](#7-六类对抗策略) · [8. 架构](#8-架构图) · [9. 链上结算](#9-bittensor-技术映射) · [10. 路线图](#10-孵化路线图) · [11. 符号表](#11-符号表)
 
 ## 1. Executive Summary
 
-AI 图像生成已经把「画一张二次元立绘」的成本压到接近零，但游戏工业真正付费的商品从来不是立绘，而是**能直接拖进 Unity 场景、带动画、头发和裙子不穿模、在手机上跑 60 FPS 的 Game-Ready 3D 角色包**。这条管线上的活——拓扑重做、55 骨 Humanoid 绑定、权重刷到无孤点、SpringBone / MagicaCloth 调参、11 个必选 BlendShape、LOD 与 DrawCall 预算——是 Unity 技术美术（TA）的稀缺手艺，既贵又慢，且高度依赖个体经验。
+工作室买下一个角色，下一步就要把它放进引擎，检查跑跳时裙摆是否穿模、表情能否驱动、目标设备能否承受渲染开销。AnimaRig 把这次验收写进悬赏任务。买家得到**可驱动 3D 角色**、授权谱系和可复算的审计记录。技术美术、MMD 改模师和 AI 3D 创作者按同一套交付标准竞争。
 
-**AnimaRig（灵骨子网）** 把这门手艺商品化并协议化：
+- **验证** · 独立验证者执行 L0–L3 技术检查。L4 将双盲投票与蜜罐校准记录纳入评分。
+- **结算** · 矿工用 3–7 天完成悬赏。关窗审计后，验证者将归一化的 UID 权重向量发布上链。Yuma Consensus 按短 Epoch 持续结算，直至下一窗口的权重生效。[§9.1](#91-悬赏窗口与链上-epoch)说明权重刷新和揭示延迟。
+- **已有证据** · [三件真实 Unity 导出样本](#33-真实样本与证据边界)、[27 项单元测试](../sim/test_mechanism.py)和 [29 项仿真不变量](../sim/sim_results.json)。当前交付包括浏览器演示和机制仿真。生产无头 Unity 审计、链上集成与付费试点列入[孵化路线图](#10-孵化路线图)。
 
-- **产品**：以 `.vrm` 1.0 / `.fbx` 交付的 Game-Ready 二次元 3D 角色包，附 Unity Humanoid 55 骨绑定、调优后的 SpringBone / MagicaCloth 物理、VRM / ARKit BlendShape、移动端 LOD / DrawCall 合规；以及面向 B2B 的 **Mascotification & Continuous Rig Audit API**。
-- **供给**：用零摩擦 CLI / Unity Plugin Miner SDK，把全球 Unity 技术美术、MMD 改模师、Blender 绑定师接入 Bittensor，让 TA 手艺直接变成可结算的供给。
-- **验证**：L0 引擎加载闸门 → L1 Commit-Reveal 反抄袭拓扑闸门 → L2 无头 Unity 物理压力测试 → L3 八视角语义一致性 → L4 双盲 Elo + 蜜罐校准，全部自动化、可复算。
-- **博弈**：复合分 `S_i`、幂律发射（`β = 2.5`）、反 DoS 保证金 `b_sub = 8.0 α`、抄袭罚没 `λ_plag = 0.30`、女巫拥挤惩罚 `Φ_sybil(m) = m^(-1.5)`，使「搬运、前抢、糊弄、互投」的期望净收益全部为负。
-- **生态**：以 **Tau-HQ（塔奥·灵骨姬）** 作为 Bittensor × HackQuest 赛博拟人化 3D 看板娘破圈；原生兼容 **zipzippipe 开源 AI 娘** 与 VRM 1.0 开源创作者生态；用 **动态程序化 Prompt 缝合**（每轮验证者从链上随机熵合成长尾组合题）从源头废掉「现成模型库搬运」。
+## 2. 采购痛点
 
-一句话：**AnimaRig 不卖图，卖的是能跑、能打、能上手机、经得起逐帧审计的 3D 角色；并用自动化物理审计把「像不像」变成可计算、可罚没的信号。**
+### 2.1 从立绘到可驱动角色
 
----
+| 买方要回答的问题 | 交付工序 | 可核查信号 |
+|---|---|---|
+| 现有动画能驱动吗？ | 拓扑、Humanoid 映射、刷权重 | 必需槽位覆盖率、扭转角、孤点率 |
+| 跑跳时衣发会穿模吗？ | SpringBone / MagicaCloth 调参 | 逐帧穿模体积率、非数值帧记录 |
+| 背面、侧面和表情是否成立？ | 材质补全、表情绑定 | 八视角一致性、口型和情绪键 |
+| 能装入目标场景吗？ | 减面、LOD、贴图压缩、合批 | 三角面、实测 DrawCall、贴图显存 |
+| 后续换装还能复用吗？ | 授权核对与版本回归 | 基模谱系、许可字段、版本差异报告 |
 
-## 2. 为什么静态 AI 美术无法进入游戏管线
+### 2.2 采购方式对比
 
-### 2.1 断层在哪
+以小型游戏或 VTuber 团队采购一个角色为例。传统外包的成本与周期为场景估算。AnimaRig 列给出需用订单检验的试点目标。
 
-| 流水线环节 | 静态 AI 图像 | 游戏引擎真实需求 | 修复成本 |
+| 维度 | 传统委托 | 直接使用 AI 底模 | AnimaRig 计划 |
 |---|---|---|---|
-| 形态表示 | 2D 像素 / 图像 | 顶点网格 + 材质 + 骨骼 | 需重建拓扑 |
-| 多视角一致性 | 单视角，背面不可见 | 360° 可环绕，背面必须成立 | 需多视角重出或补模 |
-| 骨骼绑定 | 无 | Unity Humanoid 55 骨 | 外包 3–8 人日 |
-| 蒙皮权重 | 无 | 无孤点、无关节扭转爆形 | 外包 1–3 人日 |
-| 动态物理 | 无 | SpringBone / MagicaCloth 发裙物理 | 外包 2–5 人日 |
-| 表情驱动 | 无 | 11 个必选 BlendShape（VRM） | 外包 1–2 人日 |
-| 性能预算 | 无 | ≤35k 三角面 / ≤8 DrawCall / ≤32 MB | 重拓扑 + 合批 |
-| 授权链 | 来源不明 | 可商用授权 + 谱系 | 法律不确定 |
+| 生产周期 | 3–6 周 | 生成后另计技术美术工时 | 3–7 天悬赏窗口，另计关窗审计与结算 |
+| 单角色成本 | ¥8,000–¥30,000 | 生成费与返工人力 | 目标 ¥1,500–¥5,000 |
+| 质量验收 | 依约定交样并人工检查 | 需自行验证绑定和物理 | 冻结任务规格，交付可复算报告 |
+| 换装与版本回归 | 逐次沟通 | 自建检查工具 | 调用持续审模 API |
 
-结论：AI 出图产出的是**素材**，AnimaRig 产出的是**商品**。中间那段「素材 → 商品」的加工工序，正是 Unity TA 的手艺壁垒，也是 Bittensor 目前完全缺乏的**可验证供给品类**。
-
-### 2.2 三种采购方式对比（以「为新兴 VTuber / 小体量抽卡项目产出 1 个可上线 3D 角色」为口径）
-
-| 维度 | 传统外包（Traditional Outsourcing） | 裸 AI 3D（Raw AI 3D） | **AnimaRig** |
-|---|---|---|---|
-| 单角色周期 | 3–6 周 | 数小时 | 3–7 天（并行矿工 + 自动验证） |
-| 单角色价格 | 约 ¥8,000–¥30,000 | 订阅费 + 修模人力（无质量保证） | 目标清算区间 ¥1,500–¥5,000（上保护价，早期成交可高于此） |
-| 绑定质量 | 依赖接单者水平，参差 | 无绑定 / 拓扑混乱 | 55 骨硬闸门 + 扭转/孤点量化 |
-| 物理质量 | 看人 | 无 | `ρ_clip ≤ 2.5%` 硬闸门 |
-| 多视角一致性 | 人工保证 | 常见正面精修、背面塌陷 | `S_360` 硬闸门 ≥ 0.65 |
-| 可验证性 | 主观评审 | 无 | L0–L4 全自动、可复算 |
-| 授权透明 | 看合同 | 来源不明 | 白名单 + 谱系声明 + 抄袭罚没 |
-| 持续迭代 | 每次改动重新报价 | 重做 | **Continuous Rig Audit API** 按次审计 |
-
-关键差异不在「更便宜」，而在**把质量从人的承诺变成可计算的闸门**：买家拿到的不是一段口碑，而是一份 L0–L4 审计报告（含 `Q_tech`、`Q_sem`、`Q_aes` 与罚没记录）。
-
----
+试点记录每件角色的到手成本、交付用时、首次验收通过率、复审工时和重复付费记录。
 
 ## 3. 产品定义
 
-### 3.1 数字商品（Digital Commodity）
+### 3.1 交付包与任务档位
 
-一个通过 `G_all = 1` 的提交，就是一件标准数字商品：
-
-- **模型容器**：`.vrm` 1.0（含 VRM meta / 许可字段）或 `.fbx` + 引擎内组装脚本；`.glb` 用于中间校验。
-- **绑定**：Unity Humanoid 55 骨必需映射（`B_rig = 1.0`），关节扭转 `θ_twist ≤ 15°`，孤点率 `u_orphan ≤ 0.5%`。
-- **物理**：调优后的 SpringBone / MagicaCloth 发丝与裙摆参数，穿模体积率 `ρ_clip ≤ 2.5%`，精英水准 `< 0.2%`。
-- **表情**：VRM 必选 11 个 BlendShape（Blink L/R、Visemes A/I/U/E/O、Joy/Angry/Sorrow/Surprised），ARKit 52 为加分项（`B_ARKit52`）。
-- **移动端合规**：三角面 `T ≤ 35,000`、DrawCall `D ≤ 8`、贴图 VRAM `≤ 32 MB`、LOD 分级。
-- **授权谱系**：原创，或对 CC0 / zipzippipe 等白名单基模的声明式衍生（只按净增量质量计分）。
+- **容器与来源** · VRM 1.0（含许可元数据）或 FBX 与组装说明，GLB 可用于中间校验。买家得到资产清单、授权谱系、绑定和物理参数、LOD 及版本化验收报告。
+- **绑定与表情** · 参考任务以 55 个 Unity Humanoid 槽位为检查清单，按任务规定的必需子集计算 `B_rig`。表情参考规范要求 11 键，含左右眨眼、五个口型和四个情绪键。ARKit 52 覆盖率用于加分。这些是 AnimaRig 任务配置，原始骨骼数和命名形态数只作资产统计。
+- **预算** · 默认移动档为 **≤35,000 三角面、≤8 DrawCall、贴图 VRAM ≤32 MB**。PC / VTuber 任务可指定更高的三角面、DrawCall 和显存预算，并预先公布评分尺度。当前 Python 仿真固定使用移动档。帧率需在约定设备和场景上实测。
 
 ### 3.2 两类收入
 
-1. **资产销售**：游戏工作室、独立抽卡项目、VTuber、Web3 品牌直接购买成品角色包。
-2. **B2B Mascotification & Continuous Rig Audit API**：品牌拟人化代生成 + 对客户自有资产做持续绑定/物理审计（品牌换装、版本回归、外包验收），按次或订阅计费。
+1. 游戏、VTuber 和品牌客户按任务购买可复用角色包，包括品牌拟人化定制与审计报告。
+2. **B2B Continuous Rig Audit API** 对客户自有资产按次或订阅计费，用于外包验收、换装检查与版本回归。试点先用同一资产的两个版本衡量缺陷检出与节省的复审工时。
 
-### 3.3 旗舰生态案例
+### 3.3 真实样本与证据边界
 
-- **Tau-HQ（塔奥·灵骨姬）**：Bittensor（$\tau$）× HackQuest 赛博二次元拟人化 3D 看板娘，定位于破圈概念与视觉演示；其绑定 / 物理指标在 **WebGL Rig & Clipping Verification Console** 中用可导入的真实改模资产演示，完整的 `.vrm` 成品将由生产管线与矿工按 L0–L4 产出。
-- **zipzippipe / VRM 1.0 开源生态**：开源 AI 娘与社区 Unity 改模资产通过**授权白名单 + 谱系声明**接入审计流水线；衍生作品按**净增量质量**计分，并参与衍生激励分成。
-- **动态程序化 Prompt 缝合**：每轮由链上随机熵合成「透明翡翠洞洞鞋 × 量子魔导书 × 机能猫娘」这类长尾组合，使现成模型库无法预先覆盖。
+[只读 GLB 台账](../showcase/models/avatar_audit.json)记录三件 Unity 改模导出样本，含各文件的 SHA-256 摘要。表中三角面取 `base_triangles`，形态键取 `blendshape_count`。
 
----
+| 样本 | 身高（m） | 骨骼总数 | Humanoid 映射 | 三角面 | 命名形态键 | 预算档 |
+|---|---:|---:|---:|---:|---:|---|
+| [Eku](../pitch/previews/eku.png) | 1.391 | 361 | 53 | 165,349 | 24 | PC HIGH |
+| [Nemesis](../pitch/previews/nemesis.png) | 1.135 | 374 | 51 | 101,320 | 0 | PC HIGH |
+| [Chocolat](../pitch/previews/chocolat.png) | 1.214 | 419 | 51 | 124,832 | 225 | PC HIGH |
 
-## 4. 四力机制拆解
+合计 **1,154 根 GLB 骨骼**。三者按面数已超出移动档，`PC HIGH` 标注预算类别。Eku 的 24 个命名形态在不同网格上共计 48 个 morph target。Nemesis 无命名形态，若按参考表情要求交付仍需补齐。材质数无法替代运行时 DrawCall，槽位映射数也无法说明必需槽位是否齐全。
 
-### 4.1 产品力（Product Demand & Digital Commodity）
+[公开控制台](https://xili-147.github.io/AnimaRig/demo/index.html)展示台账和交互判例，允许导入自有 `.glb` / `.vrm`。公开仓库保留渲染预览，不包含第三方商业 GLB。以上统计未覆盖无头 Unity 动态验收。[Tau-HQ](../assets/tau_hq_hero.png)目前为 2D 概念参考，拟在 Phase 1 跑通绑定与审计管线。
 
-- **需求真实**：游戏侧缺的是可落地资产而非灵感；B2B 审计 API 击中「外包验收难、改版回归难」痛点。
-- **商品标准化**：L0 定义「什么算合法交付物」，L2 定义「什么算能跑」，买家按规格采购而非按人情采购。
-- **可复购**：每次换装、版本迭代、新品牌人格都是一次新的审计工单——商品是持续的，不是一次性的。
+## 4. 四个评审维度
 
-### 4.2 组织力（Contributor Organization & Supply Engine）
+### 4.1 产品力
 
-- **零摩擦接入**：CLI / Unity Plugin Miner SDK。矿工只需交出 `.vrm` + 授权声明；签名、质押、Commit-Reveal、上传与回报由 SDK 托管。
-- **技能分层供给**：MMD 改模师（拓扑与服饰）、Unity TA（绑定 / 物理 / 性能）、AI 3D 工作流构建者（生成基模）在不同环节各自贡献并各自得分。
-- **开源生态互补**：zipzippipe 等领域社区作为「基模供给池」通过白名单与分成参与，而不是被当作抄袭对象；开源作者从「被搬运」变为「被结算」。
-- **Federation 人才管道**：本地化开发者/学生 hub（尤其 China/Asia 的独立游戏与二次元技术美术富集区）为子网持续输送矿工与策展人。
+买方发布任务时指定目标引擎、体型与尺度、必要骨槽、表情、动作、性能预算与许可。报告记录失败指标、阈值、动作和帧号，便于技术美术复现并返工。
 
-### 4.3 验证力（Automated Code-Level Auditing & Verification）
+### 4.2 组织力
 
-- **全部可自动计算**：L0 结构解析、L1 指纹比对、L2 无头引擎逐帧物理采样、L3 八视角渲染评分、L4 双盲 Elo，没有「人工评审决定生死」的环节。
-- **确定性**：L2 使用固定时间步长的确定性动画片段，任何验证者可复现并挑战。
-- **硬闸门 + 连续分双轨**：闸门负责「不合格 = 0」，连续分负责「合格内排序」，避免阈值附近的人为博弈。
+拟通过 Federation 亚太社区招募 MMD 改模师、Blender 绑定师、Unity 技术美术和 AI 3D 工作流构建者。CLI 或 Unity 插件负责检查包结构、提交承诺、保留本地随机盐、揭示文件引用和读取回执。以最终提交为计分单位，协作者自行确定分工。
 
-### 4.4 博弈力（Game-Theoretic Incentive & Anti-Cheat Closure）
+**制作方法不限。** 欢迎用 AI 生成基模。进入 L2 的无绑定裸网格无法驱动，会在无头 Unity 绑定与物理检查中失败并损失 **8 α** 保证金。人工、AI 或混合流程通过 L0–L4 审计后都按得分获得完整发射份额，无 AI 来源折扣。
 
-- **抄袭成本 > 搬运收益**：`λ_plag = 0.30` 质押罚没 + bond 销毁，配合程序化缝合 Prompt 让「有货可搬」本身不成立。
-- **前抢失效**：Commit 阶段只上链 `H(asset_bundle ∥ nonce ∥ miner_hotkey)`，资产密文不可读；严格晚到的副本被直接拒收，最早提交者保持 `m = 1` 不被稀释。
-- **糊弄无回报**：正面精修 / 无绑定 / 穿模在 L1–L3 被硬闸门清零并没收 `b_sub`。
-- **女巫摊薄**：同窗口批量扰动变体按簇计罚，簇的总发射份额随规模按 `m^(1 - γβ) = m^(-2.75)` 收缩，规模越大越亏。
-- **验证者校准**：15% 蜜罐对局，准确率 `< 0.90` 即权重归零并罚没，叠加 Yuma Consensus 对离群共谋的裁剪。
+可核实许可的社区基模（如 CC0 或符合许可条件的 zipzippipe 衍生作品）可申请白名单，使用者声明素材来源与改造部分。白名单衍生拟按净增量质量评分，核验和分成机制待试点。
 
----
-## 5. L0–L4 五层自动化验证漏斗
+### 4.3 验证力
 
-所有验证者（Validator）对同一 Epoch 的提交执行同一套**确定性、可复算**的漏斗。任一层硬闸门失败即 `G_k = 0`，并终止后续评分（同时触发 `b_sub` 没收，见 §5.7）。整体通过条件：
+客户需求可直接成为任务。开放题拟在窗口开始前根据公开随机种子抽取主题、部件和材质，形成[长尾组合](../assets/prompt_fusion_catgirl.png)。验证者冻结任务参数、引擎版本和动作集，对同一提交独立复算技术指标。双盲投票保留原始记录，供第三方复算聚合结果。
 
-$$G_{\text{all}} = G_{\text{schema}} \cdot G_{\text{novel}} \cdot G_{\text{phys}} \cdot G_{\text{sem}} \in \{0, 1\}$$
+### 4.4 博弈力
 
-### 5.1 L0 — Schema & Engine Load Gate（$G_{\text{schema}} \in \{0, 1\}$）
+先用硬闸门筛掉无效资产，再用技术、语义、审美连续分排序。应用层保证金让无效请求承担成本，簇惩罚降低复制收益，隐藏校准题衡量评审质量。链上 Yuma Consensus 聚合各验证者的矿工权重。[§6](#6-数值推演)与[§7](#7-六类对抗策略)给出成本假设和收益比较。
 
-**目标**：拒绝「不是资产」或「引擎装不进去」的东西，产生合法的「商品定义」。
+## 5. 验证漏斗
 
-| 检查项 | 判定标准 |
+每个提交在排队前锁定 `b_sub = 8 α`。L0–L3 共同决定能否获得矿工奖励，L4 对合格提交做审美排序并校准验证者。任一硬闸门失败只扣一次保证金。
+
+$$
+G_{\mathrm{all}} = G_{\mathrm{schema}} G_{\mathrm{novel}} G_{\mathrm{phys}} G_{\mathrm{sem}},\qquad G_j\in\{0,1\}.
+$$
+
+### 5.1 L0 结构与尺度
+
+**按任务单身高包络（默认单位米制，防异常缩放，支持多体型）**校验角色。先将长度换算为米，再将静止姿态的身高与任务上下限比较。Eku 的实测身高为 1.391 m，具体能否接收取决于该任务的体型设置。
+
+CPU 预检容器版本、清单与依赖引用、资源完整性、T-pose / A-pose 静止姿态和单位尺度。失败即销毁 **8 α** 保证金并结束请求，无需 GPU，也无需启动 Unity。实际引擎加载与运行态检查留到 L2。
+
+### 5.2 L1 承诺开封与查重
+
+1. **Commit** · 矿工在同一悬赏窗口内登记与任务、热钥和随机盐绑定的哈希 `H(task_id ∥ H(asset_bundle) ∥ nonce ∥ miner_hotkey)`，同时锁定保证金。回执记录承诺顺序，原始文件留在链下。
+2. **Reveal** · 提交期关闭后，矿工在限定揭示期交付资产引用和 `nonce`。验证者获取文件、重算承诺并检查截止时间。逾期、未揭示或摘要不一致的作品失去资格与保证金。
+3. **查重** · 通过揭示校验的作品按承诺顺序比对。拟用网格拓扑与谱特征、骨架层级与长度比、固定视角的软件光栅化 pHash 构造指纹。L0/L1 只用 CPU，失败即销毁保证金，不进入 L2 无头 Unity 队列。试点需实测预筛开销，并限制文件大小、解析资源和排队并发。
+
+| 情况 | 条件 | 拟执行规则 |
+|---|---|---|
+| 非白名单公开库命中 | `s_pub > 0.85` | 拒收、销毁保证金，另扣应用层质押的 30%。记录命中证据。 |
+| 可区分先后的副本 | `s_peer > 0.88` 且有严格更早的有效承诺 | 拒收晚到副本并销毁其保证金。更早的独立提交保持 `m = 1`，不因该副本被稀释。 |
+| 无法区分先后的近重复 | `s_peer > 0.88`，且同一时间桶无可确认的更早原版 | 聚为大小 `m` 的簇，每个成员的质量分乘 `m^-1.5`，其余闸门仍需通过。 |
+
+相似度阈值均为严格大于。承诺只能证明提交顺序和文件一致性，作品来源还依赖授权谱系与争议复核。仿真直接输入相似度、揭示有效性与原型信息，尚未测量真实指纹的误判率。
+
+### 5.3 L2 无头 Unity 物理与绑定压测
+
+验证者在隔离环境中加载已通过预筛的资产，固定引擎及插件版本、动作集、初始姿态、物理步长和随机种子。验证者直接读运行时骨骼四元数、网格和碰撞数据，保留采样轨迹、最差帧与资源统计。跨平台物理误差需在试点中标定，复审使用同版本环境和预先约定的容差。
+
+| 标准动作 | 观察点 |
 |---|---|
-| 容器结构 | 合法 VRM 1.0 / GLB / FBX 结构，扩展与版本头一致 |
-| 资源完整性 | 0 个破损 shader、0 个缺失贴图（依赖图闭包校验） |
-| 人体尺度 | 身高 $h \in [1.45\text{ m}, 1.85\text{ m}]$ |
-| 静止姿态 | 合法 T-pose / A-pose rest state（骨骼朝向与关节零点一致） |
+| Idle | 静止蒙皮、发丝基线 |
+| Sprint & Jump | 跑跳与落地时衣发的过冲 |
+| 360° Spin | 快速旋转时的穿模和数值稳定性 |
+| Stylized Dance | 多关节联动、服装与肢体接触 |
 
-全部通过则 $G_{\text{schema}} = 1$；任一失败则 $G_{\text{schema}} = 0$，并没收该笔 `b_sub`。
+[参考闸门 `l2_hard_gate`](../sim/mechanism_sim.py)接收以下测量值。四段动作的执行、穿模体积采样与跨验证者一致性检验属于生产验证器工作。
 
-### 5.2 L1 — Commit-Reveal & Anti-Plagiarism Topology Gate（$G_{\text{novel}} \in \{0, 1\}$）
-
-**两步协议（Commit-Reveal）**：
-
-1. **Commit**：矿工仅上链 `commit = H(asset_bundle ∥ nonce ∥ miner_hotkey)` 与质押，不暴露资产。
-2. **Reveal**：在 reveal 窗口内公开 `asset_bundle`、`nonce`。链上重算哈希必须与 commit 一致，否则视为无效提交。
-
-这一步切断内存池偷看与**前抢（front-running）**：在 commit 阶段，攻击者看不到任何可用于抄袭或抢先提交的内容。
-
-**多模态指纹（Multi-modal Fingerprint）**：
-
-$$\text{FP} = \big(\text{MeshSpectralHash},\ \text{SkeletonStructureHash},\ \text{MultiViewPHash}\big)$$
-
-- **Mesh Spectral/Topology Hash**：Laplacian 谱（特征值分布）+ 拓扑（顶点/边/面邻接签名）编码。
-- **Skeleton Structure Hash**：55 骨层级、长度比、关节链签名。
-- **Multi-View pHash**：固定 8 视角渲染图的感知哈希。
-
-**规则 A：对非白名单公开语料库（商业 rip / 素材库）**
-
-$$s_{\text{pub}} > \tau_{\text{pub}} = 0.85 \ \Rightarrow\ G_{\text{novel}} = 0$$
-
-并触发 **Plagiarism Stake Slash**：$\lambda_{\text{plag}} = 0.30$（扣除矿工质押的 30%）+ **bond burn**（`b_sub` 直接销毁）。白名单基模（CC0 / zipzippipe 衍生）必须声明谱系，且**只按净增量质量计分**（baseline 相似部分不计分）。
-**规则 B：对同 Epoch 同伴提交（区分「晚到副本」与「同窗口女巫簇」）**
-
-规则 B 只处理**同一 commit 窗口内**互相高度相似的提交。判定顺序固定：先按 commit 时间戳排序，再聚类，再定罚。
-
-1. **严格晚到副本（Late Copy）：直接拒收，原版不受罚。** 若提交 $j$ 与更早提交 $i$ 满足 $s_{\text{peer}} > 0.88$ 且 $t_{\text{commit},j} > t_{\text{commit},i}$，则 $j$ 判为副本：$G_{\text{novel},j} = 0$，没收 $b_{\text{sub}} = 8.0\ \alpha$；原版 $i$ 保持单体簇 $m_i = 1$，$\Phi_{\text{sybil}}(1) = 1$，**不被稀释**。
-2. **同窗口女巫簇（Simultaneous Sybil Cluster）：按簇计罚。** 仅当 $s_{\text{peer}} > 0.88$ 的提交之间**不存在可区分的先后顺序**（同一区块 / 同一时间戳桶内并发提交，无法指向一个更早的干净原始版），才聚成簇 $C_i$，规模 $m_i = |C_i|$，簇内每个成员施加：
-
-   $$\Phi_{\text{sybil}}(m_i) = m_i^{-\gamma}, \quad \gamma = 1.5, \quad \Phi_{\text{sybil}}(1) = 1 \ (\text{单体不罚})$$
-
-   线性叠加下 $\sum_{k \in C_i} S_k^\beta = m\,(m^{-\gamma}S_{\text{raw}})^\beta = m^{1-\gamma\beta} S_{\text{raw}}^\beta$ 且 $\gamma\beta = 3.75$，故簇的总发射份额按 $m^{-2.75}$ 收缩（见 §6.3、§7 向量 4）。
-3. **抗栽赃保证**：复制已公开资产无法把罚则推给诚实者——更早者保持 $m = 1$，复制者自己在 L1 被拒并损失 `b_sub`；这是协议规则，不依赖审查者判断动机。
-
-通过则 $G_{\text{novel}} = 1$。
-
-### 5.3 L2 — Headless Unity/Engine Kinematic & Physics Stress-Test（$G_{\text{phys}} \in \{0, 1\}$, $Q_{\text{tech}} \in [0, 1]$）
-
-在**无头引擎沙箱（headless engine sandbox）**中以固定时间步长跑 **4 个标准化确定性动画片段**：
-
-| 片段 | 压力点 |
+| 检查项 | 移动档通过条件 |
 |---|---|
-| Idle | 基线蒙皮、轻微发丝摆动 |
-| Sprint & Jump | 大位移与落地冲击下的裙摆 / 发丝过冲 |
-| 360° High-Velocity Spin | 高速旋转下的物理爆炸与穿模 |
-| Stylized Dance / Sword-Swing | 多关节联动、武器与服饰互穿 |
+| Humanoid 绑定 | 任务必需槽位完全映射，`B_rig = 1.0` |
+| 关节与蒙皮 | 异常扭转 `θ_twist ≤ 15°`，孤点率 `u_orphan ≤ 0.5%` |
+| 动态物理 | 穿模体积率 `ρ_clip ≤ 0.025`（2.5%），物理 NaN 帧数为 0 |
+| 表情 | 已绑定的任务表情数 `b_expr_vrm ≥ 11`，ARKit 52 覆盖率为加分项 |
+| 预算 | 三角面 `T ≤ 35,000`，DrawCall `D ≤ 8`，贴图 VRAM `≤ 32 MB` |
 
-**硬闸门红线（Hard-Gate Redlines）**——任一失败即 $G_{\text{phys}} = 0$ 并没收 `b_sub`：
+仅通过 L2 才计算技术分。`T`、`D` 在仿真中分别用 `token_count`、`depth` 表示，`B` 为 ARKit 52 覆盖率，`clip01` 把最终结果限制在 `[0,1]`。
 
-- Humanoid 55 根必需骨全部映射：$B_{\text{rig}} = 1.0$；最大关节扭转异常 $\theta_{\text{twist}} \le 15^\circ$；孤立 / 无权重顶点比例 $u_{\text{orphan}} \le 0.5\%$。
-- 动态 SpringBone / MagicaCloth 穿模体积比：$\rho_{\text{clip}} \le \rho_{\max} = 0.025$（2.5% 硬切；精英工艺 $< 0.2\%$）；零 NaN / 物理爆炸帧。
-- 必选 BlendShape（Blink L/R、Visemes A/I/U/E/O、Joy/Angry/Sorrow/Surprised 共 11 键）：$B_{\text{expr}} = 1.0$。
-- 移动端性能预算：三角面 $T \le 35{,}000$、DrawCall $D \le 8$、贴图 VRAM $\le 32\text{ MB}$。
+$$
+q_T=1-\frac{\max(0,T-15000)}{20000},\qquad q_D=1-\frac{\max(0,D-2)}{6}.
+$$
 
-**连续技术质量分**（仅当 $G_{\text{phys}} = 1$ 时计算）：
+$$
+Q_{\mathrm{tech}}=\operatorname{clip01}\left(0.40e^{-\rho_{\mathrm{clip}}/0.005}+0.25q_T+0.20 B+0.15q_D\right).
+$$
 
-$$Q_{\text{tech}} = \text{clip}_{[0,1]}\!\left(0.40 \cdot e^{-\rho_{\text{clip}} / 0.005} + 0.25 \cdot \left(1 - \frac{\max(0, T - 15000)}{20000}\right) + 0.20 \cdot B_{\text{ARKit52}} + 0.15 \cdot \left(1 - \frac{\max(0, D - 2)}{6}\right)\right)$$
+穿模率使用比例小数。固定其他参数时，穿模率从 `0` 上升至 `0.025` 会平滑降低技术分。超过上限立即拒收，其他高分无法抵消该失败。
 
-读法：物理穿模 `ρ_clip` 权重最高（0.40，以 `0.005` 为尺度指数衰减），网格预算（0.25）、ARKit 52 表情完备度（0.20）、DrawCall 合批（0.15）依次。
+### 5.4 L3 八视角语义一致性
 
-### 5.4 L3 — 360° Multi-View Semantic & Stylized Consistency（$G_{\text{sem}} \in \{0, 1\}$, $Q_{\text{sem}} \in [0, 1]$）
+任务定义八个标准机位，分别覆盖正、背、左、右和四个斜向视角。验证者固定光照、姿态和评分模型版本，评估任务要素命中度 `S_prompt`、环绕一致性 `S_360` 和风格一致性 `S_style`。
 
-渲染 **8 个标准视角**（前 / 后 / 左 / 右 + 4 个仰俯视角 + 面部特写），评估：
+$$
+Q_{\mathrm{sem}}=0.45 S_{\mathrm{prompt}}+0.35 S_{360}+0.20 S_{\mathrm{style}}.
+$$
 
-- **Prompt Adherence** $S_{\text{prompt}}$：程序化缝合题的各要素命中度（部件级检测：服饰、配饰、武器、发型、色板）。
-- **360° Back-to-Front Consistency** $S_{\text{360}}$：背面与正面在纹理 / 几何上的连续度（击杀「只做正面」的懒人 facade）。
-- **Stylized Cel/Anime Aesthetic Consistency** $S_{\text{style}}$：赛璐璐 / 二次元审美一致性（线宽、色阶、比例风格）。
+必须同时满足 `S_360 ≥ 0.65` 和 `S_prompt ≥ 0.60`。L3 负责识别背面残缺和偏离任务的作品。仿真以预设区间生成三项输入。
 
-$$Q_{\text{sem}} = 0.45 S_{\text{prompt}} + 0.35 S_{\text{360}} + 0.20 S_{\text{style}}$$
+### 5.5 L4 双盲 Elo 与蜜罐校准
 
-硬切：$S_{\text{360}} < 0.65$ 或 $S_{\text{prompt}} < 0.60 \Rightarrow G_{\text{sem}} = 0$。
+合格作品进入双盲配对，评审看不到作者身份。计划将 **15%** 的对局设为隐藏校准题，例如[完好样本](../assets/honeypot_good.png)与[明显缺陷样本](../assets/honeypot_trap.png)。投票本身包含主观判断，复算的对象是给定投票记录和校准结果后的分数。
 
-### 5.5 L4 — Double-Blind Aesthetic Elo + Honeypot Calibrated Consensus（$Q_{\text{aes}} \in [0, 1]$）
+- 验证者蜜罐准确率 `A_v ≥ 0.90` 时，应用层校准权重为 1，无蜜罐罚没。低于该阈值时权重为 0，扣减 `0.25 × (1 − A_v) × Stake_v`。该规则针对应用层质押。
+- 对通过硬闸门的资产，`R_i` 为聚合 Elo，`c_i` 为剔除失效票后保留的有效质押比例。审美分按下式回归中性先验。无有效投票时取 `0.5`。
 
-仅 $G_{\text{all}} = 1$ 的资产进入 L4：在质押验证者 / 策展人（Validators / Curators）之间进行**双盲成对 Elo 对局**（双方身份与作者隐藏）。
+$$
+Q_{\mathrm{aes},i}=\frac{c_i}{1+e^{-(R_i-1500)/200}}+(1-c_i)\,0.5.
+$$
 
-**蜜罐陷阱（Honeypot Traps，$\eta = 15\%$ 对局）**：已知优质资产 vs 故意损坏的陷阱资产（3 眼 / 缺肢 / 破洞网格）。
-
-验证者蜜罐准确率 $A_v \in [0, 1]$：
-
-$$A_v < 0.90 \ \Rightarrow\ w_v = 0, \qquad \Delta \text{Stake}_v = -\lambda_{\text{hp}}(1 - A_v)\,\text{Stake}_v, \quad \lambda_{\text{hp}} = 0.25$$
-
-并与 Bittensor **Yuma Consensus** 的离群裁剪叠加，压制共谋验证者的极端票。
-
-加权 Elo 评分 $R_i$ 经 sigmoid 映射到 $[0,1]$：
-
-$$Q_{\text{aes}, i} = \frac{1}{1 + e^{-(R_i - 1500)/200}}$$
+**仿真边界。** `run_l4` 用未标记共谋目标的活跃验证者的质押加权均值作参考，单项裁剪半径为 `min(60, 20) = 20` 个 Elo 点。模型预先知道共谋原型。生产系统仍需在未知身份下校准离群检测。`η = 0.15` 是设计中的蜜罐比例，运行器将它用于触发额外抽查。每轮基础样本从攻击原型中选 3 件，`honeypot_rate_raw` 以 8 件候选为分母，得到 `3/8 = 37.5%`。真实对局中 15% 校准题的检出效果有待测量。
 
 ### 5.6 复合矿工分与幂律发射
 
-$$S_i = G_{\text{all}, i} \cdot \Phi_{\text{sybil}}(m_i) \cdot \left(0.45 Q_{\text{tech}, i} + 0.25 Q_{\text{sem}, i} + 0.30 Q_{\text{aes}, i}\right)$$
+先计算综合质量，再按簇规模折减，最后逐 UID 做幂律归一化。
 
-**Epoch 发射分配**：$E_{\text{total}} = 1000.0\ \alpha$ / epoch
+$$
+Q_i=0.45 Q_{\mathrm{tech},i}+0.25 Q_{\mathrm{sem},i}+0.30 Q_{\mathrm{aes},i},\quad S_i=G_{\mathrm{all},i}\,m_i^{-1.5}Q_i.
+$$
 
-| 流向 | 比例 | 金额 |
+$$
+Z=\sum_j S_j^{2.5},\qquad w_i=\frac{S_i^{2.5}}{Z},\qquad \mathrm{Reward}_i=410\,w_i\quad (Z>0).
+$$
+
+当 `Z = 0`，仿真输出全零奖励。对同一分母中的两个正分提交，综合分高 10% 对应奖励比 `1.10^2.5 ≈ 1.27`。链上实际结算还需聚合多个验证者的权重，详见[§9](#9-bittensor-技术映射)。
+
+**41/41/18 是模拟预算假设。** 每个模拟 Epoch 共 **1,000 α**，其中矿工池 **410 α（41%）**、验证者池 **410 α（41%）**、所有者份额 **180 α（18%，拟用于金库）**。验证者分红还会受模型中的校准和偏离扣减影响，仿真没有追踪每笔差额的最终去向。
+
+### 5.7 保证金与收益记账
+
+| 提交结果 | 提交保证金 | 额外处理 |
 |---|---|---|
-| Miners | 41% | $E_{\text{miner}} = 410.0\ \alpha$ |
-| Validators | 41% | $E_{\text{val}} = 410.0\ \alpha$ |
-| Subnet Owner / Ecosystem Treasury | 18% | $E_{\text{owner}} = 180.0\ \alpha$ |
+| L0–L3 全部通过 | 退还 8 α | 进入 L4 排序并按分数参与发射 |
+| L0/L1 预筛失败 | 销毁 8 α | 不执行 Unity。非白名单公开库命中另扣 30% 应用层质押 |
+| L2/L3 硬闸门失败 | 销毁 8 α | 矿工奖励归零 |
+| 近重复簇通过所有硬闸门 | 退还 8 α | 按簇折分。仿真对登记农场的每个 UID 另收 4 α 注册费 |
 
-**反 DoS 保证金**：每次提交 $b_{\text{sub}} = 8.0\ \alpha$（$G_{\text{all}} = 1$ 全额退还；任一硬闸门 L0/L1/L2/L3 失败则没收，抑制算力耗竭式刷单）。
+矿工净收益等于奖励减去运营成本、保证金损失、质押罚没和注册费。验证者净收益等于模型分红减去运营成本、蜜罐罚没和单列费用。ROI 采用 `净收益 ÷ 运营成本 × 100%`，额外扣款会使 ROI 低于 −100%。所有 α 数字是模型记账单位。
 
-**幂律锐化**（$\beta = 2.5$ 凸性赢家放大）：
+## 6. 数值推演
 
-$$\text{Reward}_i = \frac{S_i^{\beta}}{\sum_j S_j^{\beta}} \cdot E_{\text{miner}}, \qquad \text{NetProfit}_i = \text{Reward}_i - \text{BondForfeit}_i - \text{Slash}_i - \text{ComputeCost}_i$$
+### 6.1 单件精英提交
 
-**女巫簇的幂律塌缩**：同一簇内每个成员先各自乘 $\Phi_{\text{sybil}}(m)$，再各自做 $\beta$ 次幂，故整簇分子为 $m\,(m^{-\gamma}S_{\text{raw}})^{\beta} = m^{1-\gamma\beta} S_{\text{raw}}^{\beta}$；取 $\gamma = 1.5$、$\beta = 2.5$ 得 $1 - \gamma\beta = -2.75$，即簇的总发射份额相对单个诚实质押体按 $m^{-2.75}$ 收缩（§6.3 数值示例）。
+以下为手算场景，独立于[§6.5 的固定种子实验](#65-可复现机制仿真)。精英 H 已通过全部硬闸门，`ρ_clip = 0.001`，`T = 15,000`，`B = 1`，`D = 2`，语义输入为 `(0.95, 0.95, 0.92)`，`R = 1650`，`c = 1`，`m = 1`。
 
-$\beta > 1$ 意味着质量领先者的份额被非线性放大：分数差 10% → 奖励差约 $1.10^{2.5} \approx 1.27$ 倍。这迫使矿工诚实竞争「工艺质量」，而非在低维度上刷数量。
+| 项目 | 代入结果 |
+|---|---:|
+| `Q_tech = 0.40 × exp(−0.2) + 0.60` | 0.927492 |
+| `Q_sem = 0.45 × 0.95 + 0.35 × 0.95 + 0.20 × 0.92` | 0.944000 |
+| `Q_aes = 1 / (1 + exp(−0.75))` | 0.679179 |
+| `S_H = 0.45 Q_tech + 0.25 Q_sem + 0.30 Q_aes` | 0.857125 |
 
-### 5.7 通过 / 失败的资金流汇总
+### 6.2 穿模失败
 
-| 结果 | `b_sub` | Slash | 是否能拿奖励 |
-|---|---|---|---|
-| $G_{\text{all}} = 1$ | 退还 | 无 | 按 $S_i$ 参与幂律分配 |
-| L0 / L2 / L3 硬闸门失败 | **没收（bond burn）** | 无 | 否 |
-| L1 抄袭（$s_{\text{pub}} > 0.85$） | **没收** | $-\lambda_{\text{plag}} \cdot \text{Stake} = -0.30 \cdot \text{Stake}$ | 否 |
-| L1 女巫簇 | 退还（提交合法） | 无 | 是，但被 $\Phi_{\text{sybil}}$ 摊薄 |
+假设 C 的 `ρ_clip = 0.061`（6.1%），超过 2.5% 上限。`G_phys = 0`，奖励归零，损失 8 α 保证金。若运营成本为 6 α，单轮净收益为 **−14 α**。
 
----
+### 6.3 同质量女巫簇
 
-## 6. 数值推演：诚实精英矿工 vs 穿模作弊者 vs 女巫克隆者
+若同簇 `m` 个近重复提交均有折减前质量 `Q`，每个得分为 `m^-1.5 × Q`。逐项做幂律后相加，簇的**未归一化权重分子**为
 
-固定一个 Epoch 场景：共 100 个有效提交（均为 $G_{\text{all}}=1$），另加 1 名作弊者与 3 人克隆簇。`E_miner = 410.0 α`，`β = 2.5`，`b_sub = 8.0 α`。
+$$
+\sum_{i=1}^{m} S_i^{2.5}=m\left(m^{-1.5}Q\right)^{2.5}=m^{-2.75}Q^{2.5}.
+$$
 
-### 6.1 Miner H — 诚实精英（Honest Elite）
+同一奖池中，三个克隆合计与同质量独立提交的权重比为 `3^-2.75 ≈ 0.04874348`。跨不同奖池比较时分母也会变化。实际净收益还受对手质量、被聚类的概率与每个 UID 成本影响。
 
-- 特征：`ρ_clip = 0.001`（0.1% 穿模）、`T = 15,000`、`B_ARKit52 = 1.0`、`D = 2`、`S_prompt = 0.95`、`S_360 = 0.95`、`S_style = 0.92`、`R = 1650`、单体簇（`m = 1`）。
+### 6.4 归一化实例
 
-计算：
+一个矿工池包含 100 个得分 `0.5` 的普通提交、1 个 H、3 个与 H 同质量且互为同簇的提交，以及上文得分为零的 C。共 105 件提交，104 件通过硬闸门。按未舍入分数计算，`Z ≈ 18.390982`。
 
-$$Q_{\text{tech}} = 0.40 e^{-0.2} + 0.25 \cdot 1 + 0.20 \cdot 1.0 + 0.15 \cdot 1 \approx 0.40 \times 0.8187 + 0.60 \approx 0.9275$$
+| 角色 | 数量 | 单件得分 | 单件分子 | 单件份额 | 单件奖励（α） |
+|---|---:|---:|---:|---:|---:|
+| 普通 | 100 | 0.500000 | 0.176777 | 0.9612% | 3.94098 |
+| H | 1 | 0.857125 | 0.680159 | 3.6983% | 15.16315 |
+| 克隆 | 3 | 0.164954 | 0.011051 | 0.0601% | 0.24637 |
+| C | 1 | 0 | 0 | 0% | 0 |
 
-$$Q_{\text{sem}} = 0.45(0.95) + 0.35(0.95) + 0.20(0.92) = 0.4275 + 0.3325 + 0.1840 = 0.9440$$
+整簇分子约 `0.033153`，整簇奖励约 **0.73910 α**。若每个 UID 运营成本为 6 α，注册费为 4 α，整簇净收益约 **−29.26 α**。此例用于演示分母和记账方法。
 
-$$Q_{\text{aes}} = \frac{1}{1 + e^{-(1650-1500)/200}} = \frac{1}{1 + e^{-0.75}} \approx 0.6792$$
+### 6.5 可复现机制仿真
 
-$$S_H = 1 \cdot 1 \cdot (0.45 \times 0.9275 + 0.25 \times 0.9440 + 0.30 \times 0.6792) = 0.4174 + 0.2360 + 0.2038 \approx 0.8572$$
+[运行器](../sim/run_simulation.py)用 `seed = 42` 对同一组原型采样 **20 个模拟 Epoch**。参与者包括四个诚实矿工原型、五个攻击矿工原型（M7 占 5 个 UID）与六名验证者。复算与[结构化结果](../sim/sim_results.json)一致，**27/27 单元测试、29/29 博弈不变量**通过。[生成报告](../sim/SIMULATION_REPORT.md)与[评分实现](../sim/mechanism_sim.py)提供结果和公式。仿真每轮重评分，用于比较策略。生产窗口之间沿用最近有效权重，详见[§9.1](#91-悬赏窗口与链上-epoch)。
 
-### 6.2 Miner C — 穿模作弊者（Clipping Cheater）
+| 原型 | 20 轮净收益（α） | ROI | 主要观察 |
+|---|---:|---:|---|
+| `M1_EliteCraft` | **+1,884.79** | **+336.57%** | AI 辅助精英，所有轮次通过 |
+| `M2_EliteUnity` | **+1,797.00** | **+320.89%** | Unity 技术美术，所有轮次通过 |
+| `M5_ClippingLazy` | -280.00 | -233.33% | 20 次 L2 失败，每次扣 8 α |
+| `M6_Plagiarist` | -1,440.00 | -1,800.00% | 每轮扣 30% × 200 α 应用层质押及 8 α 保证金 |
+| `M7_SybilFarm`（5 UID） | -987.77 | -164.63% | 共得 12.2266 α 奖励，扣除 600 α 运营成本和 400 α 注册费 |
+| `M8_FrontRunner` | -260.00 | -260.00% | 模型将其标为逾期且揭示无效，每轮扣 8 α |
+| `V5_LazyRandom` | -688.84 | -156.55% | 平均准确率 0.5023，20/20 轮权重为零，扣减 248.8375 α 并支出 440 α 运营成本 |
 
-- 特征：正面好看，裙摆物理没调，`ρ_clip = 0.061`（6.1%）。
-- 在 $\rho_{\text{clip}} = 0.061 > \rho_{\max} = 0.025$ 时触发 L2 硬闸门：$G_{\text{phys}} = 0 \Rightarrow G_{\text{all}} = 0 \Rightarrow S_C = 0$。
-- 经济：`Reward_C = 0`，`b_sub = 8.0 α` 没收，`ComputeCost_C > 0`。
+**共谋看相对收益。** 联合统计比较 `M9 + V6` 与 `M4 + V1`。首轮联合净收益分别为 **58.8189 α** 和 **113.6513 α**，差 **−54.8324 α**。将首轮差额乘 20 得 **−1,096.648 α**（即 **−1,096.65 α**），这是借诚实原型作参照的外推。实际 20 轮中 M9 和 V6 分别为 **+160.67 α** 和 **+972.84 α**，配对合计 **+1,133.51 α**。同两组按 20 轮逐轮结果累计的差额为 **−1,219.24 α**。两种统计都描述仿真设定下的相对收益，未隔离所有工艺和成本差异。
 
-$$\text{NetProfit}_C = 0 - 8.0 - 0 - c_C < 0$$
+**女巫敏感性扫描，`k = 1–10`。** JSON 的 `sybil_clone_live_sweep` 原生输出 `k=1,2,3,5,10`。标注“补算”的点采用相同公式与首轮固定对手。扫描对每个 UID 分别计算相对于固定对手的奖励，再按簇相加。`k=1` 为单件基线（10 α 成本），`k≥2` 时每个 UID 计 10 α 运营成本与 4 α 注册费。20 轮全体仿真按所有合格 UID 共享分母，另设至少 3 UID 的农场注册门槛，每个 M7 UID 的运营成本为 6 α、注册费为 4 α。
 
-### 6.3 Miners S1–S3 — 女巫克隆者（Sybil Cloner）
+$$
+P_k=(k^{-1.5}Q)^{2.5},\qquad \mathrm{Net}_k=410\frac{kP_k}{P_k+Z_{\mathrm{ref}}}-k\left(10+4\,\mathbf{1}_{k\ge2}\right).
+$$
 
-- 特征：$m = 3$ 个扰动变体在**同一 commit 窗口并发**提交，无法指向更早的干净原版（若能指向，按 §5.2 规则 B 第 1 条，晚到者直接拒收、原版不受罚）。质量与 H 同级，$S_{\text{raw}} = 0.857125$。
-- 女巫惩罚：$\Phi_{\text{sybil}}(3) = 3^{-1.5} \approx 0.19245$；每个克隆 $S_{S_k} = 0.857125 \times 0.19245 \approx 0.164954$。
-- 各自的 $S$ 直接相加：$3 \times 0.164954 = 0.494862 < S_H = 0.857125$，线性求和时已低于单只诚实矿工。
-- 真正决定收益的是**发射份额**，幂律 $\beta = 2.5$ 逐提交作用后再求和：
+这里 `Q ≈ 0.551258`，固定对手幂和 `Z_ref ≈ 1.804958`。扫描 ROI 将注册费计入单轮投入，与累计表分列运营成本和注册费的口径不同。
 
-  $$\sum_{k=1}^{m} S_k^{\beta} = m \cdot \left(m^{-\gamma} S_{\text{raw}}\right)^{\beta} = m^{1 - \gamma\beta} S_{\text{raw}}^{\beta} = m^{1 - 3.75} S_{\text{raw}}^{2.5} = m^{-2.75} S_{\text{raw}}^{2.5}$$
+| UID 数 `k` | 单轮净收益（α） | 净收益 / 单轮投入 |
+|---:|---:|---:|
+| 1 | **+35.56** | +355.57% |
+| 2 | **−20.45** | −73.04% |
+| 3 | −39.51 | −94.06% |
+| 4（补算） | −54.87 | −97.98% |
+| 5 | **−69.39** | −99.12% |
+| 6（补算） | −83.63 | −99.56% |
+| 7（补算） | −97.76 | −99.75% |
+| 8（补算） | −111.83 | −99.85% |
+| 9（补算） | −125.88 | −99.90% |
+| 10 | **−139.91** | −99.93% |
 
-  于是簇的幂和相对单个诚实原版的**塌缩因子**为 $\text{Collapse}(m) = m^{-2.75}$，且在 §6.4 的池子里乘以该提交的归一化份额后仍是同一个比值：
+**边界回归。** 穿模扫描固定其余输入，`Q_tech` 在 `ρ_clip = 0` 时为 `0.937500`，到 `0.025` 时为 `0.540195`，下一采样点 `0.0255` 归零。
 
-  $$\frac{\sum_{k=1}^{m} S_k^{\beta} / Z}{S_H^{\beta} / Z} = m^{-2.75}: \qquad \text{Collapse}(3) = 3^{-2.75} \approx 0.048744$$
+```bash
+python -m unittest discover -s sim -p "test_*.py"
+python sim/run_simulation.py
+```
 
-- 与 §6.4 实测一致：$3 \times 0.011051 / 0.680156 = 0.033152 / 0.680156 = 0.04874$，与 $3^{-2.75} = 0.048744$ 的差仅来自 $S^{2.5}$ 四位小数的舍入。
-- 结论：女巫簇发射份额按 $m^{-2.75}$ 塌缩，而成本按 $m$ 线性增长，$m$ 越大越亏。
+从仓库根目录运行。第二条命令重新生成 `sim/sim_results.json` 与 `sim/SIMULATION_REPORT.md`。当前测试覆盖公式和合成输入，尚未覆盖 Unity 动作执行、真资产误判率或主网结算。
 
-### 6.4 归一化后的奖励（100 个普通提交 $S = 0.50$、1 个 H、3 个同簇 S）
+## 7. 六类对抗策略
 
-先算幂（$\beta = 2.5$）：
-
-| 提交 | 数量 | $S$ | $S^{2.5}$ |
-|---|---|---|---|
-| 普通 | 100 | 0.500000 | 0.176777 |
-| H | 1 | 0.857125 | 0.680156 |
-| 每个 S | 3 | 0.164954 | 0.011051 |
-
-总和：$100 \times 0.176777 + 0.680156 + 3 \times 0.011051 = 17.6777 + 0.6802 + 0.0332 = 18.3910$
-
-克隆簇的幂和占比：$3 \times 0.011051 = 0.033152$，精确值 $3^{-2.75} \times S_H^{2.5} = 0.033129$；比值 $0.033152 / 0.680156 = 0.04874$，即全精度下的 $3^{-2.75} = 0.048744$。
-
-| 角色 | 份额 | Reward（α） | 净收益（α） |
-|---|---|---|---|
-| H | $0.680156 / 18.3910 = 3.698\%$ | $\approx 15.163$ | $15.163 - c_H$（8.0 全额退还） |
-| 每个 S | $0.011051 / 18.3910 = 0.0601\%$ | $\approx 0.246$ | $\approx 0.246 - c_S$ |
-| 簇合计（3 个） | $0.033152 / 18.3910 = 0.180\%$ | $\approx 0.739$ | $\approx 0.739 - 3c_S$ |
-| 普通（单个） | $0.176777 / 18.3910 = 0.961\%$ | $\approx 3.941$ | $\approx 3.941 - c_{\text{norm}}$ |
-| C | — | $0$ | $-8.0 - c_C < 0$ |
-
-**结论**：诚实精英 H 的单次收益约为单个克隆体的 **62 倍**（$15.163 / 0.246 \approx 61.6$）、约为一个普通提交的 **3.8 倍**；整簇 3 个克隆合计仅约 $0.74\ \alpha$，覆盖不了 3 次提交成本，且随 $m$ 按 $m^{-2.75}$ 继续恶化；穿模作弊者净收益严格为负。
-
-#### 6.5 经验验证：确定性 20-Epoch 模拟（Deterministic Simulator, seed = 42）
-
-白皮书的每个闸门、罚则与发射公式都由独立 Python 模拟器（`sim/mechanism_sim.py`、`sim/run_simulation.py`，与本文公式 1:1 实现）确定性跑 **20 个 Epoch**：同一 cohort（4 名诚实矿工、5 种攻击者、6 名验证者）、`seed = 42`、无随机重采样。**27/27 单元测试通过、29/29 不变量通过**；`sim/SIMULATION_REPORT.md` 与 `sim/sim_results.json` 可复算。
-
-**矿工侧（20 Epoch 累计净收益，α）**：
-
-| 角色 | 类型 | 通过率 | 净收益（α） | ROI | 判定 |
-|---|---|---|---|---|---|
-| M1_EliteCraft | 诚实 | 100% | **+1884.79** | +336.57% | 正收益 |
-| M2_EliteUnity | 诚实 | 100% | **+1797.00** | +320.89% | 正收益 |
-| M5_ClippingLazy | 穿模 | 0% | **-280.00** | -233.33% | 每 Epoch 没收 bond |
-| M6_Plagiarist | 抄袭 | 0% | **-1440.00** | -1800.00% | 30% 质押罚没 + bond |
-| M7_SybilFarm（5 UID） | 女巫 | 100% | **-987.77** | -164.63% | 注册费 + 成本 + `m^-1.5` 塌缩 |
-| M8_FrontRunner | 前抢 | 0% | **-260.00** | -260.00% | Commit-Reveal 拒收 + bond |
-| M9+V6 联合共谋 | 共谋 | — | **-1096.65**（对比诚实配对） | — | Yuma 裁剪，联合剩余为负 |
-
-**验证者侧（20 Epoch 累计净收益，α）**：
-
-| 角色 | 蜜罐准确率 $A_v$ | 净收益（α） | 判定 |
-|---|---|---|---|
-| V1–V4 诚实验证者 | 0.950 | +1200.00（V3 为 +1181.06） | 全额分红 |
-| V5_LazyRandom | 0.502 | **-688.84** | 20/20 Epoch 权重归零，罚没 248.84 |
-| V6_Colluder | 0.948 | +972.84 | 比诚实同伴低 18.61%，Yuma 罚没 |
-
-**女巫簇活体回放（Live Sybil Sweep，单位 α）**：$k = 1$ 为单个诚实提交，$k \ge 2$ 为已注册农场（每 UID 付注册费）；奖励按 $k^{-2.75}$ 塌缩、成本按 $k$ 线性上升：
-
-| $k$ | 1 | 2 | 5 | 10 |
-|---|---|---|---|---|
-| 农场净收益（α） | **+35.56** | **-20.45** | **-69.39** | **-139.91** |
-
-从 $k = 2$ 起每个农场严格为负并随 $k$ 单调恶化，与 §6.3 的 $m^{-2.75}$ 推导一致。另有 clipping 扫描（`ρ_clip` 由 0 到 0.025 时 `Q_tech` 从 0.93750 平滑降到 0.54019，超过 0.025 立即归零）与蜜罐扫描（`A_v < 0.90` 权重必为 0），作为闸门边界的经验证据。
-
----
-
-## 7. 六向量对抗攻防矩阵
-
-记攻击者单次提交成本 `c_att`（含 `b_sub = 8.0 α`、算力与时间），成功收益为 `R_win`（上界取 §6.4 中 H 的奖励 $\approx 15.16\ \alpha$）。
-
-### 向量 1：素材抓取 / 抄袭（Asset Scraping / Plagiarism）
-
-- **攻击**：抓取商业模型、素材库或热门 VTuber 模型，改色 / 缩面后提交。
-- **防守**：L1 多模态指纹 vs 非白名单公开语料库；`s_pub > 0.85` 触发 `G_novel = 0` + `λ_plag = 0.30` 质押罚没 + bond 销毁。程序化缝合 Prompt 使「有货可搬」的概率极低。
-- **经济证明**：被检出时
-  $$\mathbb{E}[\text{NetProfit}] = p_{\text{pass}} R_{\text{win}} - (1 - p_{\text{pass}})(b_{\text{sub}} + \lambda_{\text{plag}}\text{Stake}) - c_{\text{att}}$$
-  即使 $p_{\text{pass}}$ 明显偏高（例如对商业库抓取可达 0.2），$0.2 \times 15 - 0.8 \times (8 + 0.3 \cdot \text{Stake})$ 在 $\text{Stake} \ge 20$ 时已为负；对热门资产 $p_{\text{pass}} \to 0$ 时必然为负。
-- **结论**：$\mathbb{E}[\text{NetProfit}] < 0$。
-
-### 向量 2：前抢 / 抄后提交（Front-Running / Copycatting）
-
-- **攻击**：(a) 从内存池里窥见他人资产后抢先提交；(b) 抄一份已泄露的草稿 / 上一轮资产，踩点提交企图**稀释**原创者。
-- **防守（协议级，不依赖人判断）**：
-  1. Commit 窗口内只上链 $H(\text{asset\_bundle} \parallel \text{nonce} \parallel \text{miner\_hotkey})$，资产是**密文**；在 reveal 前既无法抄袭，也无法判断内容，真正的内存池前抢**在计算上不可行**（需对哈希做原像攻击）。
-  2. 对**严格更晚** commit 的重复提交：$s_{\text{peer}} > 0.88$ 且 $t_{\text{commit},j} > t_{\text{commit},i}$ 时直接 $G_{\text{novel},j} = 0$ 并没收 $b_{\text{sub}} = 8.0\ \alpha$；**更早的诚实提交保持 $m_i = 1$、$\Phi_{\text{sybil}}(1) = 1$，零稀释**。
-  3. $\Phi_{\text{sybil}}(m)$ **只**作用于同一窗口、无先后次序的并发近重复簇（见 §5.2 规则 B 第 2 条），因此「抄一个人」产生不了一簇，也触发不了罚则扩散。
-- **经济证明**：晚到副本的收益恒为 $0$，成本全额沉没：
-  $$\mathbb{E}[\text{NetProfit}_{\text{copy}}] = 0 \cdot R_{\text{win}} - b_{\text{sub}} - c_{\text{att}} = -8.0 - c_{\text{att}} < 0$$
-  并发女巫簇的情形归入向量 4（份额按 $m^{-2.75}$ 塌缩）。
-- **结论**：$\mathbb{E}[\text{NetProfit}] < 0$；且诚实矿工的期望收益不因被复制而下降。
-### 向量 3：正面贴图 / 无绑定穿模 facade & DoS 刷单（Front-Only/Unrigged Clipping Facade & DoS Spam）
-
-- **攻击**：(a) 只做正面，背面糊弄，或者不做骨骼，直接送静态网格；(b) 用大量低质提交打爆验证者算力（compute-exhaustion spam）。
-- **防守**：L3 的 `S_360 < 0.65` 硬切杀死 facade；L2 的 55 骨映射、`ρ_clip`、NaN 帧硬切杀死无绑定与穿模；每次提交 `b_sub = 8.0 α` 且失败没收 —— DoS 刷单者每多打一枪就烧掉 8 α。
-- **经济证明**：$N$ 次刷单失败的情形
-  $$\mathbb{E}[\text{NetProfit}] = -N b_{\text{sub}} - N c_{\text{att}} < 0$$
-  攻击者只有一个选择：做出合格资产 —— 那就变成了诚实矿工。
-- **结论**：$\mathbb{E}[\text{NetProfit}] < 0$。
-
-### 向量 4：网格扰动女巫刷量（Mesh Perturbation Sybil Farming）
-
-- **攻击**：对手艺同一资产做顶点抖动 / 局部缩放，在同一 commit 窗口生成 $m$ 个高相似变体，以为能拿 $m$ 份奖励。
-- **防守**：L1 在同一 commit 窗口内计算 `s_peer`，`> 0.88` 且无先后次序者聚为簇 $C_i$（$m_i = |C_i|$），对簇内每个成员施加 $\Phi_{\text{sybil}}(m_i) = m_i^{-\gamma}$，$\gamma = 1.5$。
-- **正确代数（按提交逐项做幂律，再求和）**：每个克隆得 $S_k = m^{-\gamma} S_{\text{raw}}$，于是
-
-  $$\sum_{k=1}^{m} S_k^{\beta} = \sum_{k=1}^{m} \left(m^{-\gamma} S_{\text{raw}}\right)^{\beta} = m \cdot m^{-\gamma\beta} S_{\text{raw}}^{\beta} = m^{1-\gamma\beta} S_{\text{raw}}^{\beta} = m^{1 - 1.5 \times 2.5} S_{\text{raw}}^{2.5} = m^{-2.75} S_{\text{raw}}^{2.5}$$
-
-  簇的发射份额分母中的份额总和与单个诚实原版的比值为 $m^{-2.75}$，严格递减：$\text{Collapse}(2) = 0.1487$、$\text{Collapse}(3) = 0.0488$、$\text{Collapse}(10) \approx 1.78 \times 10^{-3}$。
-- **经济证明**：簇的发射份额以 $m^{-2.75}$ 收缩，成本却以 $m$ 线性增长，令整族提交的期望净收益为
-
-  $$\mathbb{E}[\text{NetProfit}_m] = \frac{m^{-2.75} S_{\text{raw}}^{\beta}}{\sum_j S_j^{\beta} + m^{-2.75} S_{\text{raw}}^{\beta}} \, E_{\text{miner}} - m\,(c_{\text{att}} + \text{reg\_fee}) < 0$$
-
-  以 §6.4 池子为例（$Z_{\text{rest}} \approx 18.3578$）：$m = 3$ 时分子 $0.03313$，份额 $0.180\%$，收益 $\approx 0.739\ \alpha$；族成员通过硬闸门，`b_sub` 全部退还，成本按模拟器的单 UID $c_{\text{att}} + \text{reg\_fee} = 10\ \alpha$ 计为 $30\ \alpha$，净收益 $\approx -29.26\ \alpha$。当 $m = 1$（诚实原创）时塌缩项为 $1$，拿到全量份额且只付一次成本——这正是模拟中 M1_EliteCraft（20 Epoch **+1884.79 α**）的路径。
-- **结论**：对任意 $m \ge 2$，$\mathbb{E}[\text{NetProfit}] < 0$ 且随 $m$ 加速恶化；唯一免罚的方式是做出 $m = 1$ 的原创。
-
-### 向量 5：随机点票的懒验证者（Lazy Random-Clicking Validators）
-
-- **攻击**：验证者不认真看，随机点 A/B，或认为「反正只看大数」。
-- **防守**：15% 蜜罐对局。随机猜测的期望准确率约 0.5，远低于 `A_v < 0.90` 的红线：`w_v = 0` 且 `ΔStake_v = -0.25 (1 - A_v) Stake_v`；叠加 Yuma Consensus 对离群裁切。
-- **经济证明**：随机验证者在长跑中几乎必然落入 $A_v < 0.9$：
-  $$\mathbb{E}[\Delta \text{Stake}_v] \approx -0.25 \times (1 - 0.5) \times \text{Stake}_v = -0.125 \text{Stake}_v < 0$$
-- **结论**：$\mathbb{E}[\text{NetProfit}] < 0$。
-
-### 向量 6：矿工–验证者共谋（Miner-Validator Collusion）
-
-- **攻击**：验证者由矿工自持，对内部资产全投 A、对竞品全投 B。
-- **防守**：L4 双盲（身份与作者遮蔽）+ 权重按蜜罐准确率裁剪 + Yuma Consensus 离群裁切 + 质押罚没。要维持高权重，验证者必须先通过蜜罐，而蜜罐资产是已知优质与【故意损坏】的对照，共谋方要么能分辨（那就没有共谋的动机），要么被切权重。
-- **经济证明**：共谋需要让 $A_v \ge 0.9$ 才不归零；若强行抬高内部资产，同时被 Yuma 裁切到阴影份额外，则共谋收益
-  $$\mathbb{E}[\text{NetProfit}_{\text{collude}}] = p_{\text{yuma}} R_{\text{collude}} - (1 - p_{\text{yuma}})(\text{Stake}_{\text{slash}}) - c_{\text{collude}} < 0$$
-- **结论**：$\mathbb{E}[\text{NetProfit}] < 0$。
-
-### 攻防矩阵总览
-
-| # | 攻击向量 | 主要防线 | 等式/系数 | 期望收益 |
-|---|---|---|---|---|
-| 1 | 素材抓取 / 抄袭 | L1 公开语料指纹 + 白名单谱系 | `τ_pub = 0.85`，`λ_plag = 0.30`，bond burn | < 0 |
-| 2 | 前抢 / 抄后提交 | L1 Commit-Reveal（密文不可读）+ 晚到副本直接拒收并没收 `b_sub`，原版保持 `m = 1` | 两阶段哈希承诺 | < 0 |
-| 3 | 正面 facade / 无绑定穿模 / DoS 刷单 | L2 硬闸门 + L3 `S_360` + `b_sub` | `ρ_max = 0.025`，`S_360 ≥ 0.65` | < 0 |
-| 4 | 网格扰动女巫刷量 | L1 同窗口聚簇 + `Φ_sybil` | `s_peer = 0.88`，`Φ = m^-1.5`，簇幂和按 `m^-2.75` 收缩 | < 0 |
-| 5 | 懒验证者随机点票 | L4 蜜罐 + 权重惩罚 + Yuma | `η = 15%`，`A_v < 0.90`，`λ_hp = 0.25` | < 0 |
-| 6 | 矿工–验证者共谋 | L4 双盲 + 离群裁切 + 质押罚没 | Yuma 裁切 ≥ 中位数 | < 0 |
-
----
+| 策略 | 机制防线 | 能从证据得出的结论 |
+|---|---|---|
+| 1. 公开库搬运 | 非白名单命中 `s_pub > 0.85`，销毁保证金并扣 30% 应用层质押 | 设漏检并得奖概率为 `p`，获奖额 `R`，运营成本 `c`，质押 `L`。简化期望为 `pR − (1 − p)(8 + 0.30L) − c`。实际效果取决于指纹检测率与罚则执行。 |
+| 2. 前抢或晚到副本 | 盐化哈希到承诺截止才揭示。可证明的晚到副本不加入原提交的簇 | 被拒副本收益为 `−8 − c`。M8 是无效承诺开封的模型输入。测试网还需验证真实承诺顺序、提交时间桶和误判处理。 |
+| 3. 残缺网格或垃圾请求 | 单件锁定 8 α，CPU 预筛淘汰无效件，进 L2 后核对绑定和物理，L3 检查背面与任务要素 | 硬闸门拒收时收益为 `−8 − c`。仍需测预筛与无头引擎的单件成本，通过解析限额、沙箱和排队限流控制负载。 |
+| 4. 女巫近重复 | 同簇成员先乘 `m^-1.5` 再做 `β = 2.5` 幂，等质量簇的分子按 `m^-2.75` 收缩 | 扫描中 `k≥2` 的测试点为负，前提是正确聚簇并承担设定成本。分簇逃逸、差异化劣质资产与更低成本需要追加敏感性测试。 |
+| 5. 随机点票 | 隐藏蜜罐，`A_v < 0.90` 时权重归零，按 `0.25 × (1 − A_v) × Stake_v` 扣款 | V5 的收益为负。试点需验证样本量、题目泄漏与误伤率。 |
+| 6. 矿工与验证者共谋 | 双盲投票、应用层校准与链上权重裁剪 | 仿真里 V6 通过蜜罐阈值后仍受分红扣减，且无蜜罐质押罚没。联合策略在比较中少赚。真实链上聚合还要验证持质押比例和异质投票时的表现。 |
 
 ## 8. 架构图
 
-### 8.1 端到端子网架构（End-to-End Subnet Architecture）
-
-```mermaid
-flowchart LR
-    subgraph Clients["需求侧 Clients (Client Demand)"]
-        Studio["Game Studios / Indie Gacha"]
-        Vtuber["VTubers / Web3 Brands"]
-        ApiClient["B2B Rig Audit API"]
-    end
-
-    subgraph MineSide["矿工侧 Miners (Supply)"]
-        MmdModder["MMD Modders"]
-        UnityTA["Unity Technical Artists"]
-        AI3D["AI 3D Workflow Builders"]
-        Sdk["CLI + Unity Plugin Miner SDK (Zero Friction)"]
-    end
-
-    subgraph Chain["Bittensor Subnet"]
-        Synapse["Synapse: RigSubmission (Miner to Validator)"]
-        CR["L1 Commit-Reveal"]
-        ValSyn["Synapse: RigScore (Validator to Chain)"]
-        AlphaPool["dTAO Alpha Pool"]
-    end
-
-    subgraph Verify["验证管线 Validators (L0 to L4)"]
-        L0["L0 Schema Gate (Load)"]
-        L1["L1 Novelty Gate (Commit Reveal)"]
-        L2["L2 Headless Physics Test (Unity Sandbox)"]
-        L3["L3 Multi-View Semantics (8 Views)"]
-        L4["L4 Double-Blind Elo + Honeypot (15%)"]
-        Score["Composite Score + Power-Law Emission (beta 2.5)"]
-    end
-
-    subgraph Eco["生态 Ecosystem (Partners)"]
-        TauHQ["Tau-HQ Mascot"]
-        ZipPipe["zipzippipe + VRM 1.0 Whitelist (Open Source)"]
-        Federation["Bittensor Federation Hubs"]
-    end
-
-    Studio --> ApiClient
-    Vtuber --> ApiClient
-    MmdModder --> Sdk
-    UnityTA --> Sdk
-    AI3D --> Sdk
-    Sdk --> Synapse
-    Synapse --> CR
-    CR --> L0
-    L0 --> L1
-    L1 --> L2
-    L2 --> L3
-    L3 --> L4
-    L4 --> Score
-    Score --> ValSyn
-    ValSyn --> AlphaPool
-    ApiClient --> AlphaPool
-    Eco --> CR
-    Federation --> Sdk
-```
-
-### 8.2 Epoch 提交与验证时序（Commit-Reveal & L0–L4 Verification Sequence）
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant M as Miner
-    participant S as Subnet Synapse
-    participant V as Validator
-    participant G as Headless Engine Sandbox
-    participant C as Curators
-    participant T as Treasury
-
-    M->>S: commit hash of asset + nonce + hotkey, plus b_sub 8.0 alpha
-    Note over M,S: Commit phase: asset hidden from mempool
-    M->>S: reveal asset bundle with nonce
-    S->>S: verify hash equals commit
-    S->>V: dispatch revealed bundle
-    V->>V: L0 Schema Gate
-    alt L0 fail
-        V-->>M: G_schema = 0, forfeit b_sub
-    else L0 pass
-        V->>V: L1 Fingerprint vs public corpus and peers
-        alt plagiarism or whitelist violation
-            V-->>M: G_novel = 0, slash 0.30 stake, burn bond
-        else novel
-            V->>G: run Idle, SprintJump, Spin360, Dance clips
-            G-->>V: rho_clip, bone map, blendShapes, tris, drawCalls
-            alt L2 hard gate fail
-                V-->>M: G_phys = 0, forfeit b_sub
-            else L2 pass
-                V->>V: compute Q_tech
-                V->>V: L3 render 8 views, S_prompt, S_360, S_style
-                alt L3 cutoff fail
-                    V-->>M: G_sem = 0, forfeit b_sub
-                else L3 pass
-                    V->>V: compute Q_sem
-                    V->>C: L4 double-blind Elo pairs plus 15 percent honeypots
-                    C-->>V: weighted Elo R_i
-                    V->>V: compute Q_aes and composite score S_i
-                    V->>S: set weights for Yuma Consensus
-                    S->>T: split 410 miners, 410 validators, 180 owner
-                end
-            end
-        end
-    end
-```
-
-### 8.3 Bittensor dTAO 与 Federation 经济飞轮（Economic Flywheel）
+### 8.1 从任务到可验收资产
 
 ```mermaid
 flowchart TD
-    Pay["Paying Customers: studios, VTubers, Web3 brands (Demand)"]
-    Rev["B2B Revenue + Asset Sales (Cash)"]
-    Buy["Buy back and deepen AnimaRig Alpha pool (dTAO)"]
-    Emit["Higher Emission and Demand for alpha (Reward)"]
-    Talent["Top MMD modders, Unity TAs, AI 3D builders (Supply)"]
-    Quality["Higher rig quality and lower cost (Craft)"]
-    More["More paying customers"]
-    Hubs["Federation Hubs: China and Asia builder communities (Talent)"]
-    Onboard["Zero-friction CLI and Unity Plugin onboarding (SDK)"]
-
-    Pay --> Rev
-    Rev --> Buy
-    Buy --> Emit
-    Emit --> Talent
-    Talent --> Quality
-    Quality --> More
-    More --> Pay
-    Hubs --> Onboard
-    Onboard --> Talent
-    TauHQ["Tau-HQ public showcase (Showcase)"] --> Pay
-    ZipPipe["zipzippipe and VRM 1.0 open source whitelist (Base Models)"] --> Talent
+    Customer["工作室、VTuber 与品牌"] --> Task["委托角色制作"]
+    Federation["Federation 亚太开发者社区"] --> Creator["改模师、Unity TA 与 AI 创作者"]
+    Task --> Spec["冻结规格、许可与预算"]
+    Spec --> Creator
+    Creator --> SDK["CLI 或 Unity 插件"]
+    SDK --> Window["提交承诺与揭示资产"]
+    Window --> Prefilter["L0–L1 CPU 预筛"]
+    Prefilter -->|"拒收"| Burn["销毁 8 α 保证金"]
+    Prefilter -->|"接收"| Physics["L2 无头 Unity 压测"]
+    Physics -->|"失败"| Burn
+    Physics -->|"通过"| Semantics["L3 八视角语义"]
+    Semantics -->|"失败"| Burn
+    Semantics -->|"通过"| Curators["L4 双盲 Elo 与蜜罐"]
+    Curators --> Score["权重向量与可复算报告"]
+    Score --> Chain["Bittensor 链上权重与 Yuma Consensus"]
+    Score --> Package["角色包与审计证据"]
+    Customer --> Api["自有资产调用审模 API"]
+    Api --> Evidence["买家取得审计报告"]
 ```
 
-> Mermaid 约定：所有含括号 / 方括号 / 特殊字符的标签均已加双引号包裹，标签内无 HTML 标签。
+### 8.2 3–7 天悬赏与多个链上 Epoch
 
----
+```mermaid
+sequenceDiagram
+    participant M as 矿工
+    participant W as 悬赏协议
+    participant V as 独立验证者
+    participant B as Bittensor
+
+    Note over M,B: 上一期活跃权重继续用于每个链上 Epoch
+    loop 3–7 天悬赏窗口的承诺期
+        M->>W: 异步提交带盐哈希并锁定保证金
+    end
+    Note over M,W: 提交截止后统一揭示
+    M->>W: 揭示资产引用与随机盐
+    W->>V: 窗口关闭后审计
+    V->>V: CPU 预筛并对合格作品运行 L2 至 L4
+    alt 有效榜单
+        V->>B: 提交归一化 UID 权重
+        Note over V,B: 等待链上权重生效
+    else 无有效榜单
+        V->>V: 保留最近有效快照
+    end
+    loop 直到下一期榜单生效
+        V->>B: 按链上规则刷新活跃权重
+        B->>B: 每个 Epoch 执行 Yuma Consensus 并结算
+    end
+```
+
+### 8.3 商业与供给闭环
+
+```mermaid
+flowchart TD
+    Client["工作室购买角色或持续审模"] --> Sales["成品收入与 API 费"]
+    Sales --> Treasury["覆盖验证成本及拟议的金库投入"]
+    Treasury --> Talent["招募技术美术与验证者"]
+    Talent --> Results["更多可复算、可验收的交付"]
+    Results --> Client
+    Federation["Federation 社区培训与招募"] --> Talent
+    Treasury -->|"有盈余并获批准后"| Pool["可考虑参与 dTAO α 池"]
+```
 
 ## 9. Bittensor 技术映射
 
-| Bittensor 原语 | AnimaRig 的具体用法 |
+| 组件 | 拟议用途 |
 |---|---|
-| **Synapse** | `RigSubmission`（矿工→验证者：commit / reveal 元数据与资产引用）；`RigScore`（验证者→链：`G_k` 闸门结果、`Q_tech/Q_sem/Q_aes`、权重）|
-| **Miner** | 提交 `.vrm` / `.fbx` + 授权谱系的 TA / 改模师；由 CLI 或 Unity Plugin 驱动 |
-| **Validator** | 运行 L0–L4 的审计节点（无头 Unity 沙箱 + 指纹库 + 渲染评分器）；同时兼 Curator 角色参与双盲 Elo |
-| **Yuma Consensus** | 对各验证者的 `Q_aes` 与 `G_k` 取共识，裁剪离群值，防止少数共谋节点操盘 |
-| **dTAO Alpha Pool** | B2B 收入回购 / 加深 α 池；`E_total = 1000 α` 拆分 41/41/18；`E_miner` 按幂律分给矿工 |
-| **Federation** | 本地化开发者 / 学生 hub 招募与培训，作为矿工与策展人的常驻入口 |
+| **Synapse / Axon / Dendrite** | 验证者通过 Synapse 获取矿工签名的任务、承诺、揭示和资产引用。链下交换报告与文件。 |
+| **应用层保证金与审计记录** | 记录任务规格版本、窗口编号、文件摘要、承诺顺序、闸门结果、证据摘要与质押处理。独立验证者可重放同一报告。保证金托管和罚没执行待测试网验证。 |
+| **验证者权重事务** | 每名具有许可的验证者复算自己的 `w_vi = S_vi^β / Σ_j S_vj^β`，按有效 UID 提交向量。链上保存权重，不执行 Unity 或读取 Elo 原始数据。 |
+| **Yuma Consensus** | 按链上规则和活跃质押汇总各验证者的矿工权重，裁剪缺乏质押支持的过高权重并形成发射分配。Python 的 Elo 裁剪是在链下模拟的独立近似。 |
+| **dTAO 与所有者份额** | `41/41/18` 用作仿真与提案起点，对应矿工、验证者及其质押方、所有者份额。拟由所有者将其份额用于项目金库。实际 α 发射与拆分随链上配置和规则变化。回购设想取决于付费业务、盈余与预算治理，不假设流动性增加自动提高发射。 |
+| **Federation** | 通过亚太开发者社区招募、培训与匹配任务。 |
 
-### 9.1 合约与链上数据
+### 9.1 悬赏窗口与链上 Epoch
 
-- **质押**：矿工 `τ` / `α` 质押，与 `λ_plag = 0.30` 挂钩的罚没额度上限。
-- **提交记录**：`commit_hash`、`reveal_block`、`earliest_valid_ts`、`G_k`、`S_i`、`Reward_i`、`NetProfit_i`。
-- **验证者记录**：`A_v`（蜜罐准确率）、`w_v`、`ΔStake_v`。
-- **审计报告**：每个 `G_all = 1` 的资产附带 L0–L4 报告（JSON），可被买家与外部复算。
+1. **异步承诺。** 发布任务时确定 3–7 天悬赏窗口及承诺、揭示截止区块。矿工异步提交密封哈希，承诺期结束再统一揭示。链上短周期照常运行。
+2. **关窗复算。** 揭示截止固定候选集及承诺顺序。验证者按冻结的引擎、规则、投票记录确定性复算审计，将归一化矿工 UID 权重向量作为新快照。其中技术测量按约定容差复核，Elo 按已记录的评审结果重算。
+3. **链上生效。** 权重通过子网配置允许的事务发布。开启 Bittensor 原生权重 Commit-Reveal 时，验证者还要遵守链上承诺与揭示时序。该保护针对验证者权重复制，与前一步的矿工资产 Commit-Reveal 相互独立。
+4. **每个 Epoch 结算。** 链每块累计发射，子网按 `tempo` 运行 Yuma Consensus 并分配。默认 **360 个 12 秒区块，约 72 分钟 / Epoch**。新窗口制作期间，验证者在权重频率限制与活跃期限内重新发布或揭示最近有效向量。待下期向量在链上生效后替换。窗口全部失败或审计延迟时不发布空向量，继续核验并刷新最近有效向量，处理已退场或 UID 被重用的目标。首窗、无有效快照的零分策略将在测试网验收。
 
----
+参考官方文档的 [tempo](https://www.bittensor.com/docs/hyperparameters/tempo)、[活跃期限](https://www.bittensor.com/docs/hyperparameters/activity-cutoff)、[权重 Commit-Reveal](https://www.bittensor.com/docs/hyperparameters/commit-reveal-weights-enabled)、[Yuma Consensus](https://www.bittensor.com/docs/internals/consensus)及[发射](https://www.bittensor.com/docs/concepts/emissions)。
 
-## 10. 孵化路线图（6 个月执行计划）
+## 10. 孵化路线图
 
-三阶段、六个月，每个阶段都有可验收的交付物与判据；资金与人力按阶段解锁，不等全部完成再验收。
-
-| 阶段 | 时间 | 交付物 | 验收标准 |
-|---|---|---|---|
-| **Phase 1 — Audit Engine MVP** | 第 1–2 月 | 无头 L0–L3 审计引擎 MVP；Tau-HQ 参考管线；Unity Exporter CLI | 对真实改模资产输出完整 L0–L3 报告（`ρ_clip`、`θ_twist`、`u_orphan`、`T`、`D`、`S_360`）；Tau-HQ 走通参考管线；CLI 一键导出 `.vrm` / `.glb` 审计包 |
-| **Phase 2 — Testnet Rig-Off** | 第 3–4 月 | Bittensor 测试网激励性 Rig-Off；Commit-Reveal + L4 蜜罐 Elo 上线；Federation China/Asia hub 招募 | ≥30 名 MMD / Unity 矿工完成真实提交；Commit-Reveal 与 L4 蜜罐在测试网真实运行；罚没与 `b_sub` 真实执行并留痕 |
-| **Phase 3 — Mainnet Launch** | 第 5–6 月 | Mainnet dTAO 子网上线（41/41/18 发射）；B2B Continuous Rig Audit API 试点 | 41/41/18 发射在链上生效；与 ≥3 家独立游戏 / VTuber 工作室签署 API 试点并产生首笔审计收入 |
-
-每个里程碑都以**线上真实执行证据**为准：真实质押、真实罚没、真实验证者权重变化、真实客户审计订单；WebGL 控制台与 Python 模拟器只负责在 Phase 1 之前证明机制逻辑，不替代线上验收。
-
----
-
-## 11. 附录：符号表
-
-| 符号 | 含义 | 取值 / 公式 |
+| 阶段 | 时间 | 可验收目标 |
 |---|---|---|
-| $G_{\text{schema}}$ | L0 结构闸门 | $\{0,1\}$ |
-| $G_{\text{novel}}$ | L1 新颖性闸门 | $\{0,1\}$ |
-| $G_{\text{phys}}$ | L2 物理闸门 | $\{0,1\}$ |
-| $G_{\text{sem}}$ | L3 语义闸门 | $\{0,1\}$ |
-| $G_{\text{all}}$ | 复合闸门 | $G_{\text{schema}} \cdot G_{\text{novel}} \cdot G_{\text{phys}} \cdot G_{\text{sem}}$ |
-| $s_{\text{pub}}$ | 与公开语料相似度 | 阈值 $\tau_{\text{pub}} = 0.85$ |
-| $s_{\text{peer}}$ | 与同伴相似度 | 阈值 $0.88$ |
-| $m_i$ | 簇规模 | $|C_i|$ |
-| $\Phi_{\text{sybil}}$ | 女巫拥挤惩罚 | $m_i^{-\gamma}$，$\gamma = 1.5$ |
-| $\lambda_{\text{plag}}$ | 抄袭罚没系数 | $0.30$ |
-| $\lambda_{\text{hp}}$ | 蜜罐罚没系数 | $0.25$ |
-| $\eta$ | 蜜罐对局比例 | $15\%$ |
-| $B_{\text{rig}}$ | 必需骨映射率 | 必须 $= 1.0$ |
-| $\theta_{\text{twist}}$ | 最大关节扭转异常 | $\le 15^\circ$ |
-| $u_{\text{orphan}}$ | 孤点率 | $\le 0.5\%$ |
-| $\rho_{\text{clip}}$ | 穿模体积率 | 硬切 $\rho_{\max} = 0.025$ |
-| $B_{\text{expr}}$ | 必选表情完备度 | $= 1.0$（11 键）|
-| $B_{\text{ARKit52}}$ | ARKit 52 完备度 | 加分项 |
-| $T$ | 三角面数 | $\le 35{,}000$ |
-| $D$ | DrawCall | $\le 8$ |
-| $Q_{\text{tech}}$ / $Q_{\text{sem}}$ / $Q_{\text{aes}}$ | 连续分 | §5.3 / §5.4 / §5.5 |
-| $S_i$ | 复合矿工分 | §5.6 |
-| $\beta$ | 幂律锐化 | $2.5$ |
-| $b_{\text{sub}}$ | 反 DoS 保证金 | $8.0\ \alpha$ |
-| $E_{\text{total}}$ | Epoch 总发射 | $1000.0\ \alpha$ |
-| $E_{\text{miner}}/E_{\text{val}}/E_{\text{owner}}$ | 发射拆分 | $410.0 / 410.0 / 180.0\ \alpha$ |
+| Phase 1 · 审计 MVP | 第 1–2 月 | 无头 Unity L0–L3、Tau-HQ 参考管线和 Unity Exporter CLI。给真实资产输出可复算报告，检验跨节点测量误差和每件审计成本。 |
+| Phase 2 · 测试网 Rig-Off | 第 3–4 月 | 经 Federation 亚太社区招募 ≥30 名矿工提交真实作品。用测试网记录复核托管、保证金处理、蜜罐 Elo、权重刷新和跨窗口结算。 |
+| Phase 3 · 付费试点与主网 | 第 5–6 月 | 争取 ≥3 家独立游戏或 VTuber 工作室付费试点。核对复审工时和复购，再推动主网与持续审模 API。 |
 
----
+请求 Bittensor 测试网和验证者工程指导、Federation 亚太技术美术招募支持、愿意提供基准资产并复核审计报告的工作室。
 
-*AnimaRig（灵骨子网） · Bittensor & Federation Ideathon 2026 · Whitepaper v1.1*
+## 11. 符号表
+
+| 符号 | 含义与参考值 |
+|---|---|
+| `G_all` | L0–L3 二元闸门的乘积 |
+| `τ_pub` / `τ_peer` | 公开库与同窗相似度阈值 `0.85` / `0.88` |
+| `m` / `γ` | 近重复簇大小及其折分指数 `γ = 1.5` |
+| `β` | 权重幂律指数 `2.5` |
+| `b_sub` | 单件保证金 `8 α` |
+| `λ_plag` / `λ_hp` | 抄袭、蜜罐罚则系数 `0.30` / `0.25` |
+| `η` / `A_v` | 目标蜜罐对局比例 `15%`，验证者准确率阈值 `0.90` |
+| `ρ_clip` / `θ_twist` / `u_orphan` | 穿模率、扭转角、无权重孤点率 |
+| `T` / `D` | 三角面、DrawCall，默认移动档上限 `35,000` / `8` |
+| `Q_tech` / `Q_sem` / `Q_aes` | 技术、语义、审美分 |
+| `S_i` / `w_vi` | 综合分、验证者 `v` 给矿工 `i` 的归一化权重 |
+| `E_total` / `E_miner` / `E_val` / `E_owner` | 仿真每轮总量与分池 `1,000` / `410` / `410` / `180 α` |
+
+[返回仓库首页](../README.md) · [双语提交摘要](SUBMISSION_SUMMARY.md) · [10 页路演 PDF](../pitch/AnimaRig_Pitch_Deck.pdf)

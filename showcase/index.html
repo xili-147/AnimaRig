@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark">
 <meta name="description" content="AnimaRig 灵骨子网 · 数组化 3D 滚动网页艺术：真实 VRChat 改模资产、55 骨 X 光审计、20 Epoch 激励博弈全景。100% 本地离线。">
 <title>AnimaRig 灵骨子网 · Not Images — Game-Ready Souls</title>
-<link rel="stylesheet" href="styles.css?v=chapter-framing">
+<link rel="stylesheet" href="styles.css?v=chapter-framing&amp;mobile=touch">
 <link rel="icon" href="data:,">
 </head>
 <body>
@@ -52,7 +52,7 @@
 
   <section class="act" data-act="01" id="act-01">
     <div class="layer left" data-parallax="1">
-      <div class="live-badge"><span class="on">LIVE 3D GLB</span><span>真实改模资产</span><span class="sep"></span><span>100% 本地只读</span></div>
+      <div class="live-badge"><span class="on" id="asset-mode">LIVE 3D GLB</span><span>真实改模资产</span><span class="sep"></span><span>100% 本地只读</span></div>
       <h1 class="display hero-display">
         <span class="line"><span>AnimaRig</span></span>
         <span class="line"><span class="grad ital">Not Images —</span></span>
@@ -79,8 +79,8 @@
         <div class="card-kicker">Live Asset Budget · 即时重算</div>
         <h3 id="budget-title">Eku · OUTFIT_0</h3>
         <div class="stat-grid">
-          <div class="stat"><div class="k">Triangles 面数</div><div class="v accent" id="budget-tris">—</div><div class="note">可见网格实时累加</div></div>
-          <div class="stat"><div class="k">Materials 材质</div><div class="v secondary" id="budget-mats">—</div><div class="note">每材质 = 1 draw call</div></div>
+          <div class="stat"><div class="k">Triangles 面数</div><div class="v accent" id="budget-tris">—</div><div class="note" id="budget-tris-note">可见网格实时累加</div></div>
+          <div class="stat"><div class="k">Materials 材质</div><div class="v secondary" id="budget-mats">—</div><div class="note" id="budget-mats-note">每材质 = 1 draw call</div></div>
           <div class="stat"><div class="k">L2 Clip ρ</div><div class="v" id="budget-rho">—</div><div class="note">L2 硬闸 ρ_clip ≤ 2.5%</div></div>
           <div class="stat"><div class="k">Audit Score</div><div class="v" id="budget-score">—</div><div class="note">面数 / 材质 / 骨骼 综合</div></div>
         </div>
@@ -116,7 +116,7 @@
       <div class="eyebrow">Act 03 · X-Ray Skeleton Inspection</div>
       <h2 class="display act-display"><span class="line"><span>骨骼透视</span></span><span class="line"><span class="ital grad">逐骨审计</span></span></h2>
       <div class="card">
-        <div class="card-kicker">Extracted Telemetry · 真实提取</div>
+        <div class="card-kicker" id="xr-source">Extracted Telemetry · 真实提取</div>
         <div class="stat-grid">
           <div class="stat"><div class="k">Bones 骨骼</div><div class="v accent" id="xr-bones">—</div><div class="note" id="xr-bones-note">SkeletonHelper · 真实 skin joints</div></div>
           <div class="stat"><div class="k">Triangles 面数</div><div class="v secondary" id="xr-tris">—</div><div class="note" id="xr-tris-note">当前可见网格</div></div>
@@ -129,7 +129,8 @@
           <div class="gate" id="gate-l2">L2 <b>—</b></div>
           <div class="gate" id="gate-l3">L3 <b>—</b></div>
         </div>
-        <div class="audit-meta"><span>Wireframe X-Ray: <b id="xr-wire-state">—</b></span><span>按 <b>X</b> 随时开关</span></div>
+        <div class="audit-meta live-wire"><span>Wireframe X-Ray: <b id="xr-wire-state">—</b></span><span>按 <b>X</b> 随时开关</span></div>
+        <div class="audit-meta preview-draws"><span>Draw Calls (估算): <b id="xr-draws">—</b></span></div>
       </div>
     </div>
   </section>
@@ -246,20 +247,21 @@
   <button class="sp" type="button" data-jump="06" data-label="06 · Launchpad">06</button>
 </aside>
 
-<div class="camera-views" id="camera-views" role="group" aria-label="自由拖拽视角" hidden>
+<div class="camera-views free-presets" id="camera-views" role="group" aria-label="自由拖拽视角" hidden>
   <div class="camera-presets">
     <button class="pill-btn sm" type="button" data-camera-view="body" aria-pressed="false">全身</button>
     <button class="pill-btn sm" type="button" data-camera-view="face" aria-pressed="false">脸部</button>
     <button class="pill-btn sm" type="button" data-camera-view="back" aria-pressed="false">背面</button>
-    <button class="pill-btn sm" type="button" data-camera-view="reset">复位</button>
+    <button class="pill-btn sm" type="button" data-camera-view="reset" aria-pressed="false">复位</button>
   </div>
   <span>左键旋转 · 右键平移 · 滚轮缩放</span>
 </div>
+<p id="anima-preview-status" role="status"></p>
 
 <div class="hud-card" aria-live="off">
   <div class="inner">
     <div class="cell"><div class="k">Triangles</div><div class="v acc" id="hud-tris">—</div></div>
-    <div class="cell"><div class="k">Draw Calls</div><div class="v" id="hud-draws">—</div></div>
+    <div class="cell"><div class="k" id="hud-draws-label">Draw Calls</div><div class="v" id="hud-draws">—</div></div>
     <div class="cell"><div class="k">Raw PC · LOD</div><div class="v ok" id="hud-l2">—</div></div>
     <div class="cell"><div class="k">Camera</div><div class="v" id="hud-cam">—<small>z</small></div></div>
   </div>
@@ -275,21 +277,25 @@
 
 <div class="wheel-scrim" id="wheel-scrim"></div>
 
-<div class="wheel" id="wheel" role="dialog" aria-label="VRChat 风格环形轮盘菜单" aria-modal="true" aria-hidden="true">
-  <div class="wheel-frame" id="wheel-frame">
-    <div class="wf-head"><span>VRChat RADIAL</span><b id="wf-avatar">Eku</b></div>
-    <div class="wf-tabs" id="wf-tabs"></div>
-    <button class="wf-import" id="wf-import" type="button"><span>只读导入本地 .vrm/.glb</span><i>RAM ONLY</i></button>
+<div class="wheel-dialog" id="wheel-dialog" role="dialog" aria-label="VRChat 风格环形轮盘菜单" aria-modal="true" aria-hidden="true">
+  <div class="wheel-stage" id="wheel-stage">
+    <div class="wheel-frame" id="wheel-frame">
+      <div class="wf-head">
+        <span>VRChat RADIAL</span><b id="wf-avatar">Eku</b>
+        <button class="pill-btn sm wheel-close" id="wheel-close" type="button" aria-label="关闭轮盘">×</button>
+      </div>
+      <div class="wf-tabs" id="wf-tabs"></div>
+      <button class="wf-import" id="wf-import" type="button"><span>只读导入本地 .vrm/.glb</span><i>RAM ONLY</i></button>
+    </div>
+    <div class="wheel" id="wheel"><svg viewBox="0 0 520 520" id="wheel-svg"></svg></div>
   </div>
-  <svg viewBox="0 0 520 520" id="wheel-svg"></svg>
+  <div class="wheel-options" id="wheel-options">
+    <div class="wo-head"><span id="wo-kicker">SWITCH OUTFIT</span><b id="wo-title">Outfit</b></div>
+    <div id="wo-list"></div>
+    <div class="wo-foot" id="wo-foot">切换一套衣服 / 发型 / 瞳孔，实时生成不同矿工提交样本，真实面数与材质预算秒级重算。</div>
+  </div>
 </div>
 <input type="file" id="clip-input" accept="video/mp4,.mp4" multiple hidden>
-
-<div class="wheel-options" id="wheel-options">
-  <div class="wo-head"><span id="wo-kicker">SWITCH OUTFIT</span><b id="wo-title">Outfit</b></div>
-  <div id="wo-list"></div>
-  <div class="wo-foot" id="wo-foot">切换一套衣服 / 发型 / 瞳孔，实时生成不同矿工提交样本，真实面数与材质预算秒级重算。</div>
-</div>
 
 <aside class="drawer" id="drawer" aria-label="资产检视">
   <div class="dr-head">
@@ -333,8 +339,8 @@
 <script src="../demo/lib/OrbitControls.js"></script>
 <script src="chocolat_cuff_motion.js"></script>
 <script src="eku_hand_pose.js?v=unity-idle"></script>
-<script src="stage3d.js?v=chapter-framing&amp;chrono=material&amp;chocolat=collar-breath"></script>
+<script src="stage3d.js?v=chapter-framing&amp;chrono=horizontal&amp;chocolat=collar-breath&amp;mobile=touch"></script>
 <script src="../demo/data/sim_data.js"></script>
-<script src="scroll.js?v=chapter-framing"></script>
+<script src="scroll.js?v=chapter-framing&amp;mobile=touch"></script>
 </body>
 </html>

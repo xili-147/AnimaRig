@@ -557,25 +557,25 @@
           '<span class="meta"><span class="lbl">' + (a.name || '') + ' · ' + (a.title_zh || '') + '</span><span class="num">' + (a.glb_file || '') + '</span></span>' +
           '</button>';
       }).join('');
-      document.getElementById('wo-foot').innerHTML = rec ? ('轮廓光 / UI 强调色随角色切换：<b style="color:' + rec.theme.accent + '">' + rec.theme.accent + '</b> + <b style="color:' + rec.theme.secondary + '">' + rec.theme.secondary + '</b>。真实 GLB，本地只读。') : '';
+      document.getElementById('wo-foot').textContent = Stage.publicPreview ? '公开预览图 · 切换角色可查看各自的审计数据。' : '轮廓光与 UI 强调色随角色切换。真实 GLB，本地只读。';
     } else {
       var label = WHEEL.labels[key];
       kick.textContent = label.kicker;
       title.textContent = label.title;
       if (!list.length) {
-        var reason = key === 'eyes' ? '仅 Eku 提供瞳孔贴图变体' : key === 'hairs' ? '该角色 GLB 仅含默认发型' : '该角色 GLB 仅含默认服装';
-        box.innerHTML = '<div class="wo-empty">' + reason + '。切换角色（AVATAR）可查看其他改模样本。</div>';
-        document.getElementById('wo-foot').innerHTML = '切换一套衣服 / 发型 / 瞳孔，实时生成不同矿工提交样本，<b>真实面数与材质预算秒级重算</b>。';
+        var reason = key === 'eyes' ? '该角色暂无可切换的瞳孔贴图' : key === 'hairs' ? '该角色 GLB 仅含默认发型' : '该角色 GLB 仅含默认服装';
+        box.innerHTML = '<div class="wo-empty">' + reason + '。</div>';
+        document.getElementById('wo-foot').textContent = '';
         return;
       }
       box.innerHTML = list.map(function (it, i) {
         var num = it.triangles ? fmt(it.triangles) + ' tris' : (it.materials ? it.materials + ' mats' : (key === 'eyes' ? (it.texture_file || '').split('/').pop() : (it.prefix || '')));
-        return '<button class="wo-opt' + (i === sel ? ' on' : '') + '" data-opt="' + key + '" data-index="' + i + '">' +
+        return '<button class="wo-opt' + (i === sel ? ' on' : '') + '" data-opt="' + key + '" data-index="' + i + '"' + (Stage.publicPreview ? ' disabled' : '') + '>' +
           '<span class="idx">' + String(i).padStart(2, '0') + '</span>' +
           '<span class="meta"><span class="lbl">' + (it.label || it.id) + '</span><span class="num">' + num + '</span></span>' +
           '</button>';
       }).join('');
-      document.getElementById('wo-foot').innerHTML = '切换一套衣服 / 发型 / 瞳孔，实时生成不同矿工提交样本，<b>真实面数与材质预算秒级重算</b>。';
+      document.getElementById('wo-foot').textContent = Stage.publicPreview ? '变体仅供查看；导入本地模型后可进行 3D 检视。' : '切换一套衣服 / 发型 / 瞳孔，实时重算面数与材质预算。';
     }
     $$('[data-opt]', box).forEach(function (b) {
       bindWheelAction(b, function () { chooseOption(b.getAttribute('data-opt'), Number(b.getAttribute('data-index'))); });
@@ -587,10 +587,12 @@
     if (key === 'avatars') {
       var a = Stage.avatars[idx];
       if (a) Stage.switchAvatar(a.id);
-    } else if (key === 'outfits') Stage.switchVariant('outfits', idx);
-    else if (key === 'hairs') Stage.switchVariant('hairs', idx);
+      return;
+    }
+    if (Stage.publicPreview) return;
+    if (key === 'outfits' || key === 'hairs') Stage.switchVariant(key, idx);
     else if (key === 'eyes') Stage.switchEye(idx);
-    setTimeout(function () { if (WHEEL.focus === key) refreshWheel(); }, 30);
+    if (WHEEL.focus === key) refreshWheel();
   }
 
   function advanceCurrent() {
@@ -635,26 +637,18 @@
       }
     });
   }
-  // Draft the wheel into the clear right half so it never touches the options strip / tab frame / spine.
-  // The visual box is measured AFTER the body class flips (transform: translateX(var(--wheel-draft))), then placed so:
-  //   left edge ≥ 46% of the viewport (clear of the editorial corridor), tab frame fully on-screen on its left,
-  //   and the right edge keeps 24 px before the 01–06 spine. If room runs out the wheel shrinks instead of overlapping.
-  function wheelVisualBox() {
-    var w = document.querySelector('.wheel');
-    var svg = document.getElementById('wheel-svg');
-    if (!w || !svg) return null;
-    var wr = w.getBoundingClientRect(), sr = svg.getBoundingClientRect();
-    return { w: wr, s: sr };
-  }
   function draftWheel() {
-    var wheel = document.querySelector('.wheel');
+    var wheel = document.getElementById('wheel-stage');
     var frame = document.getElementById('wheel-frame');
     var opts = document.getElementById('wheel-options');
-    if (!wheel) return;
-    var vw = window.innerWidth, vh = window.innerHeight;
-    var isMobile = vw <= 860;
-    // 1) measure the un-drafted, un-scaled box (the options strip no longer influences the wheel: it is 'show' but
-    //    laid out at the far left, so the wheel's circle position is pure: left = vw - 50 - size)
+    if (window.matchMedia('(max-width: 860px)').matches) {
+      wheel.style.removeProperty('--wheel-draft');
+      wheel.style.removeProperty('--wheel-scale');
+      opts.style.removeProperty('left');
+      opts.style.removeProperty('width');
+      return;
+    }
+    var vw = window.innerWidth;
     wheel.style.setProperty('--wheel-draft', '0px');
     wheel.style.setProperty('--wheel-scale', '1');
     // measure the circle WITHOUT toggling page state: the svg fills the square box except a symmetric gutter
@@ -662,50 +656,25 @@
     var gutter = parseFloat(getComputedStyle(wheel).getPropertyValue('--wheel-gutter'));
     if (!isFinite(gutter)) gutter = 0.14;
     var circle = Math.max(120, Math.round(box0 * (1 - gutter)));
-    var frameW = frame ? frame.getBoundingClientRect().width : 0;
+    var frameW = frame.offsetWidth;
     var optsW = Math.min(300, Math.max(240, Math.round(vw * 0.20)));
-    if (opts) opts.style.width = optsW + 'px';
-    var spineRight = vw - 72;                     // 01–06 spine (26 px at right:22) + marker margin
-    var corridor = isMobile ? 8 : Math.round(vw * 0.42);
-    var k = 1, draft = 0, visLeft, frameLeft, optsLeft;
-    if (isMobile) {
-      k = Math.min(1, (vw - 24) / circle);
-      visLeft = (vw - circle * k) / 2;
-      frameLeft = visLeft;
-      optsLeft = Math.max(8, Math.round((vw - optsW) / 2));
-    } else {
-      // STRICT NO-OVERLAP: options sit FIRST (right edge ≤ corridor guard ↑ left of the circle), then the tab frame,
-      // then the circle is right-aligned just inside the spine. Ordering is spatial, so boxes can never intersect.
-      // options sit high-left: clearly above/left of the circular wheel, never over its upper-right arc
-      optsLeft = Math.max(12, Math.round(vw * 0.16));
-      var optsRight = optsLeft + optsW;
-      frameLeft = optsRight + 12;
-      var frameRight = frameLeft + frameW;
-      visLeft = Math.max(frameRight + 16, spineRight - circle);
-      var availCircle = spineRight - visLeft;
-      if (availCircle < circle) {
-        k = Math.max(0.80, availCircle / circle);
-        if (k * circle + 16 > spineRight - frameRight) k = Math.max(0.80, (spineRight - frameRight - 16) / circle);
-        visLeft = spineRight - circle * k;
-        if (visLeft < frameRight + 8) visLeft = frameRight + 8;
-      }
-      var circleVis = circle * k;
+    opts.style.width = optsW + 'px';
+    var spineRight = vw - 72;
+    var k = 1;
+    var optsLeft = Math.max(12, Math.round(vw * 0.16));
+    var frameRight = optsLeft + optsW + 12 + frameW;
+    var visLeft = Math.max(frameRight + 16, spineRight - circle);
+    var availCircle = spineRight - visLeft;
+    if (availCircle < circle) {
+      k = Math.max(0.80, availCircle / circle);
+      if (k * circle + 16 > spineRight - frameRight) k = Math.max(0.80, (spineRight - frameRight - 16) / circle);
+      visLeft = Math.max(frameRight + 8, spineRight - circle * k);
     }
-    // 2) exact draft: the un-drafted box starts at (vw - 50 - size); translate+scale (origin = bottom-right)
-    //    moves its visual left edge to (vw - 50 - size) + draft + (size - size*k).
-    var box = wheel.offsetWidth || 490;
-    // VISUAL circle left = (vw - 50 - box) + pushRight + draft + (box - box*k)
-    var pushRight = (box - circle);                // the svg sits centred in the sq box; its left edge is pushRight right
-    draft = Math.round(visLeft - (vw - 50 - box) - pushRight + (box - box * k));
-    if (isMobile) draft = Math.round(visLeft - (vw - box - 50) - pushRight + (box - box * k));
-    if (draft < 0) draft = 0;
+    var draft = Math.max(0, Math.round(visLeft - (vw - 50) + circle + box0 * (1 - k)));
     wheel.style.setProperty('--wheel-scale', k.toFixed(3));
     wheel.style.setProperty('--wheel-draft', draft + 'px');
-    if (opts) {
-      opts.style.left = Math.round(optsLeft) + 'px';
-      if (isMobile) { opts.style.top = ''; opts.style.bottom = ''; }
-    }
-    window.__ANIMA_WHEELBOX = { visLeft: visLeft, circleVis: circleVis, k: k, draft: draft, optsLeft: optsLeft };
+    opts.style.left = optsLeft + 'px';
+    window.__ANIMA_WHEELBOX = { visLeft: visLeft, circleVis: circle * k, k: k, draft: draft, optsLeft: optsLeft };
   }
   window.addEventListener('resize', function () { if (WHEEL.open) draftWheel(); });
 
@@ -723,19 +692,20 @@
     Scroll.frozen = true;
     WHEEL.open = true;
     document.body.classList.add('wheel-open');
-    var wheelEl = document.getElementById('wheel');
+    var wheelEl = document.getElementById('wheel-dialog');
     if (wheelEl) wheelEl.setAttribute('aria-hidden', 'false');
     syncWheelTrigger(true);
     draftWheel();
     focusWheel(category);
     document.getElementById('wheel-options').classList.add('show');
+    if (wheelEl) wheelEl.scrollTop = 0;
   }
   function closeWheel() {
     var wasOpen = WHEEL.open;
     WHEEL.open = false;
     document.body.classList.remove('wheel-open');
     document.getElementById('wheel-options').classList.remove('show');
-    var wheelEl = document.getElementById('wheel');
+    var wheelEl = document.getElementById('wheel-dialog');
     if (wheelEl) wheelEl.setAttribute('aria-hidden', 'true');
     syncWheelTrigger(false);
     if (wasOpen && !WHEEL.lockedBeforeOpen && Stage && Stage.setOrbitLocked) Stage.setOrbitLocked(false);
@@ -756,7 +726,8 @@
   window.addEventListener('anima:avatar', function (ev) {
     var rec = ev.detail.rec;
     if (!rec) return;
-    syncWheelTabs();
+    if (WHEEL.open) refreshWheel();
+    else syncWheelTabs();
     var chips = $$('[data-avatar-chip]');
     if (!chips.length) return;
     var defs = [
@@ -768,6 +739,7 @@
     if (chips[1]) { chips[1].textContent = defs[1]; chips[1].className = 'chip warm'; }
     if (chips[2]) { chips[2].textContent = defs[2]; chips[2].className = 'chip'; }
   });
+  window.addEventListener('anima:preview', refreshWheel);
   window.addEventListener('anima:variant', function (ev) {
     var d = ev.detail;
     var rec = currentRec();
@@ -790,12 +762,22 @@
     if (btnWheel) btnWheel.addEventListener('click', toggleWheel);
     var scrim = document.getElementById('wheel-scrim');
     if (scrim) scrim.addEventListener('click', closeWheel);
+    var wheelClose = document.getElementById('wheel-close');
+    if (wheelClose) wheelClose.addEventListener('click', closeWheel);
     var pill = document.getElementById('avatar-pill');
     if (pill) pill.addEventListener('click', function () { openWheel('avatars'); });
     var btnX = document.getElementById('btn-xray');
-    if (btnX) btnX.addEventListener('click', function () { Stage && Stage.toggleXray(); });
+    if (btnX) btnX.addEventListener('click', function () {
+      if (!Stage) return;
+      if (Stage.publicPreview) Stage.showPreviewNotice();
+      else Stage.toggleXray();
+    });
     var btnP = document.getElementById('btn-pose');
-    if (btnP) btnP.addEventListener('click', function () { Stage && Stage.togglePose && Stage.togglePose(); });
+    if (btnP) btnP.addEventListener('click', function () {
+      if (!Stage) return;
+      if (Stage.publicPreview) Stage.showPreviewNotice();
+      else Stage.togglePose();
+    });
     // FIX: the read-only avatar import must open the MODEL picker (.glb/.gltf/.vrm/.bin), never the MP4 clip picker
     var imp = document.getElementById('wf-import');
     var modelIn = document.getElementById('file-input');
@@ -876,8 +858,8 @@
         return;
       }
       if (k === 'r') { toggleWheel(); return; }
-      if (k === 'x') { Stage && Stage.toggleXray(); return; }
-      if (k === 'p') { Stage && Stage.togglePose && Stage.togglePose(); return; }
+      if (k === 'x') { if (btnX) btnX.click(); return; }
+      if (k === 'p') { if (btnP) btnP.click(); return; }
       if (k === 'f') {
         if (Stage && Stage.free) Stage.resetFree();
         else document.getElementById('btn-free') && document.getElementById('btn-free').click();

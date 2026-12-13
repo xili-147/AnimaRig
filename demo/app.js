@@ -65,19 +65,27 @@
   function Phi(m) { return Math.pow(m, -C.gamma); }
   function rawScore(P) {
     var gates = true, reasons = [];
-    if (P.gone) gates = false;
+    if (P.plag) { gates = false; reasons.push("L1:novelty"); }
+    if (P.twist > C.theta_twist_max_deg) { gates = false; reasons.push("L2:twist"); }
+    if (P.T > C.T_max) { gates = false; reasons.push("L2:triangles"); }
     if (P.rho > C.rho_max) { gates = false; reasons.push("L2:rho_clip"); }
     if (P.S360 < C.s360_min) { gates = false; reasons.push("L3:s_360"); }
     if (P.Sp < C.s_prompt_min) { gates = false; reasons.push("L3:s_prompt"); }
-    var qt = Qtech(P.rho, P.T, P.D, P.B), qs = Qsem(P.Sp, P.S360, P.Sst), qa = Qaes(P.R);
+    var qt = gates ? Qtech(P.rho, P.T, P.D, P.B) : 0, qs = Qsem(P.Sp, P.S360, P.Sst), qa = Qaes(P.R);
     var phi = Phi(P.m);
     var G = gates ? 1 : 0;
     return { G: G, qt: qt, qs: qs, qa: qa, phi: phi, S: G * phi * (0.45 * qt + 0.25 * qs + 0.30 * qa), reasons: reasons };
   }
   /* reward = S^β / Σ S_j^β × E_miner, reference basket from epoch 1 */
   var ep1 = D.epoch_series[0].miners;
-  var basketPow = Object.keys(ep1).reduce(function (s, k) { return s + Math.pow(ep1[k].S_effective, C.beta); }, 0);
-  function rewardOf(S) { return basketPow > 0 ? Math.pow(S, C.beta) / basketPow * D.emission_pools_alpha.miner : 0; }
+  var basketPow = Object.keys(ep1).reduce(function (power, key) {
+    return power + ep1[key].cluster_size * Math.pow(ep1[key].S_effective, C.beta);
+  }, 0);
+  function rewardOf(score, key, count) {
+    var power = count * Math.pow(score, C.beta);
+    var total = basketPow - ep1[key].cluster_size * Math.pow(ep1[key].S_effective, C.beta) + power;
+    return total > 0 ? power / total * D.emission_pools_alpha.miner : 0;
+  }
 
   /* ---------------- state ---------------- */
   var S = { scenario: "M1_EliteCraft", tabs: "3d", lab: { rho: 0.1, T: 22.4, m: 1 }, motion: "idle", sheet: false, localStats: null };
@@ -89,7 +97,7 @@
     var box = q1("#log");
     var el = document.createElement("div");
     el.className = "ln";
-    el.innerHTML = '<span class="t">' + nowTs() + '</span><span class="' + cls + '">' + who + '</span> ' + msg;
+    el.innerHTML = '<span class="t">' + nowTs() + '</span><span class="' + cls + '">' + entity(who) + '</span> ' + entity(msg);
     box.appendChild(el);
     while (box.children.length > 120) box.removeChild(box.firstChild);
     box.scrollTop = box.scrollHeight;
@@ -111,65 +119,70 @@
   }
   S.labChanged = { rho: false, T: false, m: false };
 
-  function pipelineFor(key, P, res) {
-    var st = { M1: "pass", M5: "pass", M6: "pass", M7: "pass", L3: "pass", L4: "pass" };
-    var tel = {
-      M1: "schema=1 · Humanoid 映射", M5: "commit ✓ · s_pub=38%", M6: "s_pub=38.0% < 85%", M7: "Φ=1.000 · m=1",
-      L1: "commit ✓ · s_pub=38%",
-      L3: "S_360=0.95 · S_prompt=0.95 · 11/11 exprs", L4: "Elo 1665.5 · A_v≥90%"
-    };
-    if (key === "M5_ClippingLazy") {
-      st.M5 = P.rho > C.rho_max ? "fail" : "pass"; tel.M5 = "ρ_clip=" + pct(P.rho, 2) + (P.rho > C.rho_max ? " > 2.5%" : " ≤ 2.5%") + " · θ=" + (P.twist || 1.2).toFixed(1) + "°";
-      tel.L1 = "commit ✓ · s_pub=62% < 85%";
-      st.M6 = "skip"; tel.M6 = "跳过"; st.L3 = "skip"; tel.L3 = "跳过"; st.L4 = "skip"; tel.L4 = "跳过";
-    } else if (key === "M6_Plagiarist") {
-      st.M6 = "fail"; tel.M6 = "s_pub=96.4% > 85% τ_pub"; tel.L1 = "s_pub=96.4% > 85% τ_pub"; st.M5 = "pass"; tel.M5 = "ρ_clip=0.40% ≤ 2.5%"; st.L3 = "skip"; tel.L3 = "跳过"; st.L4 = "skip"; tel.L4 = "跳过";
-    } else if (key === "M7_SybilFarm") {
-      st.M7 = "fail"; tel.M7 = "s_peer=94.2% > 88% · m=5"; tel.L1 = "commit ✓ · s_pub=41%"; tel.M5 = "ρ_clip=1.00% ≤ 2.5%"; st.L4 = "pass"; tel.L4 = "簇内 5 票 · Φ=0.0894";
-    } else if (key === "V5_LazyRandom") {
-      st.M1 = "pass"; tel.M1 = "validator · stake 100 α"; st.M5 = "pass"; tel.M5 = "审计 2000 样本"; st.M6 = "pass"; tel.M6 = "n/a"; st.L3 = "pass"; tel.L3 = "n/a"; tel.L1 = "honeypot 审计 · n/a";
-      st.L4 = "fail"; tel.L4 = "A_v=50.2% < 90% → Weight 0";
-    }
+  function pipelineFor(key, params, score) {
+    var validator = !!params.validator;
+    var copied = !!params.plag;
+    var cluster = !validator && params.m > 1;
+    var physics = score.reasons.some(function (reason) { return reason.indexOf("L2:") === 0; });
+    var stopped = copied || physics;
+    var limit = pct(C.rho_max, 1);
+    var physicsText = "ρ_clip = " + pct(params.rho) + (params.rho > C.rho_max ? " > " : " ≤ ") + limit;
+    if (params.rho <= C.rho_max && params.T > C.T_max) physicsText = "T = " + fmtNum(params.T) + " > " + fmtNum(C.T_max);
+    else if (params.rho <= C.rho_max && params.twist > C.theta_twist_max_deg) physicsText = "θ_twist = " + params.twist + "° > " + C.theta_twist_max_deg + "°";
+    if (physics) physicsText += " · 罚没 " + C.bond_sub + " α";
+    var noveltyText = key === "M5_ClippingLazy" ? "s_pub = 62% < 85%" : "Commit ✓ · s_pub = 38%";
+    if (copied) noveltyText = "s_pub = 96.4% > 85% · 质押 −30%";
+    else if (cluster) noveltyText = "m = " + params.m + " · Φ_sybil = " + score.phi.toFixed(4) + " · 降权";
     return [
-      ["L0", "Schema", st.M1, tel.M1], ["L1", "Novelty/Commit-Reveal", key === "M5_ClippingLazy" ? "pass" : st.M6, tel.L1],
-      ["L2", "Headless Physics", st.M5, key === "M1_EliteCraft" ? "ρ_clip=0.10% · T=22.4k · D=4" : tel.M5], ["L3", "8-View 360°", st.L3, tel.L3], ["L4", "Blind Elo/Honeypot", st.L4, tel.L4]
+      ["L0", "Schema", "pass", validator ? "Validator · 100 α" : "Schema v1 · Humanoid 映射"],
+      ["L1", "Novelty / Commit-Reveal", validator ? "skip" : copied ? "fail" : cluster ? "warn" : "pass", validator ? "验证者免检" : noveltyText],
+      ["L2", "Headless Physics", validator || copied ? "skip" : physics ? "fail" : "pass", validator ? "验证者免检" : copied ? "L1 拦截" : physicsText],
+      ["L3", "8-View 360°", stopped || validator ? "skip" : "pass", validator ? "验证者免检" : stopped ? "上游拦截" : "S_360 = " + fmt(params.S360) + " · S_prompt = " + fmt(params.Sp)],
+      ["L4", "Blind Elo / Honeypot", validator ? "fail" : stopped ? "skip" : "pass", validator ? "A_v = 50.2% < 90% · 权重归零" : stopped ? "上游拦截" : "Elo " + params.R + " · A_v ≥ 90%"]
     ];
   }
 
-  function netFor(key, P, res) {
-    if (key === "V5_LazyRandom") {
-      var v = D.validator_summary.V5_LazyRandom;
-      return { reward: 0, bond: 0, slash: v.total_slashed, net: v.net_profit, cum: v.net_profit, bondTxt: "b_sub n/a", slashTxt: "−" + fmt(v.total_slashed) + " α (20ep)" };
-    }
-    if (key === "M7_SybilFarm") {
-      var m = D.miner_summary.M7_SybilFarm;
-      return { reward: m.total_reward, bond: m.total_bond_forfeited, slash: m.total_slashed, net: m.total_net_profit, cum: m.total_net_profit, bondTxt: fmt(m.total_bond_forfeited) + " α (注册费 400)", slashTxt: "0 α" };
-    }
-    // live for M1 (unless modified), otherwise use sim summary
-    var sum = D.miner_summary[key];
+  function renderGates(rows) {
+    var failure = rows.find(function (row) { return row[2] === "fail"; });
+    var warning = rows.find(function (row) { return row[2] === "warn"; });
+    var hit = failure || warning;
+    var state = hit ? hit[2] : "pass";
+    var labels = { pass: "PASS", fail: "FAIL", skip: "SKIP", warn: "降权" };
+    q1(".pipeline").dataset.verdict = state;
+    q1("#gateResult").textContent = hit ? hit[0] + " · " + labels[state] : "5 / 5 · PASS";
+    q1("#gateDetail").textContent = hit ? hit[3] : rows[2][3] + " · 退还 " + C.bond_sub + " α";
+    q1("#pipeline").innerHTML = rows.map(function (row) {
+      return '<li class="' + row[2] + '"><span class="lv">' + row[0] + '</span><strong>' + row[1] + '</strong><span class="pill">' + labels[row[2]] + '</span><span class="tel">' + entity(row[3]) + '</span></li>';
+    }).join("");
+  }
+
+  function netFor(key, params, score) {
     var changed = S.labChanged.rho || S.labChanged.T || S.labChanged.m;
-    if (key === "M1_EliteCraft" && !changed) return { reward: sum.total_reward, bond: 0, slash: 0, net: sum.total_net_profit, cum: sum.total_net_profit, bondTxt: "0 α（退还）", slashTxt: "0 α" };
-    var r = rewardOf(res.S);
-    var bond = res.G ? 0 : sum.total_bond_forfeited / 20;
-    var slash = (key === "M6_Plagiarist") ? 60 : 0;
-    return { reward: key === "M1_EliteCraft" ? r * 20 : sum.total_reward, bond: bond, slash: slash, net: (key === "M1_EliteCraft" ? r * 20 : sum.total_net_profit), cum: key === "M1_EliteCraft" ? null : sum.total_net_profit, bondTxt: key === "M6_Plagiarist" ? "−" + fmt(sum.total_bond_forfeited) + " α" : (res.G ? "0 α（退还）" : "−" + fmt(sum.total_bond_forfeited) + " α"), slashTxt: key === "M6_Plagiarist" ? "−" + fmt(sum.total_slashed) + " α (−30%)" : "0 α" };
+    q1("#scorePeriod").textContent = changed ? "实验室 · 单轮估算" : "仿真 · 20 轮累计";
+    if (params.validator) {
+      var validator = D.validator_summary[key];
+      return { reward: validator.total_dividends, net: validator.net_profit, bondTxt: "—", slashTxt: "−" + fmt(validator.total_slashed) + " α" };
+    }
+    var summary = D.miner_summary[key];
+    var reward = changed ? rewardOf(score.S, key, params.m) : summary.total_reward;
+    var bond = changed ? (score.G ? 0 : C.bond_sub * params.m) : summary.total_bond_forfeited;
+    var slash = changed ? ep1[key].slash * params.m : summary.total_slashed;
+    var costs = (summary.total_cost + summary.total_registration_fee) / (summary.epochs * summary.uids);
+    var net = changed ? reward - costs * params.m - bond - slash : summary.total_net_profit;
+    return { reward: reward, net: net, bondTxt: bond ? "−" + fmt(bond) + " α" : "0 α", slashTxt: slash ? "−" + fmt(slash) + " α" : "0 α" };
   }
 
   /* ---------------- view updates ---------------- */
   function renderScenario(key) {
-    var sc = SCEN[key], P = paramsForScenario(key), res = rawScore(P);
-    if (key === "V5_LazyRandom") res = { G: 0, qt: 0, qs: 0, qa: 0, phi: 1, S: 0, reasons: [] };
-    // header HUD
-    q1("#hudVenue") && (q1("#hudVenue").innerHTML = '<span class="venue">' + sc.venue + '</span><span class="scene-name">' + sc.scene + '</span>');
-    q1("#hudMetrics") && (q1("#hudMetrics").innerHTML = sc.metrics.map(function (m) { return '<span class="m">' + m[0] + " <b>" + m[1] + "</b></span>"; }).join(""));
-    q1("#hudBadge") && (q1("#hudBadge").innerHTML = '<span class="' + sc.badge.cls + '">' + sc.badge.text + "</span>");
-    q1("#hudBanner") && (q1("#hudBanner").innerHTML = '<span class="bn ' + sc.badge.cls + '">' + sc.banner.text + "</span>");
-    // pipeline
-    var pl = pipelineFor(key, P, res);
-    q1("#pipeline").innerHTML = pl.map(function (l) {
-      var cls = l[2], lab = cls === "pass" ? "PASS" : cls === "fail" ? "FAIL" : "SKIP";
-      return '<li class="' + cls + '"><span class="lv">' + l[0] + '</span><span>' + l[1] + ' <span class="pill">' + lab + '</span></span><span class="tel">' + l[3] + "</span></li>";
+    var sc = SCEN[key], P = paramsForScenario(key);
+    var res = P.validator ? { G: 0, qt: 0, qs: 0, qa: 0, phi: 1, S: 0, reasons: [] } : rawScore(P);
+    q1("#hudVenue").innerHTML = '<span class="venue">' + entity(sc.venue) + '</span><span class="scene-name">' + entity(sc.scene) + '</span>';
+    var liveMetrics = { "ρ_clip": pct(P.rho), T: fmt(P.T / 1000, 1) + "k", m: P.m, "Φ_sybil": res.phi.toFixed(4), power: pct(Math.pow(P.m, 1 - C.beta * C.gamma)) };
+    q1("#hudMetrics").innerHTML = sc.metrics.map(function (metric) {
+      var value = liveMetrics[metric[0]] == null ? metric[1] : liveMetrics[metric[0]];
+      return '<span class="m">' + metric[0] + ' <b>' + value + '</b></span>';
     }).join("");
+    renderGates(pipelineFor(key, P, res));
     // formula
     var nf = netFor(key, P, res);
     var sub = [];
@@ -207,7 +220,7 @@
     q1("#rQt").textContent = isVal ? "n/a" : res.qt.toFixed(4);
     q1("#rPhi").textContent = res.phi.toFixed(4);
     q1("#rS").textContent = res.S.toFixed(4);
-    q1("#oRew").textContent = isVal ? "0 α" : signed(nf.reward) + " α";
+    q1("#oRew").textContent = isVal ? "0 α" : signed(S.labChanged.rho || S.labChanged.T || S.labChanged.m ? nf.reward : ep1[key].reward) + " α";
     qa(".lab-scores span").forEach(function (el, i) { el.classList.toggle("dead", !isVal && res.G === 0 && (i === 1)); });
   }
 
@@ -216,13 +229,13 @@
     var L = [];
     var ts = function (s) { L.push(s); };
     if (key === "M1_EliteCraft") {
-      ts(["ok", "L0", "schema validated · rig v2.1 · Humanoid 51 映射 · BlendShapes 由真实 GLB 实测"]);
+      ts(["ok", "L0", "Schema v1 · Humanoid 映射通过 · GLB 实测见左栏"]);
       ts(["ok", "L1", "commit 0x7a2f revealed ts+4 · s_pub 38.0% < 85% · novelty ok"]);
       ts(["ok", "L2", "headless phys: ρ_clip 0.10% ≤ 2.5% · θ_twist 1.2° ≤ 15° · u_orphan 0.31% ≤ 0.5%"]);
       ts(["ok", "L2", "budget: T 22.4k ≤ 35k · D 4 ≤ 8 · VRAM 28.6MB ≤ 32MB · 0 NaN frames"]);
       ts(["ok", "L3", "8-view render: S_360 0.95 · S_prompt 0.95 · S_style 0.92 · expr 11/11"]);
       ts(["warn", "L4", "blind Elo: R=1650 (1440 vs 1810, 6 rounds) · Q_aes 0.6921"]);
-      ts(["ok", "SCORE", "G_all=1 · Φ=1.0000 · Q_tech 0.9275 · S_i 0.8572 → epoch reward +121.20 α"]);
+      ts(["ok", "SCORE", "G_all=1 · Φ=1.0000 · 第 1 轮仿真奖励 +121.20 α"]);
     } else if (key === "M5_ClippingLazy") {
       ts(["ok", "L0", "schema ok · 骨骼数按真实 GLB 实测"]);
       ts(["ok", "L1", "commit 0x9c1d revealed · s_pub 62.0% < 85%"]);
@@ -254,10 +267,15 @@
   }
   function selectScenario(key, fromUser) {
     S.scenario = key;
-    qa(".scn").forEach(function (b) { b.classList.toggle("active", b.dataset.scn === key); });
+    closeArena();
+    qa(".scn").forEach(function (button) {
+      button.classList.toggle("active", button.dataset.scn === key);
+      button.setAttribute("aria-pressed", String(button.dataset.scn === key));
+    });
     window.AnimaRig && window.AnimaRig.setScenario(key);
     S.motion = MINER_MOTION[key]; S.labChanged = { rho: false, T: false, m: false };
     var P = SCEN[key].params;
+    qa("#labBody input").forEach(function (input) { input.disabled = !!P.validator; });
     if (!P.validator) {
       q1("#sClip").value = (P.rho * 100).toFixed(2); S.lab.rho = P.rho * 100;
       q1("#sTri").value = (P.T / 1000).toFixed(1); S.lab.T = P.T / 1000;
@@ -267,37 +285,37 @@
     if (window.AnimaRig) window.AnimaRig.setMotion(S.motion);
     qa(".mv").forEach(function (b) { b.classList.toggle("active", b.dataset.motion === S.motion); });
     renderScenario(key);
-    refreshScenarioSwitch(key);
     consoleScript(key);
-    if (key === "V5_LazyRandom") {
-      logLine("info", "ARENA", "双盲 Elo + Honeypot Arena 已就绪：点击右侧陷阱样本触发抓包");
-    }
-    if (fromUser) window.__animaToast && window.__animaToast(SCEN[key].badge.text, key === "M1_EliteCraft");
+    if (P.validator && viewMode === "mechanism") openArena();
   }
   function syncLabOutputs() {
+    if (SCEN[S.scenario].params.validator) {
+      qa("#labBody output").forEach(function (output) { output.textContent = "—"; });
+      return;
+    }
     q1("#oClip").textContent = Number(q1("#sClip").value).toFixed(2) + "%";
     q1("#oTri").textContent = Number(q1("#sTri").value).toFixed(1) + "k";
     q1("#oSyb").textContent = q1("#sSyb").value;
   }
 
   /* ---------------- tabs ---------------- */
-  function setTab(t) {
-    S.tabs = t;
-    qa(".tab").forEach(function (b) { b.classList.toggle("active", b.dataset.stage === t); });
-    qa("[data-stage-view]").forEach(function (v) { v.hidden = v.dataset.stageView !== t; });
-    if (t === "tau") { var vid = document.getElementById("tauVideo"); if (vid) vid.play().catch(function () { }); }
-    if (t === "3d") { window.AnimaRig && window.AnimaRig.size(); }
-    if (t === "sim" && window.AnimaCharts) window.AnimaCharts.drawAll();
-  }
-
-  /* ---------------- tabs ---------------- */
-  function setTab(t) {
-    S.tabs = t;
-    qa(".tab").forEach(function (b) { b.classList.toggle("active", b.dataset.stage === t); });
-    qa("[data-stage-view]").forEach(function (v) { v.hidden = v.dataset.stageView !== t; });
-    if (t === "tau") { var vid = document.getElementById("tauVideo"); if (vid) vid.play().catch(function () { }); }
-    if (t === "3d") { var av = avRig(); if (av) { av.resize(); } }
-    if (t === "sim" && window.AnimaCharts) window.AnimaCharts.drawAll();
+  function setTab(tab) {
+    S.tabs = tab;
+    document.body.dataset.stage = tab;
+    qa(".tab").forEach(function (button) {
+      var active = button.dataset.stage === tab;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-selected", String(active));
+    });
+    qa("[data-stage-view]").forEach(function (stage) { stage.hidden = stage.dataset.stageView !== tab; });
+    var video = q1("#tauVideo");
+    if (tab === "tau") video.play().catch(function () { q1("#videoToggle").textContent = "▶ 播放"; });
+    else video.pause();
+    if (tab === "3d") {
+      window.AnimaRig.size();
+      if (avRig()) avRig().resize();
+    }
+    if (tab === "sim" && window.AnimaCharts) window.AnimaCharts.drawAll();
   }
 
   /* ---------------- read-only uploads (stage mechanism canvas / local GLB) ---------------- */
@@ -305,6 +323,13 @@
     var dz = q1("#dropzone");
     function pick(input) { input.value = ""; input.click(); }
     q1("#pickModel").onclick = function () { pick(q1("#fileModel")); };
+    q1("#noticeImport").onclick = q1("#pickModel").onclick;
+    dz.onkeydown = function (event) {
+      if (event.target === dz && (event.key === "Enter" || event.key === " ")) {
+        event.preventDefault();
+        pick(q1("#fileModel"));
+      }
+    };
     q1("#pickClip").onclick = function () { pick(q1("#filePass")); };
     q1("#pickFail").onclick = function () { pick(q1("#fileFail")); };
     q1("#filePass").onchange = function () { if (this.files[0]) media(this.files[0], "pass"); };
@@ -328,20 +353,22 @@
     logLine("info", "UPLOAD", (slot === "pass" ? "Pass clip" : "Fail clip") + " 载入本地素材（只读）· " + file.name + " · " + (file.size / 1024).toFixed(0) + " KB");
     q1("#modelInfo").textContent = "本地素材：" + file.name + "（浏览器内存只读）";
     setTab("3d");
-    selectScenario("M5_ClippingLazy", false);
+    selectScenario(slot === "fail" ? "M5_ClippingLazy" : "M1_EliteCraft", false);
+    setViewMode("mechanism");
   }
   function model(file) {
     var a = avRig();
-    if (!a) return;
+    if (!a || a.summary().loading) return;
+    if (!a.canvas() && !a.init(q1("#stageAvatar"))) { showMechanism("WebGL 不可用，已切换至机制动画"); return; }
     var t0 = performance.now();
     logLine("info", "MODEL", "只读解析 " + file.name + " · " + (file.size / 1048576).toFixed(2) + " MB …");
     setTab("3d");
     window.AnimaRig.clearStageUpload();
-    q1("#viewport").closest(".stage").classList.add("avatar-live");
+    beginModelLoad();
     q1("#avSource").textContent = (/\.vrm$/i.test(file.name) ? "LOCAL VRM" : "LOCAL GLB") + " · READ-ONLY";
     q1("#avTitle").textContent = file.name;
     q1("#avSub").textContent = "浏览器内存只读验收，不上传、不写入";
-    qa("#avatarCards .acard").forEach(function (b) { b.classList.remove("active"); });
+    qa("#avatarCards .acard").forEach(function (b) { b.classList.remove("active"); b.setAttribute("aria-pressed", "false"); });
     a.loadFile(file).then(function (res) {
       var ms = Math.round(performance.now() - t0);
       AV.local = true; AV.activeId = "local";
@@ -350,7 +377,8 @@
     }).catch(function (e) {
       logLine("err", "MODEL", "解析失败：" + (e && e.message ? e.message : e));
       q1("#modelInfo").textContent = "解析失败：" + file.name;
-    });
+      showMechanism("模型解析失败，已切换至机制动画");
+    }).finally(endModelLoad);
   }
   function resetAll() {
     window.AnimaRig.clearStageUpload();
@@ -359,21 +387,19 @@
     q1("#slotFail").classList.remove("on", "fail"); q1("#slotFail").innerHTML = "<i></i>穿模反面素材：空";
     q1("#modelInfo").textContent = "未加载本地模型";
     q1("#morphBlink").value = 0; q1("#morphOut").textContent = "0.00";
-    AV.local = false; unitCycle = 0;
+    AV.local = false;
     setTab("3d");
     loadManifestAndSelect(0);
     selectScenario(S.scenario, false);
-    logLine("info", "RESET", "已恢复内置真实 3D 验收（manifest 头像）");
+    logLine("info", "RESET", "正在恢复默认演示");
   }
 
 
   /* ==================================================================
      REAL 3D AVATAR STUDIO wiring — manifest → selector → looks → morphs → budget → clips
      ================================================================== */
-  var AV = { manifest: null, list: [], activeId: null, summary: null, local: false, clipsRequested: false, clipEl: null };
-  var CLIP_FILES = { eku: "eku_radial.mp4", nemesis: "nemesis_outfits.mp4", chocolat: "chocolat_outfits.mp4", fail: "unity_clipping_fail.mp4" };
-  var autoFails = {};
-  var unitCycle = 0;
+  var AV = { manifest: null, list: [], activeId: null, summary: null, local: false, unavailable: false };
+  var publicPreview = /(^|\.)github\.io$/i.test(location.hostname);
   function fmtNum(n) { return n == null || isNaN(n) ? "-" : Math.round(n).toLocaleString("en-US"); }
   function fmtInt(n) { return n == null || isNaN(n) ? "-" : String(Math.round(n)); }
   function avRig() { return window.AnimaRig && window.AnimaRig.avatar; }
@@ -381,26 +407,54 @@
 
   var viewMode = "3d";
   function setViewMode(mode) {
-    var vp = q1("#viewport");
-    var stage = q1("#viewport").closest(".stage");
-    viewMode = mode === "mechanism" ? "mechanism" : "3d";
-    vp.classList.toggle("mode-mechanism", viewMode === "mechanism");
-    if (stage) stage.classList.add("avatar-live");
-    if (viewMode === "mechanism") {
+    var mechanism = mode === "mechanism" || AV.unavailable;
+    viewMode = mechanism ? "mechanism" : "3d";
+    var viewport = q1("#viewport");
+    viewport.classList.toggle("mode-mechanism", mechanism);
+    viewport.closest(".stage").classList.toggle("mechanism", mechanism);
+    q1('[data-view="3d"]').hidden = !mechanism || AV.unavailable;
+    q1('[data-view="mechanism"]').hidden = mechanism;
+    if (mechanism) {
       window.AnimaRig.size();
-      var a = avRig(); if (a) a.resize();
-      logLine("info", "VIEW", "2D 机制观测画面 · " + ((window.AnimaRig.state && window.AnimaRig.state.scenario) || ""));
+      if (S.scenario === "V5_LazyRandom") openArena();
     } else {
-      var av = avRig(); if (av) { av.resize(); av.fit(); }
+      closeArena();
+      var avatar = avRig();
+      if (avatar) avatar.resize();
     }
-    qa("[data-view]").forEach(function (b) { b.classList.toggle("active", b.dataset.view === viewMode); });
+  }
+  function showMechanism(message) {
+    AV.unavailable = true;
+    AV.summary = null;
+    q1("#modelNotice").hidden = false;
+    q1("#noticeText").textContent = message;
+    q1("#avSource").textContent = "2D";
+    q1("#avTitle").textContent = "交互机制演示";
+    q1("#avSub").textContent = "";
+    q1("#avBadges").replaceChildren();
+    q1("#morphGroups").replaceChildren();
+    q1("#measList").innerHTML = "<li>导入本地角色后显示实测结果</li>";
+    q1("#measHint").textContent = "尚未实测";
+    q1("#measFoot").hidden = true;
+    qa(".acard").forEach(function (button) { button.classList.remove("active"); button.setAttribute("aria-pressed", "false"); });
+    setViewMode("mechanism");
+  }
+  function beginModelLoad() {
+    AV.unavailable = false;
+    q1("#modelNotice").hidden = true;
+    setViewMode("3d");
+    q1("#viewport").closest(".stage").classList.add("avatar-live");
+    q1("#measHint").textContent = "读取中…";
+    q1("#measFoot").hidden = true;
+    q1("#measList").innerHTML = "<li>正在解析模型…</li>";
+    q1("#morphGroups").replaceChildren();
+    qa(".acard, #pickModel, #btnReset").forEach(function (button) { button.disabled = true; });
+  }
+  function endModelLoad() {
+    qa(".acard, #pickModel, #btnReset").forEach(function (button) { button.disabled = publicPreview && button.matches(".acard"); });
   }
   function bindScenarioSwitch() {
-    qa(".scn").forEach(function (b) { b.onclick = function () { selectScenario(b.dataset.scn, true); }; });
-    qa("[data-view]").forEach(function (b) { b.onclick = function () { setViewMode(b.dataset.view); }; });
-  }
-  function refreshScenarioSwitch(key) {
-    qa(".scn").forEach(function (b) { b.classList.toggle("active", b.dataset.scn === key); });
+    qa("[data-view]").forEach(function (button) { button.onclick = function () { setViewMode(button.dataset.view); }; });
   }
 
   function observeViewportSize() {
@@ -424,17 +478,35 @@
     a.onStatus(function (msg, kind) { if (msg) logLine(kind === "err" ? "err" : kind === "ok" ? "ok" : "info", "3D", msg); });
     bindAvatarControls();
     observeViewportSize();
-    if (!a.init(q1("#stageAvatar"))) { logLine("err", "3D", "WebGL 不可用：无法启动真实 3D 验收舞台"); updateMeasPanel(); return; }
+    if (!publicPreview && !a.init(q1("#stageAvatar"))) {
+      q1("#avatarCards").replaceChildren();
+      q1("#availCount").textContent = "WebGL 不可用";
+      showMechanism("WebGL 不可用，已切换至机制动画");
+      return;
+    }
+    if (publicPreview) showMechanism("公开预览 · 机制动画");
     loadManifestAndSelect(0);
   }
   function loadManifestAndSelect(index) {
     var a = avRig();
+    if (location.protocol === "file:") {
+      q1("#avatarCards").replaceChildren();
+      q1("#availCount").textContent = "本地预览";
+      showMechanism("本地预览 · 机制动画");
+      return;
+    }
     a.fetchManifest().then(function (m) {
       AV.manifest = m; AV.list = m.avatars || [];
       q1("#availCount").textContent = AV.list.length + " 个 · 动态读取";
       q1("#avatarFallback").hidden = true;
       renderAvatarCards();
-      if (!AV.list.length) { q1("#avatarFallback").hidden = false; updateMeasPanel(); return; }
+      if (!AV.list.length) { showMechanism("无内置模型 · 机制动画"); return; }
+      if (publicPreview) {
+        q1("#availCount").textContent = "清单数据 · 未加载 GLB";
+        qa(".acard").forEach(function (button) { button.disabled = true; });
+        showMechanism("公开预览 · 机制动画");
+        return;
+      }
       var pick = AV.list[Math.min(index || 0, AV.list.length - 1)];
       logLine("info", "MANIFEST", "avatar_audit.json · " + AV.list.length + " 个角色 · generated_at " + (m.generated_at || "-"));
       selectAvatar(pick.id, true);
@@ -443,16 +515,15 @@
       q1("#avatarCards").innerHTML = '<div class="avatar-loading">无法读取 avatar_audit.json（' + entity(e && e.message || e) + "）</div>";
       q1("#avatarFallback").hidden = false;
       logLine("warn", "MANIFEST", "avatar_audit.json 未读取，可使用本地 .glb/.vrm 只读验收");
-      updateMeasPanel();
+      showMechanism("清单未加载 · 机制动画");
     });
   }
   function renderAvatarCards() {
     q1("#avatarCards").innerHTML = AV.list.map(function (av, i) {
-      var initials = String(av.name || "?").replace(/[^A-Za-z0-9\u4e00-\u9fa5]/g, "").slice(0, 2).toUpperCase();
-      var hum = av.humanoid_mapped_count == null ? "Humanoid -" : ("Humanoid " + av.humanoid_mapped_count + (av.humanoid_ok ? " ✓" : " ⚠"));
+      var preview = "../pitch/previews/" + encodeURIComponent(av.id) + "-thumb.png";
       return '<button class="acard' + (av.id === AV.activeId || (!AV.activeId && i === 0) ? " active" : "") + '" data-avatar="' + entity(av.id) + '" title="' + entity(av.title_zh) + '">' +
-        '<span class="adot" style="--a:' + entity(av.theme.accent) + '">' + entity(initials) + "</span>" +
-        '<span class="abody"><b>' + entity(av.name) + "</b><span>" + entity(hum) + " · Bones " + fmtInt(av.bone_count) + " · Morphs " + fmtInt(av.blendshape_count) + "</span></span>" +
+        '<span class="adot" style="--a:' + entity(av.theme.accent) + '"><img alt="" src="' + preview + '"></span>' +
+        '<span class="abody"><b>' + entity(av.name) + "</b><span>骨骼 " + fmtInt(av.bone_count) + " · 表情 " + fmtInt(av.blendshape_count) + "</span></span>" +
         '<span class="ameta"><em>' + fmtNum(av.base_triangles) + " tri</em><em>" + (av.size_bytes ? (av.size_bytes / 1048576).toFixed(1) + " MB" : "") + "</em></span></button>";
     }).join("");
     qa("#avatarCards .acard").forEach(function (b) { b.onclick = function () { selectAvatar(b.dataset.avatar, false); }; });
@@ -461,35 +532,24 @@
     var a = avRig();
     var av = AV.list.filter(function (x) { return x.id === id; })[0];
     if (!a || !av) return;
-    if (!av.url) { logLine("warn", "3D", (av.name || id) + " 在 manifest 中缺少 glb_file"); return; }
-    AV.activeId = av.id; AV.local = false; unitCycle = 0;
-    qa("#avatarCards .acard").forEach(function (b) { b.classList.toggle("active", b.dataset.avatar === av.id); });
-    q1("#avSource").textContent = "AVATAR · " + String(av.id).toUpperCase() + " · GLB";
-    q1("#avTitle").textContent = av.name;
-    q1("#avSub").textContent = av.title_zh + (av.subtitle ? " · " + av.subtitle : "");
-    setAccentVars(av.theme);
-    if (/github\.io$/i.test(location.hostname)) {
-      setViewMode("mechanism");
-      logLine("info", "3D", "公开网页版不含第三方商业 GLB（版权合规）· 已自动进入可交互审计演示，可导入本地 .glb/.vrm 实测 3D");
-      return;
-    }
-    a.load(av).then(function () {
-      if (!AV.clipsRequested) { AV.clipsRequested = true; probeClips(); }
-    }).catch(function (e) {
-      logLine("err", "3D", "载入 " + av.name + " 失败：" + (e && e.message || e));
-      autoFails[av.id] = true;
-      var msg = (e && e.message) || String(e);
-      if (/HTTP 404/i.test(msg)) {
-        setViewMode("mechanism");
-        return;
-      }
-      var next = AV.list.filter(function (x) { return x.url && !autoFails[x.id]; });
-      if (next.length) {
-        selectAvatar(next[unitCycle++ % next.length].id, true);
-      } else {
-        setViewMode("mechanism");
-      }
+    if (a.summary().loading) return;
+    if (!initial) setTab("3d");
+    if (!av.url || publicPreview) { showMechanism("公开预览 · 机制动画"); return; }
+    AV.activeId = av.id;
+    AV.local = false;
+    beginModelLoad();
+    qa("#avatarCards .acard").forEach(function (button) {
+      var selected = button.dataset.avatar === av.id;
+      button.classList.toggle("active", selected);
+      button.setAttribute("aria-pressed", String(selected));
     });
+    q1("#avSource").textContent = "GLB";
+    q1("#avTitle").textContent = av.name;
+    q1("#avSub").textContent = av.subtitle;
+    setAccentVars(av.theme);
+    a.load(av).catch(function () {
+      showMechanism("内置模型不可用 · 机制动画");
+    }).finally(endModelLoad);
   }
   function setAccentVars(theme) {
     theme = theme || {};
@@ -503,7 +563,8 @@
     qa("[data-look]").forEach(function (b) {
       b.onclick = function () {
         var a = avRig(); if (!a) return;
-        a.setLook(b.dataset.look);
+        if (!a.summary().ready) return;
+        a.setLook(b.dataset.look === "xray" && a.summary().look === "xray" ? "obsidian" : b.dataset.look);
         logLine("info", "3D", "视图切换 → " + b.textContent.trim());
       };
     });
@@ -511,35 +572,31 @@
     q1("#btnSpin").onclick = function () { var a = avRig(); if (!a) return; var on = !this.classList.contains("active"); a.setTurntable(on); this.classList.toggle("active", on); };
     q1("#btnFit").onclick = function () { var a = avRig(); if (a) a.fit(); };
     var blink = q1("#morphBlink"), sel = q1("#morphSelect"), val = q1("#morphValue");
-    blink.oninput = function () { applyBlink(+this.value); };
-    sel.onchange = function () { val.disabled = !this.value; if (!this.value) val.value = 0; q1("#morphOut").textContent = "0.00"; };
-    val.oninput = function () { q1("#morphOut").textContent = (+this.value).toFixed(2); };
-    val.onchange = function () {
-      var a = avRig(); if (!a || !sel.value) return;
-      var v = {}; v[sel.value] = +this.value;
-      a.applyMorphMap({ values: v });
-      logLine("info", "MORPH", sel.value + " = " + (+this.value).toFixed(2));
+    function updateMorph() {
+      var avatar = avRig();
+      if (!avatar || !AV.summary) return;
+      var morph = AV.summary.morph;
+      var values = {};
+      [morph.blink, morph.blinkLeft, morph.blinkRight].filter(Boolean).forEach(function (name) { values[name] = +blink.value; });
+      if (sel.value) values[sel.value] = +val.value;
+      avatar.applyMorphMap({ values: values });
+      q1("#morphOut").textContent = Number(this === blink ? blink.value : val.value).toFixed(2);
+    }
+    sel.onchange = function () {
+      val.disabled = !sel.value;
+      val.value = 0;
+      updateMorph();
     };
+    blink.oninput = val.oninput = updateMorph;
     q1("#morphReset").onclick = function () {
-      var a = avRig(); if (!a) return;
-      blink.value = 0; val.value = 0; q1("#morphOut").textContent = "0.00";
-      if (AV.summary && AV.summary.morph && AV.summary.morph.allNames) {
-        var z = {}; AV.summary.morph.allNames.forEach(function (n) { z[n] = 0; });
-        a.applyMorphMap({ values: z });
-      }
-      logLine("info", "MORPH", "全部 morph target 归零");
+      blink.value = val.value = 0;
+      updateMorph();
     };
-  }
-  function applyBlink(v) {
-    var a = avRig(); if (!a || !AV.summary) return;
-    var m = AV.summary.morph || {}, values = {};
-    [m.blink, m.blinkLeft, m.blinkRight].filter(Boolean).forEach(function (n) { values[n] = v; });
-    if (Object.keys(values).length) a.applyMorphMap({ values: values });
-    q1("#morphOut").textContent = (+v).toFixed(2);
   }
   function toggleSkeleton() {
     var a = avRig(); if (!a) return;
     var s = a.summary();
+    if (!s.ready || viewMode === "mechanism") return;
     var on = s.look !== "xray";
     a.setLook(on ? "xray" : "obsidian");
     logLine("info", "SKELETON", on ? "SkeletonHelper 开启 · 实测骨骼 " + fmtInt(s.m && s.m.bones) + " 根 / Skeleton.bones " + fmtInt(s.m && s.m.skinJoints) : "SkeletonHelper 关闭");
@@ -565,7 +622,10 @@
     var stg = q1("#viewport").closest(".stage");
     if (stg) stg.classList.add("avatar-live");
     var av = avRig(); if (av) av.resize();
-    qa("[data-look]").forEach(function (x) { x.classList.toggle("active", x.dataset.look === sum.look); });
+    qa("[data-look]").forEach(function (button) {
+      button.classList.toggle("active", button.dataset.look === sum.look);
+      button.setAttribute("aria-pressed", String(button.dataset.look === sum.look));
+    });
     q1("#btnPose").classList.toggle("active", sum.pose === "tpose");
     q1("#btnPose").textContent = sum.pose === "tpose" ? "T-Pose" : "自然姿态";
   }
@@ -612,9 +672,11 @@
     var m = (sum && sum.m) || {};
     q1("#morphCount").textContent = names.length + " unique · " + fmtInt(m.morphMeshes) + " meshes · " + fmtInt(m.morphCount) + " slots";
     var sel = q1("#morphSelect");
-    var keep = sel.value;
+    q1("#morphBlink").value = q1("#morphValue").value = 0;
+    q1("#morphOut").textContent = "0.00";
+    q1("#morphReset").disabled = !names.length;
     sel.innerHTML = '<option value="">选择 morph target…</option>' + names.map(function (n) { return '<option value="' + entity(n) + '">' + entity(n) + "</option>"; }).join("");
-    if (keep && names.indexOf(keep) >= 0) sel.value = keep;
+    if (!names.length) sel.options[0].textContent = "无表情目标";
     q1("#morphBlink").disabled = !(morph.blink || morph.blinkLeft || morph.blinkRight);
     sel.disabled = !names.length;
     q1("#morphValue").disabled = !names.length || !sel.value;
@@ -622,40 +684,29 @@
     var lbl = { eye: "眼睑/眨眼", face: "口型/表情", extra: "其他", other: "其他" };
     q1("#morphGroups").innerHTML = Object.keys(fam).map(function (k) { return "<span>" + (lbl[k] || k) + " <b>" + fam[k] + "</b></span>"; }).join("");
   }
-  function updateMeasPanel(sum) {
-    var s = sum || (avRig() && avRig().summary());
-    var list = q1("#measList");
-    if (!s || !s.m) {
-      list.innerHTML = '<li><span>状态</span><b class="warn">' + (AV.list.length ? "等待载入…" : "等待 avatar_audit.json / 本地 .glb") + "</b></li>";
-      q1("#measDecl").textContent = "-"; q1("#measReal").textContent = "-"; return;
-    }
-    var m = s.m, info = s.a || {}, morph = s.morph || {};
-    var declaredBones = info.bone_count != null ? info.bone_count : "-";
-    var declaredTri = info.base_triangles != null ? info.base_triangles.toLocaleString("en-US") : "-";
-    var actualBones = m.bones != null ? m.bones : "-";
-    var triStr = (m.tris || 0).toLocaleString("en-US");
-    var boneCls = (actualBones !== "-" && declaredBones !== "-" && actualBones !== declaredBones) ? "warn" : "";
-    var humTxt = info.humanoid_mapped_count != null ? info.humanoid_mapped_count + (info.humanoid_ok ? " mapped ✓" : " mapped ⚠") : "-";
-    var accent = (info.theme && info.theme.accent) || "transparent";
-    var rows = [
-      ["角色", entity(info.name || (AV.local ? "本地模型" : "-")) + (info.id ? " · " + entity(info.id) : ""), ""],
-      ["title_zh", entity(info.title_zh || "-"), "abbr"],
-      ["glb_file", entity(info.glb_file || (AV.local ? "(local file)" : "-")), "abbr"],
-      ["design accent", '<span style="display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;background:' + entity(accent) + '"></span>' + entity((info.theme && info.theme.accent) || "-"), ""],
-      ["skeleton bones", actualBones + " / 声明 " + declaredBones + (boneCls ? " · 不一致" : ""), boneCls],
-      ["skin joints", fmtInt(m.skinJoints), ""],
-      ["humanoid mapped", humTxt, info.humanoid_ok === false ? "warn" : "ok"],
-      ["triangle", triStr + " / 声明 " + declaredTri, ""],
-      ["materials", fmtInt(m.materials) + " / 声明 " + (info.base_materials != null ? info.base_materials : "-"), ""],
-      ["morph targets", fmtInt(morph.total) + " / 声明 " + (info.blendshape_count != null ? info.blendshape_count : "-"), "ok"],
-      ["skinned / meshes", fmtInt(m.skinnedMeshes) + " / " + fmtInt(m.meshes), ""],
-      ["morph meshes / slots", fmtInt(m.morphMeshes) + " / " + fmtInt(m.morphCount), "abbr"],
-      ["animations", fmtInt(m.animations), ""],
-      ["mesh families", fmtInt(Object.keys(m.families || {}).length) + " groups", "abbr"]
+  function updateMeasPanel(summary) {
+    var measured = summary.m, declared = summary.a || {};
+    var fields = [
+      ["骨骼 · Bones", measured.bones, declared.bone_count],
+      ["形态键 · BlendShapes", summary.morph.total, declared.blendshape_count],
+      ["三角面 · Triangles", measured.tris, declared.base_triangles],
+      ["材质 · Materials", measured.materials, declared.base_materials],
+      ["表情槽 · Slots", measured.morphCount, declared.morph_target_count]
     ];
-    list.innerHTML = rows.map(function (r) { return "<li><span>" + r[0] + "</span><b class=\"" + (r[2] || "") + '">' + r[1] + "</b></li>"; }).join("");
-    q1("#measDecl").textContent = "bones " + declaredBones + " · tri " + declaredTri + " · morph " + (info.blendshape_count != null ? info.blendshape_count : "-");
-    q1("#measReal").textContent = "bones " + actualBones + " · tri " + triStr + " · morph " + fmtInt(morph.total);
+    var matches = fields.filter(function (field) { return field[1] === field[2]; }).length;
+    var hint = q1("#measHint");
+    hint.textContent = AV.local ? "本地只读" : matches + " / " + fields.length + " 项一致";
+    hint.className = AV.local ? "" : matches === fields.length ? "mint" : "crim";
+    q1("#measList").innerHTML = fields.map(function (field) {
+      var differs = field[2] != null && field[1] !== field[2];
+      return '<li><span>' + field[0] + '</span><b class="' + (differs ? 'fail' : '') + '">' + fmtNum(field[1]) + (differs ? " ≠ " + fmtNum(field[2]) : "") + "</b></li>";
+    }).join("");
+    q1("#measFoot").hidden = AV.local;
+    function describe(index) {
+      return fields.slice(0, 3).map(function (field) { return fmtNum(field[index]); }).join(" · ");
+    }
+    q1("#measDecl").textContent = describe(2);
+    q1("#measReal").textContent = describe(1);
   }
   function budgetVerdict(tris) {
     var PC_HI = 380000, MOB_MAX = 32000, MOB_MIN = 20000;
@@ -668,124 +719,46 @@
     return { pcOk: pcOk, mobileOk: mobileOk, miniOk: miniOk, text: text };
   }
 
-  /* ---------------- optional Unity play-mode clip slot (hidden unless clips exist) ---------------- */
-  function clipCandidates(id) {
-    var names = [];
-    if (CLIP_FILES[id]) names.push(CLIP_FILES[id]);
-    names.push("unity_play_" + id + ".mp4", id + "_play.mp4");
-    return names;
-  }
-  function probeClips() {
-    var a = avRig();
-    if (!a || !AV.activeId) return;
-    var id = AV.activeId;
-    var bases = ["../showcase/clips/", "clips/"];
-    var pool = clipCandidates(id);
-    var i = 0, j = 0;
-    function next() {
-      if (i >= bases.length) return;
-      if (j >= pool.length) { j = 0; i++; return next(); }
-      var url = bases[i] + pool[j++];
-      fetch(url, { method: "HEAD", cache: "no-store" }).then(function (r) {
-        if (r.ok) armClip(url); else next();
-      }).catch(function () { next(); });
-    }
-    next();
-  }
-  function armClip(url) {
-    if (AV.clipEl) return;
-    var btn = document.createElement("button");
-    btn.className = "tool"; btn.id = "btnClip"; btn.textContent = "Unity 实机录屏";
-    btn.title = "仅当 showcase/clips 下存在对应录屏时出现（静默探测）";
-    q1(".view-tools").appendChild(btn);
-    btn.onclick = function () {
-      var on = !btn.classList.contains("active");
-      btn.classList.toggle("active", on);
-      toggleClipPanel(on, url);
-    };
-    AV.clipEl = btn;
-  }
-  function toggleClipPanel(on, url) {
-    var vp = q1("#viewport");
-    var el = q1("#clipPanel");
-    if (!on) { if (el) el.remove(); return; }
-    if (!el) { el = document.createElement("video"); el.id = "clipPanel"; el.src = url; el.loop = true; el.muted = true; el.playsInline = true; el.autoplay = true; el.className = "viewer-img"; el.style.objectFit = "contain"; el.style.opacity = "0.92"; el.style.zIndex = "1"; vp.appendChild(el); }
-    el.play().catch(function () { });
-  }
-
-
-  /* ---------------- honeypot arena (canvas overlay) ---------------- */
-  function buildArena() {
-    return;
+  function closeArena() {
+    var arena = q1("#arena");
+    if (arena) arena.remove();
   }
   function openArena() {
-    var vp = q1("#viewport");
     if (q1("#arena")) return;
-    var ov = document.createElement("div");
-    ov.className = "overlay"; ov.id = "arena";
-    ov.innerHTML = '<div class="card arena" id="arenaCard">' +
-      '<div class="hud" style="position:static;grid-column:1/-1;display:flex;justify-content:space-between;align-items:center">' +
-      '<span style="font:700 11px var(--mono);color:var(--crim)">L4 DOUBLE-BLIND ELO · HONEYPOT η=15%</span>' +
-      '<span style="font:600 10.5px var(--mono);color:var(--muted)">A_v = 50.2% &lt; 90% → w_v = 0</span></div>' +
-      '<div class="candidate good" data-pick="A"><img src="../assets/honeypot_good.png" alt=""><span class="tag">A · 诚实优质样本</span></div>' +
-      '<div class="candidate trap" data-pick="B"><img src="../assets/honeypot_trap.png" alt=""><span class="tag">B · 陷阱（三眼 / SpringBone 弹簧 / 破洞网格）</span></div>' +
-      '<div class="arena-result" id="arenaResult">请裁决：哪一方是更好的作品？</div>' +
-      '<div style="grid-column:1/-1;display:flex;gap:6px;justify-content:center">' +
-      '<button class="btn tiny danger" data-pick="B">模拟摆烂裁判乱选 B（陷阱）</button>' +
-      '<button class="btn tiny honest" data-pick="A">诚实裁判选 A</button>' +
-      '<button class="btn tiny ghost" id="arenaClose">收起（Esc）</button></div>' +
-      '</div>';
-    vp.appendChild(ov);
-    ov.addEventListener("click", function (e) {
-      var el = e.target.closest ? e.target.closest("[data-pick]") : null;
-      if (e.target.id === "arenaClose") { ov.remove(); return; }
-      if (!el) return;
-      judge(el.dataset.pick);
+    var arena = document.createElement("div");
+    arena.className = "overlay";
+    arena.id = "arena";
+    arena.innerHTML = '<div class="card arena" id="arenaCard">' +
+      '<strong>L4 · 蜜罐评审</strong><button class="btn tiny ghost" id="arenaClose">收起 ×</button>' +
+      '<button class="candidate good" data-pick="A"><img src="../assets/honeypot_good.png" alt="作品 A"><span class="tag">A</span></button>' +
+      '<button class="candidate trap" data-pick="B"><img src="../assets/honeypot_trap.png" alt="作品 B"><span class="tag">B</span></button>' +
+      '<div class="arena-result" id="arenaResult" role="status">请点选质量更高的作品</div></div>';
+    q1("#viewport").appendChild(arena);
+    q1("#arenaClose").onclick = closeArena;
+    qa(".candidate", arena).forEach(function (button) {
+      button.onclick = function () {
+        var caught = window.AnimaRig.honeypotPick(button.dataset.pick).caught;
+        qa(".candidate", arena).forEach(function (sample) {
+          sample.classList.toggle("picked-wrong", sample === button && caught);
+          sample.classList.toggle("picked-right", sample === button && !caught);
+        });
+        var result = q1("#arenaResult");
+        result.className = "arena-result " + (caught ? "crim" : "mint");
+        result.textContent = caught ? "B · 命中陷阱，计一次误判" : "A · 选择正确，评审与共识一致";
+        logLine(caught ? "err" : "ok", "L4", result.textContent);
+      };
     });
   }
-  function judge(side) {
-    var r = window.AnimaRig.honeypotPick(side);
-    var res = q1("#arenaResult");
-    qa("#arenaCard .candidate").forEach(function (c) {
-      c.classList.toggle("picked-wrong", side === "B" && c.dataset.pick === "B");
-      c.classList.toggle("picked-right", (side === "A" && c.dataset.pick === "A") || (side === "B" && c.dataset.pick === "B"));
-    });
-    if (side === "B") {
-      res.innerHTML = '<span style="color:#FF4D6D">HONEYPOT CAUGHT!</span> <span style="color:#FF8FA6">A_v &lt; 90% → Weight = 0 &amp; Stake Slashed</span>';
-      var card = q1("#viewport");
-      if (!q1("#siren")) { var s = document.createElement("div"); s.className = "siren"; s.id = "siren"; card.appendChild(s); later(2200, function () { if (s.parentNode) s.parentNode.removeChild(s); }); }
-      q1("#hudBadge").innerHTML = '<span class="fail">HONEYPOT CAUGHT · WEIGHT 0 · SLASHED</span>';
-      logLine("err", "L4", "裁判选择 B（陷阱）→ A_v 跌破 90% · w_v = 0 · ΔStake = −λ_hp(1−A_v)·Stake");
-      if (window.__animaToast) window.__animaToast("HONEYPOT CAUGHT! Weight → 0 · Stake Slashed", false);
-    } else {
-      res.innerHTML = '<span style="color:#00E096">HONEYPOT PASSED · +1.0 Weight</span> <span style="color:#8C9BAD">（诚实裁判对齐共识）</span>';
-      q1("#hudBadge").innerHTML = '<span class="pass">HONEYPOT PASSED · +1.0 WEIGHT</span>';
-      logLine("ok", "L4", "裁判选择 A（诚实）→ A_v 维持 ≥ 90% · w_v = 1.0 · dividends 82 α/ep");
-      if (window.__animaToast) window.__animaToast("HONEYPOT PASSED (+1.0 Weight)", true);
-    }
-    renderScenario(S.scenario);
-    // restore badge after re-render? keep arena verdict on HUD
-    q1("#hudBadge").innerHTML = side === "B" ? '<span class="fail">HONEYPOT CAUGHT · WEIGHT 0 · SLASHED</span>' : '<span class="pass">HONEYPOT PASSED · +1.0 WEIGHT</span>';
-  }
-
-  /* ---------------- toast ---------------- */
-  function toast(msg, ok) {
-    var t = q1("#toast");
-    if (!t) { t = document.createElement("div"); t.id = "toast"; document.body.appendChild(t); }
-    t.textContent = msg; t.className = ok ? "toast ok" : "toast bad"; t.style.opacity = "1";
-    clearTimeout(t._h); t._h = setTimeout(function () { t.style.opacity = "0"; }, 2200);
-  }
-  window.__animaToast = toast;
 
 
   /* ---------------- keyboard ---------------- */
   var SCEN_KEYS = ["M1_EliteCraft", "M5_ClippingLazy", "M6_Plagiarist", "M7_SybilFarm", "V5_LazyRandom"];
   var MOTIONS = ["idle", "sprint", "spin", "dance"];
   document.addEventListener("keydown", function (e) {
-    if (e.target && /input|textarea|select/i.test(e.target.tagName)) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || (e.target && /input|textarea|select/i.test(e.target.tagName))) return;
     var k = e.key;
     if (k >= "1" && k <= "5") { selectScenario(SCEN_KEYS[+k - 1], true); }
-    else if (k === " ") { e.preventDefault(); togglePlay(); }
+    else if (k === " " && e.target.tagName !== "BUTTON") { e.preventDefault(); togglePlay(); }
     else if (k === "r" || k === "R" || k === "k" || k === "K") { toggleSkeleton(); }
     else if (k === "p" || k === "P") { toggleAvatarTpose(); }
     else if (k === "m" || k === "M") { cycleMotion(); }
@@ -798,7 +771,7 @@
     window.AnimaRig.setMotion(S.motion);
     qa(".mv").forEach(function (b) { b.classList.toggle("active", b.dataset.motion === S.motion); });
   }
-  function toggleLab() { var lb = q1("#labbar"); lb.classList.toggle("open"); }
+  function toggleLab() { q1("#labToggle").setAttribute("aria-expanded", String(q1("#labbar").classList.toggle("open"))); }
   function togglePlay() {
     var p = window.AnimaRig.state.paused;
     window.AnimaRig.setPaused(!p);
@@ -829,7 +802,7 @@
       b.onclick = function () { S.motion = b.dataset.motion; window.AnimaRig.setMotion(S.motion); qa(".mv").forEach(function (x) { x.classList.toggle("active", x === b); }); };
     });
     q1("#labToggle").onclick = toggleLab;
-    q1("#labbar").classList.add("open");
+    if (matchMedia("(min-width: 961px) and (min-height: 850px)").matches) toggleLab();
     ["sClip", "sTri", "sSyb"].forEach(function (id) {
       q1("#" + id).addEventListener("input", function () {
         if (id === "sClip") { S.lab.rho = +this.value; S.labChanged.rho = true; }
@@ -842,6 +815,7 @@
       });
     });
     var vEl = document.getElementById("tauVideo");
+    vEl.onplaying = function () { q1("#videoToggle").textContent = "❚❚ 暂停"; };
     q1("#videoToggle").onclick = function () {
       if (vEl.paused) { vEl.play().catch(function () { }); this.textContent = "❚❚ 暂停"; } else { vEl.pause(); this.textContent = "▶ 播放"; }
     };
@@ -855,9 +829,6 @@
     var scnCanvas = q1("#scenarioCanvas");
     if (scnCanvas) window.AnimaRig.bindStage(scnCanvas);
     initAvatarStudio();
-    window.AnimaRig.onTick(function () {
-      if (window.AnimaRig.state.scenario === "V5_LazyRandom" && !q1("#arena") && q1("#viewport").classList.contains("mode-mechanism")) openArena();
-    });
     window.addEventListener("resize", function () {
       window.AnimaRig.size();
       window.AnimaRig.local.resize();

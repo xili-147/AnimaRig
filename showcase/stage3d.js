@@ -325,7 +325,7 @@
     var b = document.getElementById('boot');
     if (b) { b.classList.add('done'); setTimeout(function () { b.style.display = 'none'; }, 1100); }
     S.ready = true;
-    S.status = 'ready';
+    S.status = S.publicPreview ? 'public-preview' : 'ready';
     document.documentElement.setAttribute('data-ready', '1');
   }
   S.bootStatus = bootStatus;
@@ -422,6 +422,13 @@
         if (!m || !m.isMaterial) continue;
         m.userData = m.userData || {};
         if (!m.userData.__origMap && m.map) m.userData.__origMap = m.map;
+        if (m.userData.animaPreserveMaterial === true) {
+          if (m.map) {
+            m.map.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()) || 1;
+            m.map.needsUpdate = true;
+          }
+          continue;
+        }
         if (anime) {
           if (m.metalness !== undefined) m.metalness = 0.0;
           if (m.roughness !== undefined) m.roughness = 0.95;
@@ -1400,21 +1407,57 @@
   }
 
   /* ------------------------------------------------------------ load avatar */
+  var publicHost = /(^|\.)github\.io$/i.test(window.location.hostname);
+  var publicPreview = null;
+  var avatarLoad = 0;
+  var previewNoticeTimer;
+
+  function showPreviewNotice() {
+    setText('anima-preview-status', '当前为公开预览图，点「资产检视」导入本地 .glb/.vrm 可 3D 切换视角');
+    clearTimeout(previewNoticeTimer);
+    previewNoticeTimer = setTimeout(function () { setText('anima-preview-status', ''); }, 3200);
+  }
+  S.showPreviewNotice = showPreviewNotice;
+
+  function setPublicPreview(rec) {
+    var modeChanged = !!S.publicPreview !== !!rec;
+    S.publicPreview = rec;
+    document.body.classList.toggle('public-preview', !!rec);
+    setText('asset-mode', rec ? 'PUBLIC PREVIEW' : 'LIVE 3D GLB');
+    if (!rec) {
+      if (publicPreview) { publicPreview.remove(); publicPreview = null; }
+      setText('anima-preview-status', '');
+      clearTimeout(previewNoticeTimer);
+    } else {
+      if (!publicPreview) {
+        publicPreview = document.createElement('figure');
+        publicPreview.id = 'anima-public-preview';
+        publicPreview.innerHTML = '<img id="anima-pub-img" alt=""><figcaption class="anima-preview-credit">公开预览 · 第三方商业 GLB 未公开</figcaption>';
+        canvas.insertAdjacentElement('afterend', publicPreview);
+      }
+      var img = publicPreview.firstElementChild;
+      img.alt = rec.name + ' · 公开预览';
+      img.src = '../pitch/previews/' + encodeURIComponent(rec.id) + '.png';
+    }
+    if (modeChanged) window.dispatchEvent(new CustomEvent('anima:preview'));
+  }
+
   function loadAvatar(id, cb) {
     var rec = S.avatars.filter(function (a) { return a.id === id; })[0] || S.avatars[0];
     if (!rec) { if (cb) cb(null); return; }
+    var request = ++avatarLoad;
     S.avatar = rec.id;
     S.current = null;
     rec.menu = rec.radial_menu;
+    var previewing = publicHost || S.publicPreview;
+    if (previewing) setPublicPreview(rec);
     setAvatarRecord(rec);
-    bootStatus('加载真实 GLB：' + rec.glb_file);
-    var done = false;
-    var finish = function (rig, err) {
-      if (done) return; done = true;
+    if (previewing) renderTelemetry();
+    function finish(rig, err, unavailable) {
+      if (request !== avatarLoad) return;
+      var booting = !S.ready;
       if (err) window.__ANIMA_GLB_ERRORS = (window.__ANIMA_GLB_ERRORS || []).concat([rec.glb_file + ': ' + (err && err.message || err)]);
       if (rig) {
-        var pubCard = document.getElementById('anima-public-preview');
-        if (pubCard) pubCard.style.display = 'none';
         S.rig[rec.id] = rig;
         S.current = rig;
         S.avatar = rec.id;
@@ -1422,54 +1465,64 @@
         S.status = 'ready';
         document.documentElement.setAttribute('data-ready', '1');
         if (root) root.visible = true;
-      } else if (err) {
-        var card = document.getElementById('anima-public-preview');
-        if (!card) {
-          card = document.createElement('div');
-          card.id = 'anima-public-preview';
-          var st = document.createElement('style');
-          st.textContent = '#anima-public-preview{position:fixed;right:7vw;top:52%;transform:translateY(-50%);z-index:2;pointer-events:none;text-align:center;max-width:340px;}#anima-public-preview img{max-height:66vh;max-width:100%;object-fit:contain;filter:drop-shadow(0 18px 42px rgba(0,0,0,.65));}#anima-public-preview .pub-note{margin-top:8px;padding:8px 12px;border-radius:10px;background:rgba(16,18,28,.82);border:1px solid rgba(255,255,255,.12);color:#d7d9e8;font-size:12px;line-height:1.45;}@media (max-width:768px){#anima-public-preview{right:auto;left:50%;top:62px;transform:translateX(-50%);width:min(86vw,300px);max-width:none;}#anima-public-preview img{max-height:36vh;}#anima-public-preview .pub-note{margin-top:4px;padding:5px 10px;font-size:11px;}}';
-          document.head.appendChild(st);
-          card.innerHTML = '<img id="anima-pub-img"/><div class="pub-note">公开网页版预览（商业 GLB 因版权未托管）<br>点「资产检视」可拖入本地 .glb/.vrm 实测</div>';
-          document.body.appendChild(card);
+        setPublicPreview(null);
+      } else if (unavailable || publicHost) {
+        if (root) root.visible = false;
+        if (LAST_XRAY) disposeXray();
+        if (S.publicPreview !== rec) {
+          setPublicPreview(rec);
+          renderTelemetry();
         }
-        var im = document.getElementById('anima-pub-img');
-        if (im) im.src = '../pitch/previews/' + rec.id + '.png';
-        card.style.display = 'block';
         S.status = 'public-preview';
-        document.documentElement.setAttribute('data-ready', '1');
+      } else if (err) {
+        renderInspector();
       }
+      if (booting) { bootStep(1); setTimeout(bootDone, 260); }
       if (cb) cb(rig || null);
-    };
+    }
+    if (publicHost) { finish(null); return; }
+
     var src = targetGlbPath(rec);
-    if (/github\.io$/i.test(location.hostname)) { finish(null, new Error('public-preview')); return; }
-    loadGltf(src, function (gltf) {
-      var obj = gltf.scene || gltf.scenes[0];
+    if (!GLTFLoaderCtor) { finish(null, new Error('GLTFLoader unavailable')); return; }
+    bootStatus('加载真实 GLB：' + rec.glb_file);
+    var loader = new THREE.FileLoader();
+    loader.setResponseType('arraybuffer');
+    loader.load(src, function (data) {
+      if (request !== avatarLoad) return;
       try {
-        clearAvatar();
-        root = obj;
-        root.name = 'avatar_' + rec.id;
-        pivot.add(root);
-        var rig = prepareAvatarObject(root, rec);
-        rig.fromURL = src;
-        applyMaterialPreset(root, rec);
-        applyVariant(rig);
-        finish(rig, null);
+        var parser = new GLTFLoaderCtor();
+        parser.setCrossOrigin('anonymous');
+        parser.parse(data, THREE.LoaderUtils.extractUrlBase(src), function (gltf) {
+          if (request !== avatarLoad) return;
+          var obj = gltf.scene || gltf.scenes[0];
+          try {
+            clearAvatar();
+            root = obj;
+            root.name = 'avatar_' + rec.id;
+            pivot.add(root);
+            var rig = prepareAvatarObject(root, rec);
+            rig.fromURL = src;
+            applyMaterialPreset(root, rec);
+            applyVariant(rig);
+            finish(rig, null);
+          } catch (e) {
+            finish(null, e);
+          }
+        }, function (err) { finish(null, err); });
       } catch (e) {
         finish(null, e);
       }
     }, function (x) {
-      if (x && x.total) bootStep(0.15 + 0.5 * (x.loaded / x.total));
+      if (request === avatarLoad && x && x.total) bootStep(0.15 + 0.5 * (x.loaded / x.total));
     }, function (err) {
-      finish(null, err);
+      finish(null, err, true);
     });
   }
 
   function adoptUserModel(gltf, fileName) {
     var obj = gltf.scene || gltf.scenes[0];
     if (!obj) return;
-    var pubCard = document.getElementById('anima-public-preview');
-    if (pubCard) pubCard.style.display = 'none';
+    avatarLoad += 1;
     clearAvatar();
     var rec = {
       id: 'local', name: (fileName || 'Local Model').replace(/\.(glb|gltf|vrm)$/i, ''),
@@ -1495,6 +1548,8 @@
     rig.isLocal = true;
     S.rig[rec.id] = rig;
     S.current = rig;
+    setPublicPreview(null);
+    S.status = S.free ? 'free' : 'ready';
     setAvatarRecord(rec);
     renderTelemetry();
     window.__ANIMA_LAST_LOCAL = { file: fileName, meshes: rig.variantMeshes.length, tris: rig.visibleTris, bones: rig.boneCount, morphs: rig.morphCount };
@@ -1540,13 +1595,17 @@
   function switchAvatar(id) {
     if (!id || (id === S.avatar && S.current && !S.current.isLocal)) return;
     if (S.rig[id]) {
+      avatarLoad += 1;
       var rig = S.rig[id];
       clearAvatar();
       root = rig.root;
+      root.visible = true;
       pivot.add(root);
       S.avatar = id;
       S.current = rig;
       currentXray = rig;
+      setPublicPreview(null);
+      S.status = S.free ? 'free' : 'ready';
       setAvatarRecord(rig.rec);
       if (!root.userData.xrayHelpers) root.userData.xrayHelpers = [];
       if (!S.rig[id].menuLocks) {
@@ -2071,11 +2130,12 @@
       r.flatPoseApplied = true;
     }
     if (r.skins && r.skins.length) {
+      var breathJoint = r.rec && r.rec.id === 'chocolat' ? /^(?:chest|spine)$/ : /chest|spine/;
       for (var s = 0; s < r.skins.length; s++) {
         var bones = r.skins[s].bones || [];
         for (var b = 0; b < bones.length; b++) {
           var bn = String(bones[b].name || '').toLowerCase();
-          if (/(chest|spine2|spine1|spine|upperchest|j_bip_c_spine)/.test(bn) && !r.skins[s].bones[b].userData.__breath) {
+          if (breathJoint.test(bn) && !r.skins[s].bones[b].userData.__breath) {
             r.skins[s].bones[b].userData.__breath = bones[b].rotation.clone();
           }
         }
@@ -2198,9 +2258,45 @@
   }
 
   /* ------------------------------------------------------------ telemetry UI */
+  function previewDrawCalls(rec) {
+    return fmt(rec.base_draw_calls == null ? rec.base_materials : rec.base_draw_calls);
+  }
+
+  function renderPreviewTelemetry(rec) {
+    var source = S.audit ? '静态审计 · avatar_audit.json' : '内置静态记录';
+    var draws = previewDrawCalls(rec);
+    var height = rec.height_m ? rec.height_m.toFixed(2) + ' m' : '—';
+    setText('hero-metrics', rec.name + ' · ' + height + ' · 公开预览');
+    setText('budget-tris', fmt(rec.base_triangles));
+    setText('budget-mats', fmt(rec.base_materials));
+    setText('budget-tris-note', source);
+    setText('budget-mats-note', 'Draw Calls ≈ ' + draws);
+    setText('budget-rho', '—');
+    setText('budget-score', '—');
+    setText('hud-tris', compact(rec.base_triangles));
+    setText('hud-draws-label', 'Est. Draw Calls');
+    setText('hud-draws', draws);
+    setText('hud-l2', '静态审计');
+    setText('hud-cam', '2D');
+    setText('xr-source', 'Extracted Telemetry · 静态审计');
+    setText('xr-bones', fmt(rec.bone_count));
+    setText('xr-bones-note', source);
+    setText('xr-tris', fmt(rec.base_triangles));
+    setText('xr-tris-note', 'GLB 基础面数');
+    setText('xr-mats', fmt(rec.base_materials));
+    setText('xr-height', height);
+    setText('xr-draws', draws);
+    setText('morph-meta', 'Morph targets: ' + fmt(rec.blendshape_count) + ' · 静态审计');
+    $$('[data-viseme] b').forEach(function (el) { el.textContent = '—'; });
+    renderInspector();
+  }
+
   function renderTelemetry() {
     var r = S.current;
-    if (!r) return;
+    if (!r) {
+      if (S.publicPreview) renderPreviewTelemetry(S.publicPreview);
+      return;
+    }
     var rec = r.rec || {};
     var tris = r.visibleTris || 0;
     var mats = r.visibleMats || 0;
@@ -2209,6 +2305,8 @@
 
     setText('budget-tris', fmt(tris));
     setText('budget-mats', String(mats));
+    setText('budget-tris-note', '可见网格实时累加');
+    setText('budget-mats-note', '每材质 = 1 draw call');
     setText('budget-rho', (l2.rho * 100).toFixed(2) + '%');
     setText('budget-score', score.toFixed(1));
     var bs = document.getElementById('budget-score');
@@ -2217,6 +2315,7 @@
     if (rt) rt.className = 'v ' + (l2.pass ? 'ok' : 'bad');
 
     setText('hud-tris', compact(tris));
+    setText('hud-draws-label', 'Draw Calls');
     setText('hud-draws', String(mats));
     // honest raw-PC vs mobile LOD audit: a 147.6k-tri VRChat avatar is NOT a 1.32% pass — say so plainly.
     var hudl2 = document.getElementById('hud-l2');
@@ -2238,6 +2337,7 @@
     }
     window.__ANIMA_LOD = { rawTris: tris, budget: 35000, mobileOk: tris <= 35000, l0rig: true, rhoPass: !!l2.pass, label: mobileLabel };
 
+    setText('xr-source', 'Extracted Telemetry · 真实提取');
     var auditBones = rec.bone_count !== undefined && rec.bone_count !== null ? rec.bone_count : (r.bonesAll || null);
     var liveBones = r.boneCount || r.bonesAll || 0;
     setText('xr-bones', auditBones ? fmt(auditBones) : (liveBones ? fmt(liveBones) + '*' : '0'));
@@ -2284,9 +2384,20 @@
     var tbl = document.getElementById('tele-table');
     if (!tbl) return;
     var r = S.current;
-    var rec = r ? r.rec : {};
+    var preview = S.publicPreview;
+    var rec = r ? r.rec : (preview || {});
     var frozen = S.userModel;
-    var rows = [
+    var rows = preview ? [
+      ['Avatar', rec.name + ' · public preview'],
+      ['Audit source', S.auditSource],
+      ['GLB', '未加载 · 公开预览'],
+      ['Triangles (audit)', fmt(rec.base_triangles)],
+      ['Materials (audit)', fmt(rec.base_materials)],
+      ['Draw Calls (est.)', previewDrawCalls(rec)],
+      ['Bones (audit)', fmt(rec.bone_count)],
+      ['Morph targets (audit)', fmt(rec.blendshape_count)],
+      ['Height (audit)', rec.height_m ? rec.height_m.toFixed(2) + ' m' : '—']
+    ] : [
       ['Avatar', r ? (rec.name || rec.id) + (r.isLocal ? ' · local' : '') : '—'],
       ['Audit source', S.auditSource + (frozen ? ' + frozen GLB (perf mode)' : '')],
       ['GLB', r && r.fromURL ? String(r.fromURL).split('/').slice(-1)[0] : '—'],
@@ -2307,14 +2418,15 @@
     var hon = document.getElementById('honest-note');
     var warn = document.getElementById('honest-warn');
     if (hon) {
-      if (r && r.isLocal) hon.textContent = '当前为本地只读加载模型：全部指标由浏览器实时解析所得，不上传。';
+      if (preview) hon.textContent = '当前为公开预览图：展示资产的静态审计记录。Draw Calls 由材质数估算，并非现场 WebGL 实测。';
+      else if (r && r.isLocal) hon.textContent = '当前为本地只读加载模型：全部指标由浏览器实时解析所得，不上传。';
       else if (r && r.boneCount) hon.textContent = '当前 GLB 含真实 skin：SkeletonHelper 与 BlendShape 均由 glTF 数据驱动，HUD 数值为实时提取。';
       else hon.textContent = '当前 GLB 为静态网格（skins = 0）：骨骼数按节点计数，X 光为真实网格线框叠加；Worker 6 的绑定版 GLB 落地后自动切换为真实骨骼与 morph 驱动，无需改代码。';
     }
     if (warn) {
       var missing = window.__ANIMA_GLB_ERRORS && window.__ANIMA_GLB_ERRORS.length;
-      warn.style.display = missing ? 'block' : 'none';
-      if (missing) warn.textContent = '部分 GLB 加载失败：' + window.__ANIMA_GLB_ERRORS.join(' · ');
+      warn.style.display = missing && !preview ? 'block' : 'none';
+      if (missing && !preview) warn.textContent = '部分 GLB 加载失败：' + window.__ANIMA_GLB_ERRORS.join(' · ');
     }
   }
 
@@ -2403,7 +2515,7 @@
       S.__hudT2 = S.t;
       if (S.current && S.act === '03a') renderMorphHud(S.current);
       var hc = document.getElementById('hud-cam');
-      if (hc) hc.innerHTML = camera.position.z.toFixed(2) + '<small> z</small>';
+      if (hc && !S.publicPreview) hc.innerHTML = camera.position.z.toFixed(2) + '<small> z</small>';
     }
   }
 
@@ -2430,37 +2542,41 @@
   function activeFreeView(view) {
     S.freeView = view;
     viewButtons.forEach(function (button) {
-      if (button.dataset.cameraView !== 'reset') button.setAttribute('aria-pressed', String(button.dataset.cameraView === view));
+      button.setAttribute('aria-pressed', String(button.dataset.cameraView === view));
     });
   }
 
   function focusFreeView(view) {
     var orbit = S.freeOrbit;
     if (!S.free || !orbit) return;
+    activeFreeView(view);
+    if (S.publicPreview) { showPreviewNotice(); return; }
     var framing = S.current && S.current.framing || defaultFraming;
     var face = view === 'face';
     var target = studioTarget(face);
-    var yaw = view === 'back' ? Math.PI : face ? faceYaw(framing) : view === 'reset' ? 0 : orbit.goal.yaw;
+    var yaw = view === 'back' ? Math.PI : face ? faceYaw(framing) : 0;
     yaw = nearestAngle(yaw, orbit.current.yaw);
     var pitch = face ? 0.021 : 0.036;
     var fov = face ? SHOTS['03a'].fov : 38;
+    var bottom = S.width <= 860 ? (freeBar.getBoundingClientRect().top - 12) / S.height : 1 - 76 / S.height;
     var area = face ? { left: 0.13, right: 0.87, top: 0.25, bottom: 0.76 }
-      : { left: 0.08, right: 0.92, top: Math.max(0.10, 60 / S.height), bottom: Math.min(0.90, 1 - 76 / S.height) };
+      : { left: 0.08, right: 0.92, top: Math.max(0.10, 60 / S.height), bottom: Math.min(0.90, Math.max(0.5, bottom)) };
     var origin = { x: 0.5, y: (area.top + area.bottom) / 2 };
     var radius = fitDistance(face ? framing.facePoints : framing.bodyPoints, target, yaw, pitch, fov, area, origin, true);
     if (face && framing.headwearPoints.length) {
       var crownArea = Object.assign({}, area, { top: Math.max(64 / S.height, 0.08) });
       radius = Math.max(radius, fitDistance(framing.headwearPoints, target, yaw, pitch, fov, crownArea, origin, true));
     }
+    if (view === 'reset') radius *= 1.15;
     orbit.goal = {
       target: target, yaw: yaw, pitch: pitch, radius: clamp(radius, minRadius, maxRadius),
       fov: fov, screenX: origin.x, screenY: origin.y
     };
-    activeFreeView(view === 'reset' ? 'body' : view);
   }
 
   function onPointerDown(event) {
     if (S.orbitLocked || S.drag || document.body.classList.contains('wheel-open')) return;
+    if (S.publicPreview || (event.pointerType === 'touch' && !S.free)) return;
     var pan = event.button === 1 || event.button === 2 || (event.button === 0 && event.shiftKey);
     if ((event.button !== 0 && !pan) || (pan && !S.free)) return;
     if (pan) event.preventDefault();
@@ -2478,6 +2594,7 @@
     drag.x = event.clientX; drag.y = event.clientY;
     if (drag.moved <= 4) return;
     if (!S.free) setFreeMode(true);
+    if (S.freeView) activeFreeView(null);
     var goal = S.freeOrbit.goal;
     if (drag.pan) {
       var units = 2 * goal.radius * Math.tan(goal.fov * Math.PI / 360) / S.height;
@@ -2508,14 +2625,15 @@
     if (S.free) event.preventDefault();
   });
   canvas.addEventListener('wheel', function (event) {
-    if (!S.free || S.orbitLocked) return;
+    if (!S.free || S.orbitLocked || S.publicPreview) return;
     event.preventDefault();
     var pixels = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? S.height : 1);
+    if (S.freeView) activeFreeView(null);
     var goal = S.freeOrbit.goal;
     goal.radius = clamp(goal.radius * Math.exp(clamp(pixels * 0.0012, -0.6, 0.6)), minRadius, maxRadius);
   }, { passive: false });
   canvas.addEventListener('dblclick', function () {
-    if (S.free) focusFreeView(S.freeView === 'face' ? 'reset' : 'face');
+    if (S.free) focusFreeView(S.freeView === 'face' ? 'body' : 'face');
   });
 
   function setFreeMode(on) {
@@ -2533,13 +2651,15 @@
       var pose = captureOrbit(studioTarget(face));
       S.freeOrbit = { current: pose, goal: Object.assign({}, pose, { target: pose.target.clone(), screenX: 0.5, screenY: 0.5 }) };
       activeFreeView(face ? 'face' : 'body');
-      S.status = 'free';
+      S.status = S.publicPreview ? 'public-preview' : 'free';
     } else {
       onPointerUp(null);
       S.freeOrbit = null;
+      clearTimeout(previewNoticeTimer);
+      setText('anima-preview-status', '');
       cameraReturn = { from: captureOrbit(S.look), elapsed: 0 };
       body.classList.add('returning-camera');
-      S.status = 'scroll';
+      S.status = S.publicPreview ? 'public-preview' : 'scroll';
     }
     var freeButton = document.getElementById('btn-free');
     if (freeButton) {
@@ -2616,22 +2736,18 @@
       var wantId = String(qp.get('avatar') || 'eku').toLowerCase();
       var initial = S.avatars.filter(function (a) { return a.id === wantId; })[0] || S.avatars[0];
       loadAvatar(initial.id, function (rig) {
-        if (rig) {
-          currentXray = rig;
-          applyVariant(rig);
-          setEye(rig.rec, 0);
-          renderTelemetry();
-          if (S.avatar === 'eku' && rig.rec.radial_menu.eyes && rig.rec.radial_menu.eyes.length) setEye(rig.rec, 0);
-        } else {
-          renderTelemetry();
-        }
-        bootStep(1);
-        setTimeout(bootDone, 260);
+        if (!rig) return;
+        currentXray = rig;
+        applyVariant(rig);
+        setEye(rig.rec, 0);
+        renderTelemetry();
+        if (S.avatar === 'eku' && rig.rec.radial_menu.eyes && rig.rec.radial_menu.eyes.length) setEye(rig.rec, 0);
         var queue = S.avatars.filter(function (a) { return a.id !== initial.id; });
         var warmNext = function () {
           if (!queue.length) return;
           var warmRec = queue.shift();
-          fetch(targetGlbPath(warmRec), { cache: 'force-cache' }).then(function () {
+          fetch(targetGlbPath(warmRec), { cache: 'force-cache' }).then(function (response) {
+            if (!response.ok) return;
             window.__ANIMA_WARM = window.__ANIMA_WARM || {};
             window.__ANIMA_WARM[warmRec.id] = true;
           }).catch(function () {}).then(function () {
@@ -2652,6 +2768,6 @@
   window.AnimaStage = S;
 
   render();
-  setTimeout(function () { if (!S.current) bootStatus('正在读取 avatar_audit.json 与 GLB…'); }, 1500);
+  setTimeout(function () { if (!S.current && !S.publicPreview) bootStatus('正在读取 avatar_audit.json 与 GLB…'); }, 1500);
   boot();
 })();
