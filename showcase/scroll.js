@@ -41,9 +41,10 @@
   }
 
   function onScrollNow() {
-    if (Scroll.forced) { Scroll.target = Scroll.forcedP; return; }
     if (Scroll.frozen || (Stage && Stage.free)) return;
     var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+    if (Scroll.forced && Math.abs(y - Scroll.forcedP * Scroll.max) <= 1) return;
+    Scroll.forced = false;
     Scroll.target = clamp01(y / Scroll.max);
   }
   window.addEventListener('scroll', onScrollNow, { passive: true });
@@ -73,15 +74,6 @@
     window.scrollTo({ top: p * Scroll.max, behavior: 'auto' });
   }
   window.__ANIMA_SCROLL_TO = function (target) { setScrollTo(Number(target) || 0); return true; };
-  // natural wheel/touch scrolling resumes the live track (and lifts the forced progress)
-  ['wheel', 'touchstart', 'keydown'].forEach(function (ev) {
-    window.addEventListener(ev, function (event) {
-      if (event.defaultPrevented || Scroll.frozen || (Stage && Stage.free)) return;
-      if (ev === 'keydown' && !/^(ArrowUp|ArrowDown|PageUp|PageDown|Home|End| )$/.test(event.key)) return;
-      Scroll.forced = false;
-    }, { passive: true });
-  });
-
   function jumpToAct(id) {
     var key = id === '03' ? '03a' : id;
     if (!ACT_CENTRE[key]) key = '01';
@@ -103,7 +95,7 @@
       ACT_ORDER.forEach(function (id) { document.body.classList.remove('act' + id); });
       document.body.classList.add('act' + act);
       $$('.spine .sp').forEach(function (sp) {
-        var active = sp.getAttribute('data-jump') === (act === '03a' ? '03' : act);
+        var active = sp.getAttribute('data-jump') === act;
         sp.classList.toggle('active', active);
         if (active) sp.setAttribute('aria-current', 'step');
         else sp.removeAttribute('aria-current');
@@ -115,7 +107,7 @@
       window.dispatchEvent(new CustomEvent('anima:act', { detail: { act: act, p: p } }));
     }
     var fill = document.getElementById('spine-fill');
-    if (fill) fill.style.height = Math.max(0, (110 * p)) + 'px';
+    if (fill) fill.style.height = (100 * p) + '%';
   }
 
   /* ------------------------------------------------------------ act overlays */
@@ -1058,7 +1050,10 @@
     var k = prefersReduced ? 1 : 1 - Math.pow(0.00075, dt);
     if (!Scroll.frozen && !(Stage && Stage.free)) {
       Scroll.p = lerp(Scroll.p, Scroll.target, k);
-      if (Math.abs(Scroll.p - Scroll.target) < 0.00004) Scroll.p = Scroll.target;
+      if (Math.abs(Scroll.p - Scroll.target) < 0.00004) {
+        Scroll.p = Scroll.target;
+        Scroll.forced = false;
+      }
     }
     var p = Scroll.p;
     syncTimeline(p);

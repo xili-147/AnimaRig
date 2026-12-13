@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=1280,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>AnimaRig 灵骨子网 · Solo Pitch Deck</title>
 <link rel="stylesheet" href="slides.css">
@@ -580,6 +580,13 @@
 
 </section><!-- /#stage -->
 
+<nav class="mobile-controls" aria-label="幻灯片导航">
+  <button type="button" data-act="prev" aria-label="上一页">‹</button>
+  <output id="mobileSlideCount">1/10</output>
+  <button type="button" data-act="next" aria-label="下一页">›</button>
+  <a href="../index.html">退出</a>
+</nav>
+
 <aside class="notes" id="notes" aria-label="演讲者备注">
   <div class="notes-head">
     <div class="nh-title">SPEAKER NOTES <span class="nh-time" id="notesTime">0:00–0:20</span></div>
@@ -621,6 +628,7 @@
 </template>
 
 <div class="progress"><i id="progressBar"></i></div>
+</div>
 
 <script src="slides.js"></script>
 </body>

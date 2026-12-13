@@ -14,6 +14,10 @@
   var ovGrid = document.getElementById('ovGrid');
   var progressBar = document.getElementById('progressBar');
   var viewport = document.getElementById('viewport');
+  var mobileControls = viewport.querySelector('.mobile-controls');
+  var mobilePrev = mobileControls.querySelector('[data-act="prev"]');
+  var mobileNext = mobileControls.querySelector('[data-act="next"]');
+  var mobileCount = document.getElementById('mobileSlideCount');
   var current = 1, notesOpen = false, overviewOpen = false, overviewBuilt = false;
   var slide8El = document.getElementById('slide-8');
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
@@ -111,6 +115,9 @@
       s.setAttribute('aria-hidden', on ? 'false' : 'true');
     });
     if (progressBar) progressBar.style.width = ((n / TOTAL) * 100) + '%';
+    mobileCount.textContent = n + '/' + TOTAL;
+    mobilePrev.disabled = n === 1;
+    mobileNext.disabled = n === TOTAL;
     renderNotes(slides[n - 1]);
     if (slide8El) {
       var vs = slide8El.querySelectorAll('video');
@@ -118,7 +125,38 @@
     }
   }
 
+  mobilePrev.addEventListener('click', function () { go(current - 1); });
+  mobileNext.addEventListener('click', function () { go(current + 1); });
+
+  var swipeStart = null;
+  stage.addEventListener('touchstart', function (event) {
+    swipeStart = null;
+    if (!mobileControls.offsetHeight || notesOpen || overviewOpen || event.touches.length !== 1 ||
+        event.target.closest('button, a, input, select, video')) return;
+    swipeStart = event.touches[0];
+  }, { passive: true });
+  stage.addEventListener('touchmove', function (event) {
+    if (!swipeStart || event.touches.length !== 1 || !event.cancelable) return;
+    var touch = event.touches[0];
+    if (Math.abs(touch.clientX - swipeStart.clientX) > Math.abs(touch.clientY - swipeStart.clientY)) {
+      event.preventDefault();
+    }
+  }, { passive: false });
+  stage.addEventListener('touchend', function (event) {
+    var start = swipeStart;
+    swipeStart = null;
+    var end = event.changedTouches[0];
+    if (!start || !end || start.identifier !== end.identifier) return;
+    var deltaX = end.clientX - start.clientX;
+    var deltaY = end.clientY - start.clientY;
+    if (Math.abs(deltaX) >= 40 && Math.abs(deltaX) > Math.abs(deltaY) * 1.3) {
+      go(current + (deltaX < 0 ? 1 : -1));
+    }
+  }, { passive: true });
+  stage.addEventListener('touchcancel', function () { swipeStart = null; }, { passive: true });
+
   document.addEventListener('keydown', function (e) {
+    if (mobileControls.contains(e.target) && (e.key === ' ' || e.key === 'Spacebar')) return;
     var k = e.key;
     if (k === 'ArrowRight' || k === ' ' || k === 'Spacebar' || k === 'PageDown') { e.preventDefault(); go(current + 1); }
     else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); go(current - 1); }
@@ -137,7 +175,11 @@
   function fitStage() {
     var vw = viewport.clientWidth || window.innerWidth;
     var vh = viewport.clientHeight || window.innerHeight;
-    stage.style.transform = 'scale(' + Math.min(vw / STAGE_W, vh / STAGE_H) + ')';
+    var controlsHeight = mobileControls.offsetHeight;
+    if (controlsHeight) vh = Math.max(0, vh - controlsHeight - parseFloat(getComputedStyle(viewport).rowGap));
+    var scale = Math.min(vw / STAGE_W, vh / STAGE_H);
+    if (controlsHeight) viewport.style.setProperty('--deck-height', (STAGE_H * scale) + 'px');
+    stage.style.transform = 'scale(' + scale + ')';
   }
   window.addEventListener('resize', fitStage);
   window.addEventListener('orientationchange', fitStage);

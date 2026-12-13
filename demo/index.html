@@ -68,11 +68,10 @@
           </div>
           <div class="stage-tools view-tools">
             <button class="tool active" data-look="obsidian" title="哑光 Obsidian 工作室">哑光</button>
-            <button class="tool" data-look="xray" title="X-Ray 骨骼（SkeletonHelper）">X-Ray</button>
+            <button class="tool" data-look="xray" title="X-Ray 骨骼（K / R）">X-Ray 骨骼</button>
             <button class="tool" data-look="clay" title="Clay 白模检查法线/描边">Clay</button>
             <button class="tool" data-look="alpha" title="Alpha 透明/自发光检查">Alpha</button>
             <button class="tool" id="btnPose" title="T-Pose ↔ 自然放松站姿">自然姿态</button>
-            <button class="tool" id="btnSkel" title="SkeletonHelper 开关（K）">骨骼</button>
             <button class="tool" id="btnSpin" title="360° 转台">转台</button>
             <button class="tool" id="btnFit" title="重设视角">Fit</button>
             <button class="tool" data-view="mechanism" title="切换 2D 机制动画演示">机制动画</button>
@@ -104,7 +103,7 @@
               <span class="badge neutral">GLB 待载入</span><span class="badge neutral">Humanoid —</span><span class="badge neutral">Morph —</span>
             </div>
             <div class="av-budget" id="avBudget">
-              <div class="budget-head"><span>预算对照 · 实测</span><em>PC VRChat <b data-budget="pc">—</b></em></div>
+              <div class="budget-head"><span>三角面实测 vs 预算</span><em>TRI <b data-budget="triangles">—</b></em></div>
               <div class="budget-track"><i class="b-pc" style="width:0%"></i><i class="b-mob" style="width:0%"></i><span class="t-min" title="Mobile 2万"></span><span class="t-max" title="Mobile 3.2万"></span></div>
               <div class="budget-legend"><span><i class="sw pc"></i>PC 高端</span><span><i class="sw mob"></i>Mobile L2</span><span class="budget-verdict" id="avVerdict">—</span></div>
             </div>
@@ -253,7 +252,7 @@
 <script src="charts.js"></script>
 <script src="../showcase/chocolat_cuff_motion.js"></script>
 <script src="../showcase/eku_hand_pose.js?v=unity-idle"></script>
-<script src="viewer.js?v=20261212-eku-hands&amp;nemesis=relaxed-bind"></script>
+<script src="viewer.js?v=20261212-eku-hands&amp;nemesis=relaxed-bind&amp;chrono=material"></script>
 <script src="app.js"></script>
 </body>
 </html>

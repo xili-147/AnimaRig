@@ -206,10 +206,10 @@
   <section class="act" data-act="06" id="act-06">
     <div class="layer right" data-parallax="0.2">
       <div class="finale-body">
-        <div class="finale-art">
+        <figure class="finale-art">
           <img src="../assets/tau_hq_hero.png" alt="Tau-HQ 塔奥·灵骨姬概念原画" loading="lazy">
-          <div class="lab">Tau-HQ · 塔奥·灵骨姬<br>活动概念看板娘 · 2D 原画</div>
-        </div>
+          <figcaption><b>Tau-HQ · 塔奥·灵骨姬</b><span>活动概念看板娘 · 2D 原画</span></figcaption>
+        </figure>
         <div class="finale-copy">
           <div class="eyebrow">Act 06 · Launchpad</div>
           <h2 class="display"><span class="line"><span>把灵魂</span></span><span class="line"><span class="ital grad">交还给网络</span></span></h2>
@@ -236,16 +236,14 @@
 </main>
 
 <aside class="spine" id="spine" aria-label="章节跳转">
-  <div class="rail"></div><div class="fill" id="spine-fill"></div>
-  <button class="sp" data-jump="01" data-label="01 · Awakening">01</button>
-  <button class="sp" data-jump="02" data-label="02 · Orbit &amp; Wheel">02</button>
-  <div class="spine-chapter">
-    <button class="sp" data-jump="03" data-label="03a · Macro Face" aria-label="03a · 面部特写">03</button>
-    <button class="sp sp-detail" data-jump="03b" data-label="03b · X-Ray Skeleton" aria-label="03b · 骨骼透视">b</button>
-  </div>
-  <button class="sp" data-jump="04" data-label="04 · Enemy Close-Up">04</button>
-  <button class="sp" data-jump="05" data-label="05 · 20-Epoch Orbit">05</button>
-  <button class="sp" data-jump="06" data-label="06 · Launchpad">06</button>
+  <div class="rail" aria-hidden="true"><div class="fill" id="spine-fill"></div></div>
+  <button class="sp" type="button" data-jump="01" data-label="01 · Awakening">01</button>
+  <button class="sp" type="button" data-jump="02" data-label="02 · Orbit &amp; Wheel">02</button>
+  <button class="sp" type="button" data-jump="03a" data-label="03a · Macro Face" aria-label="03a · 面部特写">03a</button>
+  <button class="sp" type="button" data-jump="03b" data-label="03b · X-Ray Skeleton" aria-label="03b · 骨骼透视">03b</button>
+  <button class="sp" type="button" data-jump="04" data-label="04 · Enemy Close-Up">04</button>
+  <button class="sp" type="button" data-jump="05" data-label="05 · 20-Epoch Orbit">05</button>
+  <button class="sp" type="button" data-jump="06" data-label="06 · Launchpad">06</button>
 </aside>
 
 <div class="camera-views" id="camera-views" role="group" aria-label="自由拖拽视角" hidden>
@@ -335,7 +333,7 @@
 <script src="../demo/lib/OrbitControls.js"></script>
 <script src="chocolat_cuff_motion.js"></script>
 <script src="eku_hand_pose.js?v=unity-idle"></script>
-<script src="stage3d.js?v=chapter-framing"></script>
+<script src="stage3d.js?v=chapter-framing&amp;chrono=material&amp;chocolat=collar-breath"></script>
 <script src="../demo/data/sim_data.js"></script>
 <script src="scroll.js?v=chapter-framing"></script>
 </body>

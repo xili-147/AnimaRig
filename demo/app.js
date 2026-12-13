@@ -494,12 +494,9 @@
       b.onclick = function () {
         var a = avRig(); if (!a) return;
         a.setLook(b.dataset.look);
-        qa("[data-look]").forEach(function (x) { x.classList.toggle("active", x === b); });
-        q1("#btnSkel").classList.toggle("active", b.dataset.look === "xray");
         logLine("info", "3D", "视图切换 → " + b.textContent.trim());
       };
     });
-    q1("#btnSkel").onclick = toggleSkeleton;
     q1("#btnPose").onclick = toggleAvatarTpose;
     q1("#btnSpin").onclick = function () { var a = avRig(); if (!a) return; var on = !this.classList.contains("active"); a.setTurntable(on); this.classList.toggle("active", on); };
     q1("#btnFit").onclick = function () { var a = avRig(); if (a) a.fit(); };
@@ -532,10 +529,9 @@
   }
   function toggleSkeleton() {
     var a = avRig(); if (!a) return;
-    var on = !q1("#btnSkel").classList.contains("active");
-    a.setHelper(on);
-    q1("#btnSkel").classList.toggle("active", on);
     var s = a.summary();
+    var on = s.look !== "xray";
+    a.setLook(on ? "xray" : "obsidian");
     logLine("info", "SKELETON", on ? "SkeletonHelper 开启 · 实测骨骼 " + fmtInt(s.m && s.m.bones) + " 根 / Skeleton.bones " + fmtInt(s.m && s.m.skinJoints) : "SkeletonHelper 关闭");
   }
   function toggleAvatarTpose() {
@@ -560,7 +556,6 @@
     if (stg) stg.classList.add("avatar-live");
     var av = avRig(); if (av) av.resize();
     qa("[data-look]").forEach(function (x) { x.classList.toggle("active", x.dataset.look === sum.look); });
-    q1("#btnSkel").classList.toggle("active", !!sum.helperOn);
     q1("#btnPose").classList.toggle("active", sum.pose === "tpose");
     q1("#btnPose").textContent = sum.pose === "tpose" ? "T-Pose" : "自然姿态";
   }
@@ -581,12 +576,7 @@
       '<span class="' + hb + '">Humanoid ' + (human == null ? "-" : human + (full ? " ✓" : " ⚠")) + " / GLB " + fmtInt(m.bones) + " bones</span>" +
       '<span class="badge ' + (morph.total ? (info.blendshape_count != null && info.blendshape_count !== morph.total ? "warn" : "pass") : "warn") + '">BlendShape ' + fmtInt(morph.total) + (info.blendshape_count != null && info.blendshape_count !== morph.total ? " / 声明 " + info.blendshape_count : "") + "</span>" +
       '<span class="badge ' + (budget.mobileOk ? "pass" : budget.pcOk ? "warn" : "fail") + '">' + tris.toLocaleString("en-US") + " tri</span>";
-    if (!q1("#avBudget .budget-pc")) {
-      var bh = document.createElement("div"); bh.className = "budget-head";
-      bh.innerHTML = '<span>三角面实测 vs 预算</span><em>TRI <b class="budget-pc"></b></em>';
-      q1("#avBudget").insertBefore(bh, q1("#avBudget").firstChild);
-    }
-    q1("#avBudget .budget-pc").textContent = tris ? tris.toLocaleString("en-US") : "-";
+    q1('#avBudget [data-budget="triangles"]').textContent = tris ? fmtNum(tris) : "—";
     var track = q1("#avBudget .budget-track");
     if (track) {
       var setW = function (sel, left, width) { var el = track.querySelector(sel); if (!el) return; if (left != null) el.style.left = left + "%"; if (width != null) el.style.width = width + "%"; };
