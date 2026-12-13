@@ -55,6 +55,11 @@
     return w;
   }
 
+  var PREVIEW_META = {
+    eku: { name: "Eku", hum: "Humanoid 53 ✓", bones: "361 bones", morphs: "BlendShape 24", tris: "165,349 tri" },
+    nemesis: { name: "Nemesis", hum: "Humanoid 51 ✓", bones: "374 bones", morphs: "BlendShape 0", tris: "101,320 tri" },
+    chocolat: { name: "Chocolat", hum: "Humanoid 51 ✓", bones: "419 bones", morphs: "BlendShape 225", tris: "124,832 tri" }
+  };
   var PREVIEW_IMGS = {};
   ["eku", "nemesis", "chocolat"].forEach(function (id) {
     var im = new Image();
@@ -63,8 +68,8 @@
   });
   function currentPreviewId() {
     var active = document.querySelector("#avatarCards .acard.active");
-    if (active && active.dataset && active.dataset.avatar && PREVIEW_IMGS[active.dataset.avatar]) return active.dataset.avatar;
-    if (studio && studio.avatar && studio.avatar.id && PREVIEW_IMGS[studio.avatar.id]) return studio.avatar.id;
+    if (active && active.dataset && active.dataset.avatar && PREVIEW_META[active.dataset.avatar]) return active.dataset.avatar;
+    if (studio && studio.avatar && studio.avatar.id && PREVIEW_META[studio.avatar.id]) return studio.avatar.id;
     return "eku";
   }
 
@@ -445,61 +450,37 @@
     else {
       var pid = currentPreviewId();
       var pim = PREVIEW_IMGS[pid];
-      var wide = g.W >= 480;
+      var pm = PREVIEW_META[pid] || PREVIEW_META.eku;
       if (pim && pim.naturalWidth && pim.naturalHeight) {
-        if (wide) {
-          var ph = Math.min(g.H * 0.78, 330);
-          var pw = ph * (pim.naturalWidth / pim.naturalHeight);
-          var px = Math.max(24, g.cx - 210 - pw * 0.25);
-          var py = (g.H - ph) / 2 + 8;
-          c.drawImage(pim, px, py, pw, ph);
-          var cw = Math.min(g.W - (px + pw) - 28, 360), ch = 148;
-          var cx = px + pw + 18, cy = (g.H - ch) / 2;
-          rr(c, cx, cy, cw, ch, 14);
-          c.fillStyle = "rgba(14,18,28,0.88)"; c.fill();
-          c.strokeStyle = "rgba(0,224,150,0.34)"; c.lineWidth = 1.2; c.stroke();
-          var midx = cx + cw / 2;
-          pill(c, "PHASE 1 · HEADLESS UNITY L2", midx - 98, cy + 28, "#00E096", "rgba(0,224,150,0.10)", 10);
-          c.font = "800 16px \"Microsoft YaHei UI\",\"PingFang SC\",sans-serif";
-          c.fillStyle = "#EDF2FA"; c.textAlign = "center"; c.textBaseline = "middle";
-          c.fillText("无头 Unity 实时动作压测 · 暂未开放", midx, cy + 66);
-          c.font = "500 11.5px \"Microsoft YaHei UI\",\"PingFang SC\",sans-serif";
-          c.fillStyle = "#9AA8BE";
-          c.fillText("公开预览立绘（商业 GLB 版权未托管）", midx, cy + 98);
-          c.fillText("点「导入 .glb/.vrm」可实测本地 3D 模型", midx, cy + 120);
-        } else {
-          var mph = Math.min(g.H * 0.48, 195);
-          var mpw = mph * (pim.naturalWidth / pim.naturalHeight);
-          var mpx = g.cx - mpw / 2, mpy = Math.max(46, g.H * 0.14);
-          c.drawImage(pim, mpx, mpy, mpw, mph);
-          var mcw = Math.min(g.W - 24, 348), mch = 110;
-          var mcx = (g.W - mcw) / 2, mcy = Math.min(g.H - mch - 14, mpy + mph + 8);
-          rr(c, mcx, mcy, mcw, mch, 12);
-          c.fillStyle = "rgba(14,18,28,0.90)"; c.fill();
-          c.strokeStyle = "rgba(0,224,150,0.34)"; c.lineWidth = 1.1; c.stroke();
-          pill(c, "PHASE 1 · HEADLESS UNITY L2", g.cx - 94, mcy + 22, "#00E096", "rgba(0,224,150,0.10)", 9.5);
-          c.font = "800 14.5px \"Microsoft YaHei UI\",\"PingFang SC\",sans-serif";
-          c.fillStyle = "#EDF2FA"; c.textAlign = "center"; c.textBaseline = "middle";
-          c.fillText("无头 Unity 实时动作压测 · 暂未开放", g.cx, mcy + 52);
-          c.font = "500 11px \"Microsoft YaHei UI\",\"PingFang SC\",sans-serif";
-          c.fillStyle = "#9AA8BE";
-          c.fillText("商业 GLB 版权未托管 · 底部可切换角色或导入本地 3D", g.cx, mcy + 82);
+        var ph = Math.min(g.H * 0.78, g.W * 1.12);
+        var pw = ph * (pim.naturalWidth / pim.naturalHeight);
+        var px = g.cx - pw / 2;
+        var py = g.floor - ph + 10;
+        if (py < 44) {
+          py = 44;
+          ph = Math.max(140, g.floor - py + 8);
+          pw = ph * (pim.naturalWidth / pim.naturalHeight);
+          px = g.cx - pw / 2;
         }
-      } else {
-        var cw0 = Math.min(g.W - 36, 440), ch0 = 152;
-        var cx0 = (g.W - cw0) / 2, cy0 = (g.H - ch0) / 2 - 6;
-        rr(c, cx0, cy0, cw0, ch0, 14);
-        c.fillStyle = "rgba(14,18,28,0.86)"; c.fill();
-        c.strokeStyle = "rgba(0,224,150,0.34)"; c.lineWidth = 1.2; c.stroke();
-        pill(c, "PHASE 1 · HEADLESS UNITY L2", g.cx - 98, cy0 + 28, "#00E096", "rgba(0,224,150,0.10)", 10);
-        c.font = "800 18px \"Microsoft YaHei UI\",\"PingFang SC\",sans-serif";
-        c.fillStyle = "#EDF2FA"; c.textAlign = "center"; c.textBaseline = "middle";
-        c.fillText("无头 Unity 实时动作压测 · 暂未开放", g.cx, cy0 + 68);
-        c.font = "500 12px \"Microsoft YaHei UI\",\"PingFang SC\",sans-serif";
-        c.fillStyle = "#9AA8BE";
-        c.fillText("真实 3D 请切回「返回 3D」或拖入本地 .glb / .vrm", g.cx, cy0 + 102);
-        c.fillText("右侧 M1–V5 按钮可实时查看 L0–L4 审计与 20 轮仿真", g.cx, cy0 + 124);
+        c.save();
+        c.shadowColor = "rgba(0,0,0,0.65)"; c.shadowBlur = 24; c.shadowOffsetY = 10;
+        c.drawImage(pim, px, py, pw, ph);
+        c.restore();
       }
+      // Mirror the clean 3D studio HUD pills (top-left real audit stats, no blocking Phase-1 card!)
+      var pyHud = g.W < 460 ? 52 : 56;
+      pill(c, pm.hum + " / GLB " + pm.bones, 12, pyHud, "#00E096", "rgba(10,16,24,0.82)", 9.5);
+      pill(c, pm.morphs, 12, pyHud + 24, "#F5B731", "rgba(10,16,24,0.82)", 9.5);
+      pill(c, pm.tris, 12, pyHud + 48, "#EDF2FA", "rgba(10,16,24,0.82)", 9.5);
+      // Subtle single-line footer caption at bottom of stage
+      var note = g.W < 460 ? "公开预览（商业 GLB 未公开）· 可导入本地 .glb/.vrm" : "公开网页预览（商业 GLB 版权未公开）· 底部切换角色或导入本地 .glb/.vrm 实测 3D";
+      var nw = Math.min(g.W - 20, g.W < 460 ? 312 : 460);
+      rr(c, g.cx - nw / 2, g.H - 30, nw, 22, 11);
+      c.fillStyle = "rgba(12,16,24,0.78)"; c.fill();
+      c.strokeStyle = "rgba(255,255,255,0.12)"; c.lineWidth = 1; c.stroke();
+      c.font = "500 10.5px \"Microsoft YaHei UI\",\"PingFang SC\",sans-serif";
+      c.fillStyle = "#A9B7CC"; c.textAlign = "center"; c.textBaseline = "middle";
+      c.fillText(note, g.cx, g.H - 19);
     }
     stageFinish(c, g);
     if (box && !builtin.upload.kind && builtin.W > 320 && builtin.H > 220) {
