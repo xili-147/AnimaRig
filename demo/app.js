@@ -396,11 +396,11 @@
     qa("[data-view]").forEach(function (b) { b.classList.toggle("active", b.dataset.view === viewMode); });
   }
   function bindScenarioSwitch() {
-    qa("#scnSwitch .scn").forEach(function (b) { b.onclick = function () { selectScenario(b.dataset.scn, true); }; });
+    qa(".scn").forEach(function (b) { b.onclick = function () { selectScenario(b.dataset.scn, true); }; });
     qa("[data-view]").forEach(function (b) { b.onclick = function () { setViewMode(b.dataset.view); }; });
   }
   function refreshScenarioSwitch(key) {
-    qa("#scnSwitch .scn").forEach(function (b) { b.classList.toggle("active", b.dataset.scn === key); });
+    qa(".scn").forEach(function (b) { b.classList.toggle("active", b.dataset.scn === key); });
   }
 
   function observeViewportSize() {
@@ -474,7 +474,11 @@
       logLine("err", "3D", "载入 " + av.name + " 失败：" + (e && e.message || e));
       autoFails[av.id] = true;
       var next = AV.list.filter(function (x) { return x.url && !autoFails[x.id]; });
-      if (!initial || next.length) { if (next.length) selectAvatar(next[unitCycle++ % next.length].id, true); }
+      if (next.length) {
+        selectAvatar(next[unitCycle++ % next.length].id, true);
+      } else {
+        setViewMode("mechanism");
+      }
     });
   }
   function setAccentVars(theme) {
