@@ -200,7 +200,7 @@
         "rim": "#FF7A8A"
       },
       "glb_file": "models/nemesis_showcase.glb",
-      "size_bytes": 11613380,
+      "size_bytes": 11613384,
       "height_m": 1.135,
       "bone_count": 374,
       "humanoid_mapped_count": 51,
@@ -300,7 +300,7 @@
         ],
         "eyes": []
       },
-      "glb_sha256": "df5389d3c1d53b4bcd23c0a5b6469583b11e938fc576f86bfac185fe552367d8"
+      "glb_sha256": "c07b06855e0699e3523f888985c68c0893dcbcad29e4d4979fd68b1ed1509659"
     },
     {
       "id": "chocolat",
