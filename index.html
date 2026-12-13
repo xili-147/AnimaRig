@@ -233,6 +233,32 @@
     .card p { font-size: 12px; line-height: 1.55; margin-top: 5px; }
     .foot { margin-top: 20px; }
   }
+  /* Real 3D Demo Reel card */
+  .reel-card {
+    margin: 0 0 28px;
+    border-radius: 16px;
+    border: 1px solid rgba(255,255,255,0.10);
+    background: linear-gradient(180deg, rgba(16,20,30,0.92), rgba(11,14,22,0.96));
+    overflow: hidden;
+    box-shadow: 0 18px 46px rgba(0,0,0,0.45);
+  }
+  .reel-head {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,0.07);
+    font-size: 12px; color: #C9D4E6;
+  }
+  .reel-badge {
+    display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px;
+    background: rgba(0,224,150,0.12); border: 1px solid rgba(0,224,150,0.34);
+    color: #00E096; font-weight: 700; font-size: 11px; letter-spacing: 0.04em;
+  }
+  .reel-video-wrap { position: relative; background: #07090F; aspect-ratio: 16 / 9; width: 100%; }
+  .reel-video-wrap video { width: 100%; height: 100%; display: block; object-fit: contain; }
+  .reel-note {
+    padding: 11px 16px; font-size: 12px; line-height: 1.6; color: #9BA8BE;
+    border-top: 1px solid rgba(255,255,255,0.06); background: rgba(255,255,255,0.015);
+  }
+  .reel-note strong { color: #EDF2FA; }
 </style>
 </head>
 <body>
@@ -316,6 +342,22 @@
         <div><h3>6 幕 3D 展厅</h3><p>跟随镜头探索三位定制角色、骨骼结构与轮盘换装。</p></div>
         <div class="card-foot"><span class="go">进入展厅 <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8h11M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
       </a>
+    </section>
+
+    <div class="section-head" id="reel"><h2>Real 3D Recording</h2><span>38s 本机真 3D 实录 · 版权合规说明</span></div>
+    <section class="reel-card" aria-label="真实 Unity 3D 模型实录视频">
+      <div class="reel-head">
+        <span class="reel-badge">● LIVE 3D RECORDING · 1280×720 MP4</span>
+        <span>Eku (361 骨) · Chocolat (419 骨) · Nemesis (374 骨) · 360° 旋转 + X-Ray 骨骼 + L0–L4 审计</span>
+      </div>
+      <div class="reel-video-wrap">
+        <video controls autoplay muted loop playsinline preload="metadata" src="assets/demo_3d_reel.mp4">
+          您的浏览器暂不支持内嵌视频，请直接查看 <a href="assets/demo_3d_reel.mp4">demo_3d_reel.mp4</a>。
+        </video>
+      </div>
+      <div class="reel-note">
+        <strong>版权合规说明：</strong>本演示中的 Eku / Nemesis / Chocolat 均为基于第三方 BOOTH 商业素体二次改模的真实 Unity GLB 资产。为严格遵守原作者商业授权协议，<strong>公开 GitHub 仓库与网页版未托管原始 <code>.glb</code> 文件</strong>；上方为本仓库代码在本地完整环境下的 100% 真实录屏。评委也可直接进入 <a href="demo/index.html" style="color:#00E096;text-decoration:underline">3D 审计控制台</a> 拖入任意本地 <code>.glb / .vrm</code> 文件进行实时 WebGL 骨骼与面数实测。
+      </div>
     </section>
 
     <div class="section-head"><h2>Read the Evidence</h2><span>白皮书 · 提交摘要 · 机制仿真</span></div>
