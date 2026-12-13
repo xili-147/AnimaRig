@@ -1,26 +1,25 @@
 {
-  "generated_at": "2026-12-08",
+  "generated_at": "2026-12-13",
   "read_only_verified": true,
   "avatars": [
     {
       "id": "eku",
       "name": "Eku",
-      "title_zh": "Eku · 樱粉全维度示例",
-      "subtitle": "支持轮盘切换：衣服 + 发型 + 瞳孔",
+      "title_zh": "Eku · 银紫星光定制",
+      "subtitle": "真实 Unity 改模 · 衣服3 Petal Drape 默认造型",
       "theme": {
         "accent": "#F4A6B8",
         "secondary": "#EED8B5",
         "rim": "#FFB6C8"
       },
       "glb_file": "models/eku_showcase.glb",
-      "size_bytes": 18241732,
-      "height_m": 1.316,
-      "bone_count": 222,
-      "humanoid_mapped_count": 51,
+      "size_bytes": 25088796,
+      "height_m": 1.391,
+      "bone_count": 361,
+      "humanoid_mapped_count": 53,
       "humanoid_missing": [],
-      "blendshape_count": 91,
+      "blendshape_count": 24,
       "sample_blendshapes": [
-        "vrc.v_sil",
         "vrc.v_pp",
         "vrc.v_aa",
         "vrc.v_oh",
@@ -31,302 +30,297 @@
         "vrc.v_dd",
         "vrc.v_kk",
         "vrc.v_ff",
-        "vrc.v_ch"
+        "vrc.v_ch",
+        "vrc.v_e"
       ],
-      "base_triangles": 51778,
-      "base_materials": 2,
+      "base_triangles": 165349,
+      "base_materials": 23,
       "skins": 1,
-      "morph_target_count": 107,
-      "mesh_count": 32,
-      "texture_count": 8,
-      "extensions_used": [],
+      "morph_target_count": 48,
+      "mesh_count": 33,
+      "texture_count": 15,
+      "extensions_used": [
+        "KHR_materials_specular",
+        "KHR_materials_iridescence"
+      ],
       "texture_ledger": [
         {
-          "material": "BASE__Face",
-          "mime": "image/jpeg",
-          "bytes": 88942,
-          "sha256": "c3dbda7f70d61bc0"
+          "material": "E_Body_base",
+          "mime": "image/png",
+          "bytes": 926949,
+          "sha256": "b9f635b68d493a9e"
         },
         {
-          "material": "BASE__Body",
-          "mime": "image/jpeg",
-          "bytes": 59524,
-          "sha256": "46563c5684d130eb"
+          "material": "Eku_EyeMaterial_1_Face_plus_CM007",
+          "mime": "image/png",
+          "bytes": 1516866,
+          "sha256": "c2a1aec7835b5327"
         },
         {
-          "material": "HAIR_0__Hair",
-          "mime": "image/jpeg",
-          "bytes": 204778,
-          "sha256": "ab9166d3cc9aeb75"
+          "material": "Eku_Face_original_overlay",
+          "mime": "image/png",
+          "bytes": 1743418,
+          "sha256": "16c3f1901502be99"
         },
         {
-          "material": "HAIR_1__hair",
-          "mime": "image/jpeg",
-          "bytes": 121306,
-          "sha256": "b6130f56f669fb5e"
+          "material": "Eku_Costume",
+          "mime": "image/png",
+          "bytes": 4176809,
+          "sha256": "b7c54fa2ac86c04b"
         },
         {
-          "material": "HAIR_1__ribbon",
-          "mime": "image/jpeg",
-          "bytes": 157203,
-          "sha256": "786f7066df53b2e8"
+          "material": "Dahlia_White_B_Ear",
+          "mime": "image/png",
+          "bytes": 1040150,
+          "sha256": "d16ab15884d30f97"
         },
         {
-          "material": "HAIR_1__wing",
-          "mime": "image/jpeg",
-          "bytes": 107516,
-          "sha256": "369096cfeb82e750"
+          "material": "Dahlia_White_B_Hair",
+          "mime": "image/png",
+          "bytes": 1502937,
+          "sha256": "ed2409806957c5cc"
         },
         {
-          "material": "HAIR_1__flower",
-          "mime": "image/jpeg",
-          "bytes": 123206,
-          "sha256": "7239961c5810a19b"
+          "material": "DreamLoop_B_DL_Reflect",
+          "mime": "image/png",
+          "bytes": 347911,
+          "sha256": "9b83f35e470111be"
         },
         {
-          "material": "OUTFIT_0__Costume",
-          "mime": "image/jpeg",
-          "bytes": 139097,
-          "sha256": "96ea08ebadf24894"
+          "material": "DreamLoop_B_SL_Mizu",
+          "mime": "image/png",
+          "bytes": 237685,
+          "sha256": "945d9785cbfc2679"
+        },
+        {
+          "material": "DreamLoop_B_ad2",
+          "mime": "image/png",
+          "bytes": 346342,
+          "sha256": "e331385dc1f3e9af"
+        },
+        {
+          "material": "PixelBoot_PK_neon_PK",
+          "mime": "image/png",
+          "bytes": 5905,
+          "sha256": "b3797751f9b1b9e0"
+        },
+        {
+          "material": "PixelBoot_PK_loading_PK",
+          "mime": "image/png",
+          "bytes": 10738,
+          "sha256": "a20acdb6258a4667"
+        },
+        {
+          "material": "PixelBoot_PK_CL_PK",
+          "mime": "image/png",
+          "bytes": 14647,
+          "sha256": "da161bab54b2c075"
+        },
+        {
+          "material": "PixelBoot_PK_error",
+          "mime": "image/png",
+          "bytes": 5892,
+          "sha256": "369b4c697b74bb0c"
+        },
+        {
+          "material": "PetalDrape_Lace_Albedo_AlphaMask",
+          "mime": "image/png",
+          "bytes": 2864610,
+          "sha256": "a8a6abbcf84651c4"
+        },
+        {
+          "material": "PetalDrape_Albedo_01",
+          "mime": "image/png",
+          "bytes": 2060059,
+          "sha256": "29eb89d8127381e4"
         }
       ],
       "radial_menu": {
         "outfits": [
           {
             "id": "outfit_0",
-            "label": "默认服饰",
+            "label": "默认服饰 · Petal Drape",
             "prefix": "OUTFIT_0__",
             "mesh_names": [
-              "OUTFIT_0__Acc_ChocoBand",
-              "OUTFIT_0__Acc_HairRibbonPin",
-              "OUTFIT_0__Acc_HairTie",
-              "OUTFIT_0__Bra",
-              "OUTFIT_0__Jacket",
-              "OUTFIT_0__Knee_Socks",
-              "OUTFIT_0__Necklace",
-              "OUTFIT_0__Pumps",
-              "OUTFIT_0__Sleeveless_Sweater",
-              "OUTFIT_0__Spats",
-              "OUTFIT_0__Underwear"
+              "OUTFIT_0__Halo_BC1",
+              "OUTFIT_0__Halo_BC2",
+              "OUTFIT_0__PixelBoot_85",
+              "OUTFIT_0__PixelBoot_Plane",
+              "OUTFIT_0__PixelBoot_Plane_1",
+              "OUTFIT_0__PixelBoot_Plane_2",
+              "OUTFIT_0__PixelBoot_Plane_3",
+              "OUTFIT_0__PixelBoot_Plane_4",
+              "OUTFIT_0__PixelBoot_Plane_5",
+              "OUTFIT_0__PixelBoot_Plane_6",
+              "OUTFIT_0__PixelBoot_base1",
+              "OUTFIT_0__PixelBoot_base2",
+              "OUTFIT_0__RPD_Cloth_ArmAcc",
+              "OUTFIT_0__RPD_Cloth_Bonnet",
+              "OUTFIT_0__RPD_Cloth_Inner",
+              "OUTFIT_0__RPD_Cloth_Outer",
+              "OUTFIT_0__RPD_Cloth_Ribbon",
+              "OUTFIT_0__RPD_Cloth_Sandals"
             ],
-            "triangles": 75543,
-            "materials": 1
+            "triangles": 72524,
+            "materials": 23
           }
         ],
         "hairs": [
           {
             "id": "hair_0",
-            "label": "默认发型",
+            "label": "默认发型 · 银紫长发",
             "prefix": "HAIR_0__",
             "mesh_names": [
-              "HAIR_0__Animal_Ear",
-              "HAIR_0__Hair_Front",
-              "HAIR_0__Hair_Head",
-              "HAIR_0__Hair_OneSideUp",
-              "HAIR_0__Hair_Side_Back",
-              "HAIR_0__Tail"
-            ]
-          },
-          {
-            "id": "hair_1",
-            "label": "夜猫双马尾（NocturnalTwin）",
-            "prefix": "HAIR_1__",
-            "mesh_names": [
-              "HAIR_1__NocturnalTwin_Hair_Back",
-              "HAIR_1__NocturnalTwin_Hair_Front",
-              "HAIR_1__NocturnalTwin_Hair_FrontSide",
-              "HAIR_1__NocturnalTwin_Hair_Side",
-              "HAIR_1__NocturnalTwin_Hair_Twintail",
-              "HAIR_1__NocturnalTwin_Ribbon",
-              "HAIR_1__NocturnalTwin_RibbonAcce",
-              "HAIR_1__NocturnalTwin_Wing_Angel",
-              "HAIR_1__NocturnalTwin_Wing_Angel.001",
-              "HAIR_1__NocturnalTwin_Wing_Devil",
-              "HAIR_1__NocturnalTwin_Wing_Devil.001",
-              "HAIR_1__NocturnalTwin_Wingflower",
-              "HAIR_1__NocturnalTwin_WingRose"
+              "HAIR_0__Battery_1_low",
+              "HAIR_0__Battery_B_body",
+              "HAIR_0__Dahlia_ChiffonBack",
+              "HAIR_0__Dahlia_ChiffonFront",
+              "HAIR_0__Dahlia_ChiffonSide_down",
+              "HAIR_0__Dahlia_ChiffonSide_up",
+              "HAIR_0__Dahlia_Chiffon_Clip_L_1",
+              "HAIR_0__Dahlia_Chiffon_Clip_L_2",
+              "HAIR_0__Dahlia_Chiffon_Clip_R_1",
+              "HAIR_0__Dahlia_Chiffon_Clip_R_2",
+              "HAIR_0__Dahlia_Chiffon_Ear"
             ]
           }
         ],
-        "eyes": [
-          {
-            "id": "eye_0",
-            "label": "原生樱粉瞳",
-            "material_names": [
-              "BASE__Face"
-            ],
-            "texture_file": "models/textures/eku_eye_0.png"
-          },
-          {
-            "id": "eye_1",
-            "label": "薄荷青瞳",
-            "material_names": [
-              "BASE__Face"
-            ],
-            "texture_file": "models/textures/eku_eye_1.png"
-          },
-          {
-            "id": "eye_2",
-            "label": "暖金琥珀瞳",
-            "material_names": [
-              "BASE__Face"
-            ],
-            "texture_file": "models/textures/eku_eye_2.png"
-          }
-        ]
-      }
+        "eyes": []
+      },
+      "glb_sha256": "05f989f95fa446dd60e25e75746f00fd0fe7173e7999011739e9e3236f3da653"
     },
     {
       "id": "nemesis",
       "name": "Nemesis",
-      "title_zh": "Nemesis · 哥特换装与发型",
-      "subtitle": "支持轮盘切换：衣服 + 发型（固定原瞳）",
+      "title_zh": "Nemesis · 哥特女仆定制",
+      "subtitle": "真实 Unity 改模 · 时钟光环与 RE216 女仆造型",
       "theme": {
         "accent": "#E05263",
         "secondary": "#E8C478",
         "rim": "#FF7A8A"
       },
       "glb_file": "models/nemesis_showcase.glb",
-      "size_bytes": 8927680,
-      "height_m": 0.9,
-      "bone_count": 305,
+      "size_bytes": 11613380,
+      "height_m": 1.135,
+      "bone_count": 374,
       "humanoid_mapped_count": 51,
       "humanoid_missing": [],
-      "blendshape_count": 52,
-      "sample_blendshapes": [
-        "VRC.v_sil",
-        "VRC.v_pp",
-        "VRC.v_ff",
-        "VRC.v_th",
-        "VRC.v_dd",
-        "VRC.v_kk",
-        "VRC.v_ch",
-        "VRC.v_ss",
-        "VRC.v_nn",
-        "VRC.v_rr",
-        "VRC.v_aa",
-        "VRC.v_e"
-      ],
-      "base_triangles": 39978,
-      "base_materials": 2,
+      "blendshape_count": 0,
+      "sample_blendshapes": [],
+      "base_triangles": 101320,
+      "base_materials": 26,
       "skins": 1,
-      "morph_target_count": 56,
-      "mesh_count": 24,
-      "texture_count": 6,
-      "extensions_used": [],
+      "morph_target_count": 0,
+      "mesh_count": 13,
+      "texture_count": 8,
+      "extensions_used": [
+        "KHR_materials_specular"
+      ],
       "texture_ledger": [
         {
-          "material": "BASE__Nemesis_Face",
-          "mime": "image/jpeg",
-          "bytes": 108960,
-          "sha256": "13f948278bdb744c"
+          "material": "Nemesis_Skin__32__compressed_2048x2048",
+          "mime": "image/png",
+          "bytes": 904633,
+          "sha256": "eafda859e59bfd3f"
         },
         {
-          "material": "BASE__Nemesis_Hairs",
-          "mime": "image/jpeg",
-          "bytes": 152508,
-          "sha256": "ed514bf6bd530feb"
+          "material": "Nemesis_Eye_EmissionMask_compressed_1024x1024",
+          "mime": "image/png",
+          "bytes": 247498,
+          "sha256": "05f937e492890f7b"
         },
         {
-          "material": "HAIR_0__Nemesis_Hairs",
-          "mime": "image/jpeg",
-          "bytes": 152508,
-          "sha256": "ed514bf6bd530feb"
+          "material": "Nemesis_Eye__22__compressed_2048x2048",
+          "mime": "image/png",
+          "bytes": 1266036,
+          "sha256": "ab03ed57559b8d0e"
         },
         {
-          "material": "HAIR_1__M_MofupyonTwin",
-          "mime": "image/jpeg",
-          "bytes": 42556,
-          "sha256": "536cfb8bee2b603f"
+          "material": "Nemesis_Hairs (17)",
+          "mime": "image/png",
+          "bytes": 3729376,
+          "sha256": "80667cb85b4cb50b"
         },
         {
-          "material": "HAIR_1__M_MofupyonTwin_Ribbon_L",
-          "mime": "image/jpeg",
-          "bytes": 46746,
-          "sha256": "64ef411d711645fb"
+          "material": "Nemesis_Alpha_edit",
+          "mime": "image/png",
+          "bytes": 197394,
+          "sha256": "6801b31aeb65078d"
         },
         {
-          "material": "OUTFIT_0__Nemesis_Cloth2",
-          "mime": "image/jpeg",
-          "bytes": 87089,
-          "sha256": "a458527d4676cd31"
+          "material": "ChronoHalo_DateTime_20261209_204538",
+          "mime": "image/png",
+          "bytes": 38350,
+          "sha256": "e0fdcda67448e79a"
         },
         {
-          "material": "OUTFIT_0__Nemesis_Cloth1",
-          "mime": "image/jpeg",
-          "bytes": 79520,
-          "sha256": "5c41581996f0569d"
+          "material": "Nemesis_RE216_compressed_1024x1024",
+          "mime": "image/png",
+          "bytes": 311849,
+          "sha256": "6daaca7f2262ee09"
+        },
+        {
+          "material": "Nemesis_Cloth1__29__compressed_1024x1024",
+          "mime": "image/png",
+          "bytes": 227030,
+          "sha256": "4b9ebe2eec444078"
         }
       ],
       "radial_menu": {
         "outfits": [
           {
             "id": "outfit_0",
-            "label": "默认服饰",
+            "label": "默认服饰 · RE216 女仆装",
             "prefix": "OUTFIT_0__",
             "mesh_names": [
-              "OUTFIT_0__Costume_Beret",
-              "OUTFIT_0__Costume_Flower",
-              "OUTFIT_0__Costume_Inner",
-              "OUTFIT_0__Costume_KneeSox",
-              "OUTFIT_0__Costume_Pants",
-              "OUTFIT_0__Costume_Pants_p",
-              "OUTFIT_0__Costume_Sailor",
-              "OUTFIT_0__Costume_Sailor_Inner",
-              "OUTFIT_0__Costume_Sailor_sode",
-              "OUTFIT_0__Costume_Shoes",
-              "OUTFIT_0__Costume_Wing"
+              "OUTFIT_0__BodyLayer__AAOGeneratedMeshBody_2",
+              "OUTFIT_0__ChokerTag__AAOGeneratedMeshNameTag",
+              "OUTFIT_0__Dress__AAOGeneratedMesh__AAO_AUTO_MERGE_SKINNED_MESH_3",
+              "OUTFIT_0__Pants__AAOGeneratedMeshCostume_Pants",
+              "OUTFIT_0__Wings__AAOGeneratedMeshCostume_Wing"
             ],
-            "triangles": 36584,
-            "materials": 2
+            "triangles": 67562,
+            "materials": 26
           }
         ],
         "hairs": [
           {
             "id": "hair_0",
-            "label": "默认发型",
+            "label": "默认发型 · 黑白挑染狐耳",
             "prefix": "HAIR_0__",
             "mesh_names": [
-              "HAIR_0__Hair_Back",
-              "HAIR_0__Hair_Front",
-              "HAIR_0__Hair_Head",
-              "HAIR_0__Hair_Side"
-            ]
-          },
-          {
-            "id": "hair_1",
-            "label": "Mofupyon 双马尾",
-            "prefix": "HAIR_1__",
-            "mesh_names": [
-              "HAIR_1__MofupyonTwin_Ahoge",
-              "HAIR_1__MofupyonTwin_Back",
-              "HAIR_1__MofupyonTwin_Bangs",
-              "HAIR_1__MofupyonTwin_BangsSide",
-              "HAIR_1__MofupyonTwin_Ribbon"
+              "HAIR_0__FoxEars__Nemesis_Wolf_Ear",
+              "HAIR_0__FoxTail__Nemesis_Wolf_Tail",
+              "HAIR_0__HairBack__NemesisHair_Back",
+              "HAIR_0__HairFront__NemesisHair_Front",
+              "HAIR_0__HairHead__NemesisHair_Head",
+              "HAIR_0__HairSide__NemesisHair_Side"
             ]
           }
         ],
         "eyes": []
-      }
+      },
+      "glb_sha256": "df5389d3c1d53b4bcd23c0a5b6469583b11e938fc576f86bfac185fe552367d8"
     },
     {
       "id": "chocolat",
       "name": "Chocolat",
-      "title_zh": "Chocolat · 暗紫换装示例",
-      "subtitle": "支持轮盘切换：多套衣服（固定原发原瞳）",
+      "title_zh": "Chocolat · Reditura 定制",
+      "subtitle": "真实 Unity 改模 · 4 项眼型烘焙与高跟鞋默认造型",
       "theme": {
         "accent": "#B996FF",
         "secondary": "#F0C36D",
         "rim": "#C9ADFF"
       },
       "glb_file": "models/chocolat_showcase.glb",
-      "size_bytes": 21729416,
-      "height_m": 1.254,
-      "bone_count": 268,
+      "size_bytes": 19612132,
+      "height_m": 1.214,
+      "bone_count": 419,
       "humanoid_mapped_count": 51,
       "humanoid_missing": [],
-      "blendshape_count": 53,
+      "blendshape_count": 225,
       "sample_blendshapes": [
+        "vrc.blink",
         "vrc.v_sil",
         "vrc.v_pp",
         "vrc.v_ff",
@@ -337,126 +331,120 @@
         "vrc.v_ss",
         "vrc.v_nn",
         "vrc.v_rr",
-        "vrc.v_aa",
-        "vrc.v_e"
+        "vrc.v_aa"
       ],
-      "base_triangles": 37198,
-      "base_materials": 3,
+      "base_triangles": 124832,
+      "base_materials": 11,
       "skins": 1,
-      "morph_target_count": 60,
-      "mesh_count": 32,
-      "texture_count": 7,
+      "morph_target_count": 225,
+      "mesh_count": 14,
+      "texture_count": 11,
       "extensions_used": [],
       "texture_ledger": [
         {
-          "material": "BASE__Chocolat_Face",
+          "material": "Chocolat_Face_Gold_Emission_728f520fc9",
           "mime": "image/jpeg",
-          "bytes": 120161,
-          "sha256": "a157da006bed90b0"
+          "bytes": 40937,
+          "sha256": "66026b91a0b97351"
         },
         {
-          "material": "BASE__Chocolat_Body",
+          "material": "Chocolat_Face_Gold_4cbafa03c4",
           "mime": "image/jpeg",
-          "bytes": 82303,
-          "sha256": "04ed49cdb806534f"
+          "bytes": 144632,
+          "sha256": "7fd3ec27ab1933f1"
         },
         {
-          "material": "BASE__Chocolat_Hair",
+          "material": "white2_white2_0_31b2b0c959",
           "mime": "image/jpeg",
-          "bytes": 155817,
-          "sha256": "da7a7ed90cec79ab"
+          "bytes": 133350,
+          "sha256": "a0e6207488bf09f2"
         },
         {
-          "material": "HAIR_0__Chocolat_Hair",
+          "material": "Chocolat_CostumeKaihen__AAO_UV_Packed__Chocolat_Costume_kaihen_9_866ca81c02",
           "mime": "image/jpeg",
-          "bytes": 155817,
-          "sha256": "da7a7ed90cec79ab"
+          "bytes": 93599,
+          "sha256": "afb68260dac1d83a"
         },
         {
-          "material": "OUTFIT_0__Chocolat_Costume",
-          "mime": "image/jpeg",
-          "bytes": 134215,
-          "sha256": "9c71c59ce1779f24"
-        },
-        {
-          "material": "OUTFIT_1__Reditura_Shoes",
+          "material": "Chocolat_Costume__AAO_UV_Packed__Chocolat_Costume_12_8b6407e6bd",
           "mime": "image/png",
-          "bytes": 2860308,
-          "sha256": "c9a5a3d696394ae3"
+          "bytes": 225459,
+          "sha256": "e279bbc81edc3466"
         },
         {
-          "material": "OUTFIT_1__Reditura_Skirt",
-          "mime": "image/png",
-          "bytes": 3711307,
-          "sha256": "74925ebefc32d89e"
+          "material": "Chocolat_Body_Chocolat_Body_7_7308f25ac6",
+          "mime": "image/jpeg",
+          "bytes": 87386,
+          "sha256": "125312b2e72227b1"
         },
         {
-          "material": "OUTFIT_1__Reditura_Top",
+          "material": "Reditura_Sub_Chocolat_Reditura_Chocolat_BodyStocking_2_51dc58723f",
+          "mime": "image/jpeg",
+          "bytes": 82972,
+          "sha256": "2df3e3d301d867f6"
+        },
+        {
+          "material": "Reditura_Top_NoHood_White_71a58d188d",
+          "mime": "image/jpeg",
+          "bytes": 169343,
+          "sha256": "952579313979e068"
+        },
+        {
+          "material": "Reditura_Shoes_Reditura_Shoes_10_9c80463000",
+          "mime": "image/jpeg",
+          "bytes": 148937,
+          "sha256": "4b0909654980c059"
+        },
+        {
+          "material": "Reditura_Skirt_Reditura_Skirt_11_fe288c42fa",
+          "mime": "image/jpeg",
+          "bytes": 141481,
+          "sha256": "705b733ffaf8b4b6"
+        },
+        {
+          "material": "Chocolat_Hair_Kaihen_Tail",
           "mime": "image/png",
-          "bytes": 3388320,
-          "sha256": "d2c4a5b4c7a8340b"
+          "bytes": 572259,
+          "sha256": "26f8f11addeaee23"
         }
       ],
       "radial_menu": {
         "outfits": [
           {
             "id": "outfit_0",
-            "label": "默认水手服",
+            "label": "默认服饰 · Reditura 套装",
             "prefix": "OUTFIT_0__",
             "mesh_names": [
-              "OUTFIT_0__ArmWarmer",
-              "OUTFIT_0__Bandage",
-              "OUTFIT_0__Bra",
-              "OUTFIT_0__Choker",
-              "OUTFIT_0__Hair_Ribbon",
-              "OUTFIT_0__LegBelt",
-              "OUTFIT_0__Loafer",
-              "OUTFIT_0__SailorCollar",
-              "OUTFIT_0__Shirt",
-              "OUTFIT_0__Skirt",
-              "OUTFIT_0__Socks",
-              "OUTFIT_0__Underwear",
-              "OUTFIT_0__Wing"
+              "OUTFIT_0__BatWings",
+              "OUTFIT_0__Chocolat_BodyBase",
+              "OUTFIT_0__Reditura_BodyStocking",
+              "OUTFIT_0__Reditura_CollarString",
+              "OUTFIT_0__Reditura_Shoes",
+              "OUTFIT_0__Reditura_Skirt",
+              "OUTFIT_0__Reditura_Top",
+              "OUTFIT_0__Reditura_TubeTop",
+              "OUTFIT_0__Underwear"
             ],
-            "triangles": 35924,
-            "materials": 1
-          },
-          {
-            "id": "outfit_1",
-            "label": "Reditura 运动套装",
-            "prefix": "OUTFIT_1__",
-            "mesh_names": [
-              "OUTFIT_1__Reditura_BellCollar",
-              "OUTFIT_1__Reditura_BodyStocking",
-              "OUTFIT_1__Reditura_C_String",
-              "OUTFIT_1__Reditura_LegStrap",
-              "OUTFIT_1__Reditura_Nipple_Patch",
-              "OUTFIT_1__Reditura_Shoes",
-              "OUTFIT_1__Reditura_Skirt",
-              "OUTFIT_1__Reditura_Top",
-              "OUTFIT_1__Reditura_TopHoodie_Down",
-              "OUTFIT_1__Reditura_TopHoodie_Up",
-              "OUTFIT_1__Reditura_TopString",
-              "OUTFIT_1__Reditura_TopTube"
-            ],
-            "triangles": 74058,
-            "materials": 5
+            "triangles": 81320,
+            "materials": 11
           }
         ],
         "hairs": [
           {
             "id": "hair_0",
-            "label": "默认发型",
+            "label": "默认发型 · 银白猫耳长发",
             "prefix": "HAIR_0__",
             "mesh_names": [
+              "HAIR_0__CatEars",
+              "HAIR_0__CatTail",
               "HAIR_0__Hair",
-              "HAIR_0__Hair_Base",
-              "HAIR_0__Hair_TwinTail"
+              "HAIR_0__SnowflakeClip"
             ]
           }
         ],
         "eyes": []
-      }
+      },
+      "glb_sha256": "4204e00b4a5b9b3de13b63767fb32d9a3f1e3308a987873b41c3a1260b44c770"
     }
   ]
 }

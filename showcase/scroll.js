@@ -12,7 +12,6 @@
   var rangep = function (p, a, b) { return clamp01((p - a) / (b - a || 1e-6)); };
   var smooth = function (t) { t = clamp01(t); return t * t * (3 - 2 * t); };
   var smoother = function (t) { t = clamp01(t); return t * t * t * (t * (t * 6 - 15) + 10); };
-  var easeInOutCubic = function (t) { t = clamp01(t); return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
   function fmt(n, d) {
     if (n === null || n === undefined || !isFinite(n)) return '—';
     return Number(n).toLocaleString('en-US', { maximumFractionDigits: d === undefined ? 0 : d });
@@ -34,35 +33,29 @@
   try { prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
 
   /* ------------------------------------------------------------ scroll model */
-  // PURE PROGRESS TRACK: a fixed-height spacer in #narrative only drives p ∈ [0,1]. The act panels themselves are
-  // position:fixed overlays inside the safe corridor, so no editorial block can ever scroll past, fly off-screen,
-  // clip at the navbar / HUD or vanish at the bottom — p→act is a 1:1 cross-fade.
   var Scroll = { target: 0, p: 0, max: 1, last: performance.now(), lastAct: '', forced: false, forcedP: 0 };
 
   function computeMax() {
-    var sp = document.getElementById('scroll-spacer');
-    var sh = sp ? sp.offsetHeight : 0;
-    if (!sh) {
-      var de = document.documentElement;
-      sh = (de.scrollHeight || 0) - window.innerHeight;
-    }
-    // 600vh spacer → 5 viewport-heights of scroll after the first screen = 6 equal acts
-    Scroll.max = Math.max(1, Math.round(sh));
+    var track = document.scrollingElement || document.documentElement;
+    Scroll.max = Math.max(1, track.scrollHeight - track.clientHeight);
   }
 
   function onScrollNow() {
     if (Scroll.forced) { Scroll.target = Scroll.forcedP; return; }
-    if (Scroll.frozen) return;
+    if (Scroll.frozen || (Stage && Stage.free)) return;
     var y = window.pageYOffset || document.documentElement.scrollTop || 0;
     Scroll.target = clamp01(y / Scroll.max);
   }
   window.addEventListener('scroll', onScrollNow, { passive: true });
-  window.addEventListener('resize', function () { computeMax(); onScrollNow(); });
   window.addEventListener('load', function () { computeMax(); onScrollNow(); });
 
-  // Act ranges on p: identical to actFromP() below (single source of truth for the cross-fade + nav + camera).
   var ACT_BANDS = { '01': [0, 0.16], '02': [0.16, 0.34], '03a': [0.34, 0.44], '03b': [0.44, 0.54], '04': [0.54, 0.72], '05': [0.72, 0.88], '06': [0.88, 1.0] };
   var ACT_CENTRE = { '01': 0.05, '02': 0.21, '03a': 0.38, '03b': 0.485, '04': 0.62, '05': 0.79, '06': 0.945 };
+  var ACT_ORDER = Object.keys(ACT_BANDS);
+  var CAMERA_BLEND = 0.012;
+  var PANEL_FADE = 0.011;
+  var shot = { from: '01', to: '01', mix: 0, orbit: 0 };
+  var narrative = document.getElementById('narrative');
 
   function setScrollTo(p) {
     p = clamp01(p);
@@ -76,13 +69,17 @@
     Scroll.forced = true;
     Scroll.forcedP = p;
     Scroll.target = p;
-    Scroll._pSlot = p;
+    if (Stage && Stage.free) Stage.resetFree();
     window.scrollTo({ top: p * Scroll.max, behavior: 'auto' });
   }
   window.__ANIMA_SCROLL_TO = function (target) { setScrollTo(Number(target) || 0); return true; };
   // natural wheel/touch scrolling resumes the live track (and lifts the forced progress)
   ['wheel', 'touchstart', 'keydown'].forEach(function (ev) {
-    window.addEventListener(ev, function () { if (!Scroll.frozen) Scroll.forced = false; }, { passive: true });
+    window.addEventListener(ev, function (event) {
+      if (event.defaultPrevented || Scroll.frozen || (Stage && Stage.free)) return;
+      if (ev === 'keydown' && !/^(ArrowUp|ArrowDown|PageUp|PageDown|Home|End| )$/.test(event.key)) return;
+      Scroll.forced = false;
+    }, { passive: true });
   });
 
   function jumpToAct(id) {
@@ -94,32 +91,27 @@
 
   /* ------------------------------------------------------------ act mapping */
   function actFromP(p) {
-    if (p < 0.16) return '01';
-    if (p < 0.34) return '02';
-    if (p < 0.44) return '03a';
-    if (p < 0.54) return '03b';
-    if (p < 0.72) return '04';
-    if (p < 0.88) return '05';
-    return '06';
+    return ACT_ORDER.find(function (id) { return p < ACT_BANDS[id][1]; }) || '06';
   }
   var ACT_LABEL = { '01': 'AWAKENING', '02': 'ORBIT & WHEEL', '03a': 'MACRO FACE', '03b': 'X-RAY SKELETON', '04': 'ENEMY CLOSE-UP', '05': '20-EPOCH ORBIT', '06': 'LAUNCHPAD' };
-  var ACT_DOM = { '01': '01', '02': '02', '03a': '03a', '03b': '03b', '04': '04', '05': '05', '06': '06' };
-  var SPINE_FOR = { '01': '01', '02': '02', '03a': '03', '03b': '03', '04': '04', '05': '05', '06': '06' };
   var lastActShown = '';
-  function syncActState(p) {
-    var act = actFromP(p);
+  function syncActState(act, p) {
     var html = document.documentElement;
     if (lastActShown !== act) {
       lastActShown = act;
       html.setAttribute('data-act', act);
-      ['01', '02', '03a', '03b', '04', '05', '06'].forEach(function (a) { document.body.classList.remove('act' + a); });
+      ACT_ORDER.forEach(function (id) { document.body.classList.remove('act' + id); });
       document.body.classList.add('act' + act);
       $$('.spine .sp').forEach(function (sp) {
-        sp.classList.toggle('active', sp.getAttribute('data-jump') === SPINE_FOR[act]);
+        var active = sp.getAttribute('data-jump') === (act === '03a' ? '03' : act);
+        sp.classList.toggle('active', active);
+        if (active) sp.setAttribute('aria-current', 'step');
+        else sp.removeAttribute('aria-current');
       });
       var ns = document.getElementById('nav-status');
       if (ns) ns.innerHTML = 'ACT ' + (act === '03b' ? '03' : act) + ' · <b>' + ACT_LABEL[act] + '</b>';
       if (Stage && Stage.setAct) Stage.setAct(act);
+      setActiveOverlay(act);
       window.dispatchEvent(new CustomEvent('anima:act', { detail: { act: act, p: p } }));
     }
     var fill = document.getElementById('spine-fill');
@@ -135,8 +127,25 @@
       sec.setAttribute('aria-hidden', on ? 'false' : 'true');
     });
   }
-  function updateParallax(p) {
-    setActiveOverlay(actFromP(p));
+  function syncTimeline(p) {
+    var act = actFromP(p);
+    var index = ACT_ORDER.indexOf(act);
+    var band = ACT_BANDS[act];
+    var entering = index > 0 && p < band[0] + CAMERA_BLEND;
+    var leaving = index < ACT_ORDER.length - 1 && p > band[1] - CAMERA_BLEND;
+    shot.from = entering ? ACT_ORDER[index - 1] : act;
+    shot.to = leaving ? ACT_ORDER[index + 1] : act;
+    var boundary = entering ? band[0] : band[1];
+    shot.mix = entering || leaving ? smoother(rangep(p, boundary - CAMERA_BLEND, boundary + CAMERA_BLEND)) : 0;
+    shot.orbit = smooth(rangep(p, ACT_BANDS['02'][0] + CAMERA_BLEND, ACT_BANDS['02'][1] - CAMERA_BLEND));
+    if (Stage) Stage.setProgress(p, shot);
+    syncActState(act, p);
+
+    var fadeIn = index === 0 ? 1 : smooth(rangep(p, band[0] + CAMERA_BLEND, band[0] + CAMERA_BLEND + PANEL_FADE));
+    var fadeOut = index === ACT_ORDER.length - 1 ? 1 : 1 - smooth(rangep(p, band[1] - CAMERA_BLEND - PANEL_FADE, band[1] - CAMERA_BLEND));
+    var opacity = Scroll.forced && act !== actFromP(Scroll.target) ? 0 : Math.min(fadeIn, fadeOut);
+    narrative.style.setProperty('--act-opacity', opacity);
+    narrative.classList.toggle('between-acts', opacity < 0.01);
   }
 
   /* ------------------------------------------------------------ sim data */
@@ -827,6 +836,11 @@
         Stage.setFreeMode(true);
       }
     });
+    $$('[data-camera-view]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        if (Stage) Stage.focusFreeView(button.dataset.cameraView);
+      });
+    });
     var drawerBtn = document.getElementById('btn-inspect');
     var drawer = document.getElementById('drawer');
     if (drawerBtn && drawer) drawerBtn.addEventListener('click', function () { document.body.classList.toggle('drawer-open'); });
@@ -1036,25 +1050,20 @@
   }
 
   /* ------------------------------------------------------------ main loop */
-  var t0 = performance.now();
   function frame() {
-    requestAnimationFrame(frame);
+    if (!Stage) requestAnimationFrame(frame);
     var now = performance.now();
     var dt = Math.min(0.05, Math.max(0.001, (now - Scroll.last) / 1000));
     Scroll.last = now;
-    var prev = Scroll.p;
     var k = prefersReduced ? 1 : 1 - Math.pow(0.00075, dt);
-    // a parked chapter changes instantly (panels/nav/camera agree 1:1); free wheel scrolling keeps the glide
-    if (Scroll.forced && Math.abs(Scroll.p - Scroll.target) > 0.002) k = Math.max(k, 0.5);
-    Scroll.p = lerp(Scroll.p, Scroll.target, k);
-    if (Math.abs(Scroll.p - Scroll.target) < 0.00004) Scroll.p = Scroll.target;
+    if (!Scroll.frozen && !(Stage && Stage.free)) {
+      Scroll.p = lerp(Scroll.p, Scroll.target, k);
+      if (Math.abs(Scroll.p - Scroll.target) < 0.00004) Scroll.p = Scroll.target;
+    }
     var p = Scroll.p;
-    if (Stage) { Stage.setProgress(p); }
-    syncActState(p);
-    updateParallax(p);
-    updateSimHud(p);
+    syncTimeline(p);
+    if (actFromP(p) === '05') updateSimHud(p);
     syncClips(p);
-    if (Math.abs(p - prev) > 0.00005 && (isNaN(Scroll.max) || !Scroll.max)) computeMax();
   }
 
   /* ------------------------------------------------------------ boot */
@@ -1071,16 +1080,16 @@
     buildWheelTabs();
     bindUI();
     window.addEventListener('resize', function () {
-      computeMax(); onScrollNow();
+      computeMax();
+      if (Scroll.forced) window.scrollTo({ top: Scroll.forcedP * Scroll.max, behavior: 'auto' });
+      onScrollNow();
       setupChart(CHARTS.epoch); setupChart(CHARTS.sybil);
     });
-    syncActState(Scroll.p);
-    setActiveOverlay(actFromP(Scroll.p));
     initClips();
-    frame();
+    if (Stage) Stage.beforeRender = frame;
+    else frame();
   }
   boot();
-  // the scroll track is a fixed 600vh spacer + one viewport: Act 06 owns the last screen at scroll bottom
   setTimeout(function () { computeMax(); onScrollNow(); }, 400);
 
   // JSON-only test hooks

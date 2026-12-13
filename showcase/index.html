@@ -6,7 +6,8 @@
 <meta name="color-scheme" content="dark">
 <meta name="description" content="AnimaRig 灵骨子网 · 数组化 3D 滚动网页艺术：真实 VRChat 改模资产、55 骨 X 光审计、20 Epoch 激励博弈全景。100% 本地离线。">
 <title>AnimaRig 灵骨子网 · Not Images — Game-Ready Souls</title>
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=chapter-framing">
+<link rel="icon" href="data:,">
 </head>
 <body>
 <div id="boot" aria-live="polite">
@@ -66,7 +67,7 @@
     <div class="layer left" data-parallax="0.6">
       <div class="eyebrow">Act 02 · Full-Body Orbit</div>
       <h2 class="display act-display"><span class="line"><span>全景拉远</span></span><span class="line"><span class="ital grad">与轮盘变装</span></span></h2>
-      <p class="lede">镜头以全身为轴缓慢环绕 <span class="hl">−35° → +35°</span>，让轮廓、衣褶与发丝流动完整亮相。按下 <span class="hl">[R]</span> 或右下角轮盘，切换一套衣服 / 发型 / 瞳孔，<strong>实时生成不同矿工提交样本</strong>——真实面数与材质预算秒级重算。</p>
+      <p class="lede">镜头以全身为轴缓慢环绕 <span class="hl">−32° → +32°</span>，让轮廓、衣褶与发丝流动完整亮相。按下 <span class="hl">[R]</span> 或右下角轮盘，切换一套衣服 / 发型 / 瞳孔，<strong>实时生成不同矿工提交样本</strong>——真实面数与材质预算秒级重算。</p>
       <div class="chip-row">
         <span class="chip hot" data-avatar-chip>Eku · 3 Outfits</span>
         <span class="chip warm">Nemesis · 1 Outfit</span>
@@ -74,7 +75,7 @@
       </div>
     </div>
     <div class="layer right" data-parallax="0.6">
-      <div class="card">
+      <div class="card budget-card">
         <div class="card-kicker">Live Asset Budget · 即时重算</div>
         <h3 id="budget-title">Eku · OUTFIT_0</h3>
         <div class="stat-grid">
@@ -95,7 +96,7 @@
     <div class="layer left" data-parallax="0.8">
       <div class="eyebrow">Act 03 · Macro Face Close-Up</div>
       <h2 class="display act-display"><span class="line"><span>极限推近</span></span><span class="line"><span class="ital grad">面部与表情</span></span></h2>
-      <p class="lede">相机怼到面部，触发真实 <strong>BlendShape 眨眼与表情循环</strong>。<span class="hl">A / I / U / E / O + Blink</span> 全部来自 glTF morph target；若资产暂未携带 morph，则以高光与眼睑微动诚实呈现，并在 HUD 中标注。</p>
+      <p class="lede">镜头推近面部，展示 <strong>BlendShape 眨眼与口型循环</strong>。<span class="hl">A / I / U / E / O + Blink</span> 显示当前 GLB 的实时权重，未绑定的通道显示「—」。</p>
       <div class="gate-track">
         <div class="gate" data-viseme="A">A <b>—</b></div>
         <div class="gate" data-viseme="I">I <b>—</b></div>
@@ -106,8 +107,8 @@
       </div>
       <div class="audit-meta" id="morph-meta"><span>Morph targets: <b>—</b></span><span>Blink: <b>—</b></span></div>
     </div>
-    <div class="callout-pin r" id="pin-mouth" style="left:76%;top:47%"><span class="tag">Visemes · A I U E O</span></div>
-    <div class="callout-pin l" id="pin-eye" style="left:60%;top:36%"><span class="tag">Blink Morph · 3.5–5.5s</span></div>
+    <div class="callout-pin" id="pin-eye" hidden><b class="tag">Blink Morph · 3.5–5.5s</b></div>
+    <div class="callout-pin" id="pin-mouth" hidden><b class="tag">Visemes · A I U E O</b></div>
   </section>
 
   <section class="act" data-act="03b" id="act-03b">
@@ -238,11 +239,24 @@
   <div class="rail"></div><div class="fill" id="spine-fill"></div>
   <button class="sp" data-jump="01" data-label="01 · Awakening">01</button>
   <button class="sp" data-jump="02" data-label="02 · Orbit &amp; Wheel">02</button>
-  <button class="sp" data-jump="03" data-label="03 · Macro Face">03</button>
+  <div class="spine-chapter">
+    <button class="sp" data-jump="03" data-label="03a · Macro Face" aria-label="03a · 面部特写">03</button>
+    <button class="sp sp-detail" data-jump="03b" data-label="03b · X-Ray Skeleton" aria-label="03b · 骨骼透视">b</button>
+  </div>
   <button class="sp" data-jump="04" data-label="04 · Enemy Close-Up">04</button>
   <button class="sp" data-jump="05" data-label="05 · 20-Epoch Orbit">05</button>
   <button class="sp" data-jump="06" data-label="06 · Launchpad">06</button>
 </aside>
+
+<div class="camera-views" id="camera-views" role="group" aria-label="自由拖拽视角" hidden>
+  <div class="camera-presets">
+    <button class="pill-btn sm" type="button" data-camera-view="body" aria-pressed="false">全身</button>
+    <button class="pill-btn sm" type="button" data-camera-view="face" aria-pressed="false">脸部</button>
+    <button class="pill-btn sm" type="button" data-camera-view="back" aria-pressed="false">背面</button>
+    <button class="pill-btn sm" type="button" data-camera-view="reset">复位</button>
+  </div>
+  <span>左键旋转 · 右键平移 · 滚轮缩放</span>
+</div>
 
 <div class="hud-card" aria-live="off">
   <div class="inner">
@@ -321,8 +335,8 @@
 <script src="../demo/lib/OrbitControls.js"></script>
 <script src="chocolat_cuff_motion.js"></script>
 <script src="eku_hand_pose.js?v=unity-idle"></script>
-<script src="stage3d.js?v=20261212-chocolat-expression&amp;eku=unity-idle&amp;nemesis=default-hair"></script>
+<script src="stage3d.js?v=chapter-framing"></script>
 <script src="../demo/data/sim_data.js"></script>
-<script src="scroll.js?v=wheel-lock-1"></script>
+<script src="scroll.js?v=chapter-framing"></script>
 </body>
 </html>

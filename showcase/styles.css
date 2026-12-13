@@ -61,7 +61,7 @@ img { -webkit-user-drag: none; }
   background: radial-gradient(75% 65% at 50% 42%, #171a22 0%, #0b0c10 62%);
 }
 #stage3d.dragging { cursor: grabbing; }
-#stage3d.free { cursor: move; }
+#stage3d.free { touch-action: none; }
 
 .stage-fx { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
 .stage-fx .vignette {
@@ -80,7 +80,7 @@ img { -webkit-user-drag: none; }
   box-shadow: 0 0 60px rgba(244, 63, 94, 0.22);
   transition: opacity 0.6s var(--ease-out);
 }
-body.act04 .stage-fx .scanline { opacity: 1; }
+body.act04:not(.free-camera) .stage-fx .scanline { opacity: 1; }
 .stage-fx .flash {
   position: absolute; inset: 0; opacity: 0;
   background: radial-gradient(60% 60% at 50% 40%, rgba(var(--accent-rgb), 0.2), transparent 72%);
@@ -161,13 +161,6 @@ body.act04 .stage-fx .scanline { opacity: 1; }
 .nav-status { font-family: var(--mono); font-size: 10px; color: var(--ink-faint); letter-spacing: 0.04em; white-space: nowrap; }
 .nav-status b { color: var(--secondary); font-weight: 500; }
 
-/* ---------------------------------------------------------------- safe corridor */
-/* Corridor arithmetic for 1280x720 and 1440x900:
-   - left column: 48 … 48+520 = 568  (avatar lives right of ~60% ⇒ no text/body overlap)
-   - centre act (05): text column centred, avatar moves LEFT in the camera (see ACT_CAM look offsets)
-   - right column: ends 150 px before the viewport edge ⇒ clears the 01–06 spine (26 px + 22 px margin)
-   - top: 52 px navbar + a 20 px gutter; bottom: HUD sliver (≈64 px) + 12 px gutter
-   Stacked acts (02, 03a/03b, 04) carry at most TWO cards; Act 05 is ONE dashboard; Act 06 is ONE launchpad column. */
 /* ---------------------------------------------------------------- narrative */
 /* The narrative is ONLY a scroll driver (600vh spacer + one screen). Every act panel is a fixed overlay inside the
    safe corridor, so the active act can never scroll past the navbar, the HUD or off-screen. */
@@ -176,22 +169,29 @@ body.act04 .stage-fx .scanline { opacity: 1; }
 .act {
   position: fixed; top: 52px; bottom: 0; left: 0; right: 0;
   pointer-events: none; opacity: 0; visibility: hidden;
-  transition: opacity 0.55s var(--ease-out), visibility 0.55s;
 }
-.act.is-active { opacity: 1; visibility: visible; }
+.act.is-active { opacity: var(--act-opacity, 1); visibility: visible; }
 .act .layer { pointer-events: none; }
 .act.is-active .layer { pointer-events: auto; }
+.between-acts .act.is-active, body.free-camera .act.is-active, body.returning-camera .act.is-active {
+  opacity: 0; visibility: hidden;
+}
+.between-acts .act.is-active .layer, body.free-camera .act.is-active .layer, body.returning-camera .act.is-active .layer {
+  pointer-events: none;
+}
 
 .layer {
   position: absolute; top: 24px; bottom: 40px;
   display: flex; flex-direction: column; justify-content: center;
-  width: min(520px, calc(100vw - 230px)); max-height: calc(100vh - 116px);
+  width: min(33vw, 520px); max-height: calc(100vh - 116px);
 }
-.layer.left { left: 48px; align-items: flex-start; }
-/* parity-0 layers (k = 0) carry data-parallax 0.2–0.5 / 1.0: lift them so the block centres on the screen */
-.act .layer.left, .act .layer.right { margin-top: 0; }
+.layer.left { left: clamp(24px, 3.6vw, 68px); align-items: flex-start; }
 .layer.left, .layer.right { transform: translateY(-18px); }
-.layer.right { left: auto; right: 150px; align-items: flex-end; text-align: right; }
+.layer.right { left: auto; right: 6vw; width: min(36vw, 570px); align-items: flex-end; text-align: right; }
+#act-02 .layer.left { width: min(26vw, 440px); }
+#act-02 .layer.right { width: min(28vw, 520px); }
+#act-03a .layer.left { width: min(29vw, 480px); }
+#act-05 .layer.right { width: min(40vw, 740px); }
 .layer.right .card, .layer.right .enemy-slide { text-align: left; }
 .layer.center { left: 50%; transform: translateX(-50%); align-items: center; text-align: center; width: min(88vw, 960px); top: 24px; bottom: 40px; }
 
@@ -309,34 +309,32 @@ body.act04 .stage-fx .scanline { opacity: 1; }
 .gate.pass { border-color: rgba(var(--rim-rgb), 0.4); color: var(--ink); background: rgba(var(--rim-rgb), 0.07); }
 .gate.fail { border-color: rgba(244, 63, 94, 0.5); color: #ffb4c0; background: rgba(244, 63, 94, 0.08); }
 .gate b { font-weight: 600; }
+[data-viseme] b { font-variant-numeric: tabular-nums; }
 
 .audit-meta { margin-top: 12px; display: flex; gap: 14px; flex-wrap: wrap; font-family: var(--mono); font-size: 10px; color: var(--ink-faint); }
 .audit-meta b { color: var(--ink-dim); font-weight: 500; }
 
 /* act 03 callouts */
 .callout-pin {
-  position: absolute; pointer-events: none; font-family: var(--mono); font-size: 10px;
-  color: var(--ink); white-space: nowrap; opacity: 0; transform: translateY(6px);
-  transition: opacity 0.5s var(--ease-out), transform 0.5s var(--ease-out);
+  position: fixed; left: var(--pin-x); top: var(--pin-y); width: 0; height: 0;
+  pointer-events: none; font-family: var(--mono); font-size: 10px; color: var(--ink); white-space: nowrap;
 }
 .callout-pin::before {
-  content: ""; position: absolute; width: 7px; height: 7px; border-radius: 50%;
+  content: ""; position: absolute; width: 6px; height: 6px; border-radius: 50%;
+  transform: translate(-50%, -50%);
   background: var(--secondary);
-  box-shadow: 0 0 0 3px rgba(var(--secondary-rgb), 0.18), 0 0 14px rgba(var(--secondary-rgb), 0.7);
+  box-shadow: 0 0 0 3px rgba(var(--secondary-rgb), 0.20);
+}
+.callout-pin::after {
+  content: ""; position: absolute; left: 5px; top: 0; width: calc(var(--pin-leader) - 5px); height: 1px;
+  background: linear-gradient(90deg, rgba(var(--secondary-rgb), 0.62), rgba(var(--secondary-rgb), 0.30));
 }
 .callout-pin .tag {
-  display: inline-block; padding: 4px 8px; border-radius: 6px;
+  position: absolute; left: var(--pin-leader); top: 0; transform: translateY(-50%);
+  padding: 5px 8px; border-radius: 6px; font-weight: 500;
   background: rgba(12, 13, 18, 0.82); border: 1px solid var(--line-2);
   backdrop-filter: blur(8px);
 }
-.callout-pin.r { padding-left: 14px; }
-.callout-pin.r::before { left: 0; top: 9px; }
-.callout-pin.r .tag::before { content: ""; position: absolute; left: -9px; top: 9px; width: 9px; height: 1px; background: rgba(var(--secondary-rgb), 0.6); }
-.callout-pin.r .tag { position: relative; }
-.callout-pin.l::before { right: 0; top: 9px; }
-.callout-pin.l .tag { position: relative; margin-right: 14px; }
-.callout-pin.l .tag::after { content: ""; position: absolute; right: -9px; top: 9px; width: 9px; height: 1px; background: rgba(var(--secondary-rgb), 0.6); }
-body.act03a .callout-pin { opacity: 1; transform: translateY(0); }
 
 /* act 04 */
 .enemy-slide { position: relative; width: 100%; }
@@ -479,6 +477,23 @@ body.act03a .callout-pin { opacity: 1; transform: translateY(0); }
   opacity: 0; pointer-events: none; transition: opacity 0.25s, transform 0.25s;
 }
 .spine .sp:hover::after { opacity: 1; transform: translateY(-50%) translateX(0); }
+.spine-chapter { position: relative; }
+.spine .sp-detail {
+  position: absolute; top: 50%; right: calc(100% + 5px); transform: translateY(-50%);
+  width: 18px; height: 18px;
+}
+.spine .sp-detail:hover { transform: translateY(-50%) scale(1.08); }
+.spine .sp-detail::after { right: 22px; }
+
+.camera-views:not([hidden]) {
+  position: fixed; z-index: 54; bottom: max(14px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
+  display: grid; gap: 6px; justify-items: center;
+  padding: 8px 11px; border: 1px solid var(--line-2); border-radius: 18px;
+  background: rgba(11, 12, 16, 0.78); backdrop-filter: blur(12px);
+  color: var(--ink-dim); font-size: 10px; white-space: nowrap;
+}
+.camera-presets { display: flex; gap: 5px; }
+.camera-presets [aria-pressed="true"] { color: var(--ink); border-color: var(--secondary); }
 
 /* ---------------------------------------------------------------- HUD live card */
 .hud-card {
@@ -504,6 +519,7 @@ body.act02 .hud-card, body.act03a .hud-card, body.act03b .hud-card, body.act04 .
 .hud-card .inner { max-width: min(560px, calc(100vw - 260px)); }
 body.act03b .hud-card { display: none; }
 body.act04 .hud-card, body.act06 .hud-card { display: none; }
+body.free-camera .hud-card, body.returning-camera .hud-card { display: none; }
 .hud-card .v { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hud-card .cell.lod { min-width: 0; max-width: 300px; }
 .hud-card .cell.lod .v { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: 12px; }
@@ -743,7 +759,15 @@ body.drawer-open .drawer { transform: none; }
   .nav .mark i, .avatar-pill .zh { display: none; }
   .nav-actions .pill-btn span.txt { display: none; }
   .nav-actions .pill-btn { padding: 0 10px; }
-  .layer.left, .layer.right { width: min(92vw, 560px); left: 50%; right: auto; transform: translateX(-50%); align-items: center; text-align: center; top: 12px; bottom: 120px; justify-content: center; padding-bottom: 0; }
+  .act .layer.left, .act .layer.right {
+    width: min(86vw, 560px); left: 50%; right: auto; transform: translateX(-50%); align-items: center;
+    text-align: center; top: max(0px, calc(58vh - 52px)); bottom: 58px; justify-content: flex-start;
+    max-height: none; overflow: auto; scrollbar-width: thin;
+  }
+  #act-02 .layer.left, #act-02 .layer.right { width: 44vw; transform: none; left: 4vw; }
+  #act-02 .layer.right { left: 50vw; }
+  #act-03a .layer.left, #act-05 .layer.right { width: min(86vw, 560px); }
+  .callout-pin { display: none; }
   .act { top: 52px; }
   .wheel-options { left: 50%; transform: translateX(-50%) translateY(-50%); width: min(330px, 92vw); top: auto; bottom: 120px; }
   .layer.right .lede { margin-left: 0; }
@@ -776,10 +800,7 @@ body.drawer-open .drawer { transform: none; }
   .scroll-cue .rail::after, .avatar-pill .dot, .boot-mark { animation: none; }
 }
 
-/* ============================================================================
-   FIXED-PANEL FITS · corridor-safe at 1280x720 and 1440x900
-   Corridor: left 48 / right vw-150 / top 58 / bottom vh-76 (HUD sliver is 64 px tall).
-   ============================================================================ */
+/* ============================================================================ fixed-panel fits */
 .layer { top: 22px; bottom: 38px; }
 .layer .card, .layer .enemy-slide, .layer .sim-hud, .layer .finale-body { max-height: calc(100vh - 112px); }
 /* act 02 right budget card */

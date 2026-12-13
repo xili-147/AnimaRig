@@ -14,7 +14,6 @@
   function lerp(a, b, t) { return a + (b - a) * t; }
   function smooth(t) { t = clamp01(t); return t * t * (3 - 2 * t); }
   function smoother(t) { t = clamp01(t); return t * t * t * (t * (t * 6 - 15) + 10); }
-  function easeInOutCubic(t) { t = clamp01(t); return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
   function rangep(p, a, b) { return clamp01((p - a) / (b - a || 1e-6)); }
   function fmt(n, d) {
     if (n === null || n === undefined || !isFinite(n)) return '—';
@@ -107,13 +106,12 @@
     visemeIdx: null, smileIdx: null, jawOpenIdx: null, boneCount: 0,
     drag: null, lastPointerT: 0, autoXrayOn: false, orbitLocked: false,
     cam: { z: 3.6, y: 1.05, x: 0, tx: 0, ty: 0, tz: 0, fov: 42 },
-    look: null, director: null, lastUserInput: -1e9, lift: 0,
+    look: null, lastUserInput: -1e9,
     fps: 60, calls: 0, status: 'boot', progress: 0,
     width: 1, height: 1
   };
   S.rig = {};
   S.look = new THREE.Vector3(0, 0.9, 0);
-  S.director = new THREE.Vector3(0, 0.9, 0);
   S.camTarget = new THREE.Vector3(0, 0.98, 0);
 
   var TARGET_HEIGHT = 1.50;
@@ -521,12 +519,13 @@
       side: 1, bbox: new THREE.Box3(), height: TARGET_HEIGHT, dirPt: new THREE.Vector3(),
       dirMesh: null, dirBox: null, fallbackPivot: null,
       skins: [], boneNames: [], boneCount: 0, morphMeshes: [], morphCount: 0,
-      blinkIdx: [], smileIdx: [], visemeIdx: [], jawIdx: [], morphApplied: false,
+      blinkIdx: [], smileIdx: [], visemes: {}, jawIdx: [], morphApplied: false,
       blink: 0, smile: 0, viseme: 0, morphTxt: '—', score: null
     };
     var blinkCandidates = [];
     var smileCandidates = [];
-    var visemeCandidates = [];
+    var phonemes = { A: 'aa', I: 'ih', U: 'ou', E: 'e', O: 'oh' };
+    var visemeCandidates = { A: [], I: [], U: [], E: [], O: [] };
     var categories = { BASE: [], HAIR: [], OUTFIT: [] };
     var men = rec.menu;
     rec.resolved = {
@@ -617,38 +616,42 @@
       if (o.isMesh && o.morphTargetInfluences && o.morphTargetInfluences.length) {
         rig.morphMeshes.push(o);
         rig.morphCount += o.morphTargetInfluences.length;
-        var dict = (o.morphTargetDictionary && Object.keys(o.morphTargetDictionary).length) ? o.morphTargetDictionary : null;
-        for (var k = 0; k < o.morphTargetInfluences.length; k++) {
-          var nm = dict && dict[Object.keys(dict)[k]] !== undefined ? Object.keys(dict)[Object.keys(dict)[k]] : null;
-          var keys = dict ? Object.keys(dict).filter(function (kk) { return dict[kk] === k; }) : [];
-          nm = keys.length ? keys[0] : null;
-          var lower = String(nm || ('morph_' + k)).toLowerCase();
+        var dict = o.morphTargetDictionary || {};
+        Object.keys(dict).forEach(function (name) {
+          var index = dict[name];
+          var lower = name.toLowerCase();
           var blinkPriority = lower === 'vrc.blink' ? 4 : lower === 'blink' ? 3 : lower === 'eye_blink' ? 2 : lower === 'eye_blink_1' || lower === 'まばたき' ? 1 : 0;
-          if (blinkPriority) blinkCandidates.push({ mesh: o, idx: k, priority: blinkPriority });
+          if (blinkPriority) blinkCandidates.push({ mesh: o, idx: index, priority: blinkPriority });
           var smilePriority = lower === 'vrc.smile' ? 4 : lower === 'mouth_smile_1' ? 3 : /^(?:smile|joy|happy)$/.test(lower) || /^mouth[._](?:smile|happy)(?:_[0-9]+)?$/.test(lower) ? 2 : /smile|joy|happy|笑/.test(lower) && !/^(?:eye|eyelid|pupil)[._]/.test(lower) ? 1 : 0;
-          if (smilePriority) smileCandidates.push({ mesh: o, idx: k, priority: smilePriority });
-          var visemePriority = lower === 'vrc.v_aa' ? 4 : lower === 'viseme_aa' ? 3 : /^mouth_a(?:_[0-9]+)?$/.test(lower) ? 2 : lower === 'aa' ? 1 : lower === 'a' ? 1 : 0;
-          if (visemePriority) visemeCandidates.push({ mesh: o, idx: k, priority: visemePriority });
-          if (/jaw|open/.test(lower)) rig.jawIdx.push({ mesh: o, idx: k });
-        }
+          if (smilePriority) smileCandidates.push({ mesh: o, idx: index, priority: smilePriority });
+          Object.keys(phonemes).forEach(function (vowel) {
+            var phoneme = phonemes[vowel];
+            var letter = vowel.toLowerCase();
+            var priority = lower === 'vrc.v_' + phoneme ? 4
+              : lower === 'viseme_' + phoneme || lower === 'v_' + phoneme ? 3
+              : lower === 'mouth_' + letter || lower === 'mouth_' + letter + '_1' ? 2
+              : lower === phoneme || lower === letter ? 1 : 0;
+            if (priority) visemeCandidates[vowel].push({ mesh: o, idx: index, priority: priority });
+          });
+          if (/jaw|open/.test(lower)) rig.jawIdx.push({ mesh: o, idx: index });
+        });
       }
     });
-    var blinkByMesh = new Map();
-    blinkCandidates.forEach(function (candidate) {
-      var current = blinkByMesh.get(candidate.mesh);
-      if (!current || candidate.priority > current.priority) blinkByMesh.set(candidate.mesh, candidate);
-    });
-    rig.blinkIdx = Array.from(blinkByMesh.values()).map(function (candidate) { return { mesh: candidate.mesh, idx: candidate.idx }; });
     function preferredMorphs(candidates) {
       var byMesh = new Map();
       candidates.forEach(function (candidate) {
         var current = byMesh.get(candidate.mesh);
         if (!current || candidate.priority > current.priority) byMesh.set(candidate.mesh, candidate);
       });
-      return Array.from(byMesh.values()).map(function (candidate) { return { mesh: candidate.mesh, idx: candidate.idx }; });
+      return Array.from(byMesh.values()).map(function (candidate) {
+        return { mesh: candidate.mesh, idx: candidate.idx, rest: candidate.mesh.morphTargetInfluences[candidate.idx] };
+      });
     }
+    rig.blinkIdx = preferredMorphs(blinkCandidates);
     rig.smileIdx = preferredMorphs(smileCandidates);
-    rig.visemeIdx = preferredMorphs(visemeCandidates);
+    Object.keys(phonemes).forEach(function (vowel) {
+      rig.visemes[vowel] = preferredMorphs(visemeCandidates[vowel]);
+    });
     if (obj.userData && obj.userData.blinkIdx) {
       obj.userData.blinkIdx.forEach(function (target) {
         if (target && target.mesh && Number.isInteger(target.idx) && !rig.blinkIdx.some(function (current) { return current.mesh === target.mesh; })) rig.blinkIdx.push(target);
@@ -726,7 +729,8 @@
       if (!gm.visible) continue;
       rig.visibleMaterialGroups.push({ mesh: gm, materials: matArray(gm).filter(Boolean), name: gm.name });
     }
-    root.userData.visibleTris = tri;
+    rig.root.userData.visibleTris = tri;
+    measureFraming(rig);
   }
 
   function setScalePop(mesh, delay) {
@@ -1078,6 +1082,100 @@
     rig.l2 = computeL2(obj);
     rig.score = computeScore(rig);
     return rig;
+  }
+
+  function boxCorners(box) {
+    var corners = [];
+    [box.min.x, box.max.x].forEach(function (x) {
+      [box.min.y, box.max.y].forEach(function (y) {
+        [box.min.z, box.max.z].forEach(function (z) {
+          corners.push(new THREE.Vector3(x, y, z));
+        });
+      });
+    });
+    return corners;
+  }
+
+  function measureFraming(rig) {
+    rig.root.updateWorldMatrix(true, true);
+    var body = new THREE.Box3();
+    var bodyPoints = [];
+    var bones = {};
+    rig.root.traverse(function (node) {
+      if (!node.isBone) return;
+      var name = node.name.toLowerCase().replace(/[^a-z]/g, '');
+      if (/^(?:jbipc|mixamorig)?(?:head|hips|chest|spine)$/.test(name)) {
+        var key = name.replace(/^(jbipc|mixamorig)/, '');
+        if (!bones[key]) bones[key] = node;
+      }
+      if (!bones.eyeLeft && /(?:lefteye|eyeleft|bipleye|eyel)$/.test(name)) bones.eyeLeft = node;
+      if (!bones.eyeRight && /(?:righteye|eyeright|bipreye|eyer)$/.test(name)) bones.eyeRight = node;
+    });
+    var headJoint = bones.head && bones.head.getWorldPosition(new THREE.Vector3());
+    var face = new THREE.Box3();
+    var faceSize = 0;
+    var headwear = [];
+    rig.visibleMeshes.forEach(function (mesh) {
+      if (!meshVisible(mesh) || !mesh.geometry.attributes.position) return;
+      var geom = mesh.geometry;
+      if (!geom.boundingBox) geom.computeBoundingBox();
+      var corners = boxCorners(geom.boundingBox);
+      corners.forEach(function (point) { body.expandByPoint(point.applyMatrix4(mesh.matrixWorld)); });
+      bodyPoints.push.apply(bodyPoints, corners);
+      if (/(?:ears?|bonnet|hat)(?:_|$)/i.test(mesh.name)) {
+        var positions = geom.attributes.position;
+        var vertices = [];
+        for (var index = 0; index < positions.count; index++) {
+          var point = new THREE.Vector3().fromBufferAttribute(positions, index).applyMatrix4(mesh.matrixWorld);
+          if (point.y > (headJoint ? headJoint.y : rig.height * 0.65)) vertices.push(point);
+        }
+        headwear.push(vertices);
+      }
+
+      if (mesh.userData.__animaCat !== 'BASE' || !/face|body|head/i.test(mesh.name)) return;
+      var candidate = new THREE.Box3().setFromBufferAttribute(geom.attributes.position).applyMatrix4(mesh.matrixWorld);
+      var size = candidate.getSize(new THREE.Vector3());
+      var nearHead = headJoint ? candidate.min.y > headJoint.y - 0.09 && candidate.max.y > headJoint.y
+        : candidate.min.y > rig.height * 0.65;
+      if (nearHead && size.y < rig.height * 0.28 && size.x * size.y > faceSize) {
+        face.copy(candidate);
+        faceSize = size.x * size.y;
+      }
+    });
+    if (body.isEmpty()) body.set(new THREE.Vector3(-0.24, 0, -0.14), new THREE.Vector3(0.24, rig.height, 0.14));
+    if (!bodyPoints.length) bodyPoints = boxCorners(body);
+    var bodyCenter = body.getCenter(new THREE.Vector3());
+    if (face.isEmpty()) {
+      var head = headJoint || new THREE.Vector3(bodyCenter.x, body.max.y - rig.height * 0.19, bodyCenter.z);
+      var unit = rig.height * 0.10;
+      face.set(
+        head.clone().add(new THREE.Vector3(-unit * 0.68, -unit * 0.22, -unit * 0.55)),
+        head.clone().add(new THREE.Vector3(unit * 0.68, unit * 1.25, unit * 0.68))
+      );
+    }
+    var headCenter = face.getCenter(new THREE.Vector3());
+    var faceHeight = face.max.y - face.min.y;
+    var headwearPoints = headwear.flat().filter(function (point) { return point.y > face.max.y; });
+    var crownY = Math.max.apply(null, [face.max.y].concat(headwearPoints.map(function (point) { return point.y; })));
+    var eyes = [bones.eyeLeft, bones.eyeRight].filter(Boolean);
+    var eyeY = eyes.length ? eyes.reduce(function (sum, eye) {
+      return sum + eye.getWorldPosition(new THREE.Vector3()).y;
+    }, 0) / eyes.length : face.min.y + faceHeight * 0.46;
+    var facePlane = face.max.z - faceHeight * 0.09;
+    var eyePoint = new THREE.Vector3(headCenter.x + (face.max.x - headCenter.x) * 0.36, eyeY, facePlane);
+    var mouthPoint = new THREE.Vector3(headCenter.x, lerp(face.min.y, eyeY, 0.39), facePlane);
+    var hipY = bones.hips ? bones.hips.getWorldPosition(new THREE.Vector3()).y : bodyCenter.y;
+    var chestY = bones.chest ? bones.chest.getWorldPosition(new THREE.Vector3()).y : lerp(hipY, headCenter.y, 0.46);
+    rig.storyShots = null;
+    rig.framing = {
+      body: body, bodyPoints: bodyPoints, bodyCenter: bodyCenter,
+      face: face, facePoints: boxCorners(face), headCenter: headCenter,
+      headwearPoints: headwearPoints, crownLift: crownY - face.max.y,
+      eyePoint: eyePoint, eyes: eyes, mouthPoint: mouthPoint, headBone: bones.head || null,
+      eyeLocal: bones.head ? bones.head.worldToLocal(eyePoint.clone()) : null,
+      mouthLocal: bones.head ? bones.head.worldToLocal(mouthPoint.clone()) : null,
+      physicsY: lerp(hipY, chestY, 0.36)
+    };
   }
 
   function computeStuckRatio(obj) {
@@ -1773,135 +1871,177 @@
   S.lod = function () { return window.__ANIMA_LOD || null; };
 
   /* ------------------------------------------------------------ camera interpolation */
-  var CAM = {
-    x: 0, y: 1.05, z: 3.6, fov: 42,
-    tx: 0, ty: 0.98, tz: 0,
-    rotY: 0, azimuth: 0, lift: 0
+  var SHOTS = {
+    '01': { left: 0.49, right: 0.81, top: 0.09, bottom: 0.91, yaw: 0.08, pitch: 0.026, fov: 34 },
+    '02': { left: 0.38, right: 0.62, top: 0.10, bottom: 0.90, yaw: 0, pitch: 0.042, fov: 36 },
+    '03a': { left: 0.46, right: 0.81, top: 0.25, bottom: 0.76, yaw: 0, pitch: 0.024, fov: 27 },
+    '03b': { left: 0.10, right: 0.56, top: 0.09, bottom: 0.91, yaw: 0.17, pitch: 0.04, fov: 35 },
+    '04': { left: 0.08, right: 0.55, top: 0.10, bottom: 0.91, yaw: -0.20, pitch: -0.055, fov: 34 },
+    '05': { left: 0.08, right: 0.52, top: 0.16, bottom: 0.86, yaw: 0.34, pitch: 0.14, fov: 39 },
+    '06': { left: 0.12, right: 0.56, top: 0.09, bottom: 0.92, yaw: 0.13, pitch: 0.028, fov: 31 }
   };
-  S.CAM = CAM;
+  var shotAreas = {};
+  var screen = { x: 0.5, y: 0.5 };
+  var defaultBody = new THREE.Box3(new THREE.Vector3(-0.24, 0, -0.17), new THREE.Vector3(0.24, TARGET_HEIGHT, 0.17));
+  var defaultFace = new THREE.Box3(new THREE.Vector3(-0.10, 1.12, -0.08), new THREE.Vector3(0.10, 1.39, 0.11));
+  var defaultFraming = {
+    body: defaultBody, bodyPoints: boxCorners(defaultBody), bodyCenter: defaultBody.getCenter(new THREE.Vector3()),
+    face: defaultFace, facePoints: boxCorners(defaultFace), headCenter: defaultFace.getCenter(new THREE.Vector3()),
+    physicsY: 0.84, eyes: [], headwearPoints: [], crownLift: 0
+  };
+  var cameraReturn = null;
+  S.story = { from: '01', to: '01', mix: 0, orbit: 0 };
+  S.CAM = { azimuth: 0 };
 
-  function postureLift() { return CAM.lift || 0; }
-  // Act camera keyframes · normalized avatar H = 1.50 (feet y=0, eyes ≈1.24, chest ≈0.98, waist ≈0.68, knees ≈0.40).
-  // Each entry carries an explicit camera position + look-at offset (cameraX/Z is the position, lookX frames the
-  // avatar in the half opposite the editorial card: card LEFT ⇒ avatar RIGHT, card RIGHT ⇒ avatar LEFT).
-  // lookAt X is pushed slightly LEFT of the model so the avatar lands in the RIGHT 55–75% of the viewport whenever a
-  // LEFT-corridor editorial panel is visible (Act 1: headline; Act 3a: macro text; Act 5: centre dashboard leaves only
-  // the side margins). Acts with a RIGHT card (2/3b/4/6) keep the avatar LEFT of that card instead.
-  var ACT_CAM = [
-    { p: 0.00, x: -0.30, y: 0.84, z: 3.15, fov: 40, tx: -0.78, ty: 0.80, rotY: 0.045 },  // Act 1 hero dolly-in (card LEFT ⇒ avatar RIGHT)
-    { p: 0.16, x: -0.30, y: 0.88, z: 2.45, fov: 34, tx: -0.86, ty: 0.82, rotY: 0.10 },
-    { p: 0.34, x: 0.24, y: 0.84, z: 3.95, fov: 38, tx: 0.72, ty: 0.78, rotY: -0.22 },  // Act 2 full-body pull-out (card RIGHT ⇒ avatar LEFT of the column)
-    { p: 0.44, x: 0.10, y: 1.22, z: 1.35, fov: 30, tx: 0.18, ty: 1.18, rotY: 0.10 },    // Act 3a face macro (card RIGHT ⇒ face LEFT)
-    { p: 0.54, x: 0.30, y: 0.84, z: 2.70, fov: 36, tx: 0.34, ty: 0.80, rotY: 0.55 },   // Act 3b x-ray pull-back (card RIGHT)
-    { p: 0.72, x: 0.36, y: 0.82, z: 2.55, fov: 35, tx: 0.34, ty: 0.76, rotY: 0.10 },   // Act 4 crimson close-up (face camera; card RIGHT)
-    { p: 0.88, x: 0.34, y: 1.30, z: 4.30, fov: 42, tx: 0.36, ty: 0.66, rotY: 0.90 },   // Act 5 macro orbit (dashboard centre ⇒ avatar LEFT)
-    { p: 1.00, x: 0.24, y: 0.92, z: 2.95, fov: 35, tx: 0.34, ty: 0.86, rotY: 0.42 }    // Act 6 hero portrait (card RIGHT ⇒ avatar LEFT)
-  ];
-  function camKeys(p) {
-    for (var i = 0; i < ACT_CAM.length - 1; i++) {
-      if (p <= ACT_CAM[i + 1].p + 1e-9) return { k0: ACT_CAM[i], k1: ACT_CAM[i + 1], t: smoother(rangep(p, ACT_CAM[i].p, ACT_CAM[i + 1].p)) };
+  function shotArea(id, width, height) {
+    var shot = SHOTS[id];
+    var panel = document.getElementById('act-' + id);
+    var left = panel.querySelector('.layer.left');
+    var right = panel.querySelector('.layer.right');
+    if (width <= 860) {
+      return {
+        left: 0.07, right: 0.89,
+        top: id === '03a' ? Math.max(60 / height, 0.14) : Math.max(60 / height, 0.10),
+        bottom: id === '03a' ? 0.56 : 0.57
+      };
     }
-    var last = ACT_CAM[ACT_CAM.length - 1];
-    return { k0: last, k1: last, t: 1 };
+    return {
+      left: left ? Math.max(shot.left, (left.getBoundingClientRect().right + 16) / width) : shot.left,
+      right: right ? Math.min(shot.right, (right.getBoundingClientRect().left - 16) / width) : shot.right,
+      top: id === '03a' ? shot.top : Math.max(shot.top, 67 / height),
+      bottom: id === '03a' ? shot.bottom : Math.min(shot.bottom, 1 - 65 / height)
+    };
   }
 
-  // Identical act boundaries to scroll.js actFromP(): the camera ALWAYS matches the visible act.
-  function actKey(p) {
-    return (p < 0.16 ? '01' : p < 0.34 ? '02' : p < 0.44 ? '03a' : p < 0.54 ? '03b' : p < 0.72 ? '04' : p < 0.88 ? '05' : '06');
+  function fitDistance(points, target, yaw, pitch, fov, area, origin, fitVertical) {
+    var vertical = 2 * Math.tan(fov * Math.PI / 360);
+    var horizontal = vertical * camera.aspect;
+    var sinYaw = Math.sin(yaw), cosYaw = Math.cos(yaw);
+    var sinPitch = Math.sin(pitch), cosPitch = Math.cos(pitch);
+    var distance = 0.1;
+    points.forEach(function (point) {
+      var dx = point.x - target.x, dy = point.y - target.y, dz = point.z - target.z;
+      var alongYaw = dx * sinYaw + dz * cosYaw;
+      var depth = alongYaw * cosPitch + dy * sinPitch;
+      var horizontalOffset = dx * cosYaw - dz * sinYaw;
+      var verticalOffset = dy * cosPitch - alongYaw * sinPitch;
+      var side = horizontalOffset < 0 ? origin.x - area.left : area.right - origin.x;
+      distance = Math.max(distance, depth + Math.abs(horizontalOffset) / (horizontal * side), depth + 0.04);
+      if (fitVertical) {
+        var room = verticalOffset > 0 ? origin.y - area.top : area.bottom - origin.y;
+        distance = Math.max(distance, depth + Math.abs(verticalOffset) / (vertical * room));
+      }
+    });
+    return distance;
   }
-  var ACT_CAM_IDX = { '01': 0, '02': 1, '03a': 2, '03b': 3, '04': 4, '05': 5, '06': 6 };
-  var ACT_START = [0, 0.16, 0.34, 0.44, 0.54, 0.72, 0.88];
-  // per-act trim so the settling end of each act lands exactly on its keyframe (no fractional drift left)
-  var ACT_RAMP = { '01': 0.30, '02': 0.22, '03a': 0.26, '03b': 0.30, '04': 0.70, '05': 0.55, '06': 1.0 };
-  function poseCinematic() {
-    var p = S.p;
-    var act = S.act || actKey(p);
-    var idx = ACT_CAM_IDX[act];
-    var k = ACT_CAM[idx];
-    var prev = ACT_CAM[Math.max(0, idx - 1)];
-    // incoming ramp: glide from the previous chapter's framing to THIS keyframe over the first `rampFrac` of
-    // this chapter's band (act-agnostic, and trimmed so the act's sample points are already at the keyframe).
-    var bandLen = (idx < ACT_START.length - 1 ? ACT_START[idx + 1] : 1) - ACT_START[idx];
-    var rampFrac = ACT_RAMP[act] || 0.3;
-    var r = smoother(clamp01((p - ACT_START[idx]) / Math.max(0.001, bandLen * rampFrac)));
-    if (act === '01') r = smoother(clamp01(p / 0.03));
-    var x = lerp(prev.x, k.x, r);
-    var y = lerp(prev.y, k.y, r);
-    var z = lerp(prev.z, k.z, r);
-    var fov = lerp(prev.fov, k.fov, r);
-    var tx = lerp(prev.tx, k.tx, r);
-    var ty = lerp(prev.ty, k.ty, r);
-    var rotY = lerp(prev.rotY, k.rotY, r);
-    var shift = lerp(prev.shift || 0, k.shift || 0, r);
-    var rail = 0;
-    // Act 02 full-body orbit: −32° → +32° around the look point, avatar nudged to face the camera mid-rail
-    if (act === '02') {
-      var k2 = easeInOutCubic(rangep(p, ACT_START[1], 0.34));
-      var az = (-32 + 64 * k2) * Math.PI / 180;
-      var dx = k.x - k.tx, dz = k.z;
-      x = k.tx + dx * Math.cos(az) + dz * Math.sin(az);
-      z = -dx * Math.sin(az) + dz * Math.cos(az);
-      y = k.y; fov = k.fov; tx = k.tx; ty = k.ty;
-      rail = Math.sin(Math.PI * k2);
-      rotY = lerp(k.rotY, az, rail * 0.8);
+
+  function faceYaw(framing) {
+    if (framing.eyes.length < 2) return 0;
+    var eyeLine = framing.eyes[1].getWorldPosition(new THREE.Vector3())
+      .sub(framing.eyes[0].getWorldPosition(new THREE.Vector3()));
+    return clamp(Math.atan2(-eyeLine.z * Math.sign(eyeLine.x), Math.abs(eyeLine.x)), -0.42, 0.42);
+  }
+
+  function composeShot(id, orbit) {
+    var shot = SHOTS[id];
+    var area = shotAreas[id];
+    var framing = S.current && S.current.framing || defaultFraming;
+    var macro = id === '03a';
+    var physics = id === '04';
+    var yaw = id === '02' ? lerp(-32, 32, orbit) * Math.PI / 180 : macro ? faceYaw(framing) : shot.yaw;
+    var target = (macro ? framing.headCenter : framing.bodyCenter).clone();
+    var origin = { x: (area.left + area.right) / 2, y: (area.top + area.bottom) / 2 - (macro ? Math.min(0.025, framing.crownLift * 0.11) : 0) };
+    var fitArea = area;
+    if (macro) {
+      target.y += (framing.face.max.y - framing.face.min.y) * 0.045 + framing.crownLift * 0.43;
+      if (S.width > 860) fitArea = Object.assign({}, area, { bottom: area.bottom + Math.min(0.11, framing.crownLift * 0.58) });
     }
-    CAM.rail = rail;
-    CAM.shift = shift;
-    CAM.x = x; CAM.y = y; CAM.z = z;
-    CAM.fov = fov;
-    CAM.tx = tx; CAM.ty = ty; CAM.tz = 0;
-    CAM.rotY = rotY;
-    CAM.azimuth = 0;
-    CAM.lift = 0;
+    if (physics) target.y = lerp(framing.physicsY, framing.headCenter.y, 0.26);
+    var points = macro ? framing.facePoints : framing.bodyPoints;
+    var distance = fitDistance(points, target, yaw, shot.pitch, shot.fov, fitArea, origin, !physics);
+    if (macro && framing.headwearPoints.length) {
+      var crownArea = Object.assign({}, fitArea, {
+        left: Math.min(area.left, origin.x - 0.24), right: Math.min(0.94, origin.x + 0.24),
+        top: Math.max(64 / S.height, 0.07)
+      });
+      distance = Math.max(distance, fitDistance(framing.headwearPoints, target, yaw, shot.pitch, shot.fov, crownArea, origin, true));
+    }
+    if (physics) {
+      var height = framing.body.max.y - framing.body.min.y;
+      distance = Math.max(distance, height * 0.65 / (2 * Math.tan(shot.fov * Math.PI / 360) * (area.bottom - area.top)));
+    }
+    return { target: target, yaw: yaw, pitch: shot.pitch, radius: distance, fov: shot.fov, screenX: origin.x, screenY: origin.y };
+  }
+
+  function nearestAngle(angle, reference) {
+    return reference + Math.atan2(Math.sin(angle - reference), Math.cos(angle - reference));
+  }
+
+  function blendShots(from, to, mix, unwrappedYaw) {
+    return {
+      target: from.target.clone().lerp(to.target, mix),
+      yaw: lerp(from.yaw, unwrappedYaw ? to.yaw : nearestAngle(to.yaw, from.yaw), mix),
+      pitch: lerp(from.pitch, to.pitch, mix),
+      radius: lerp(from.radius, to.radius, mix),
+      fov: lerp(from.fov, to.fov, mix),
+      screenX: lerp(from.screenX, to.screenX, mix),
+      screenY: lerp(from.screenY, to.screenY, mix)
+    };
+  }
+
+  function storyShot() {
+    var story = S.story;
+    function endpoint(id) {
+      var rig = S.current;
+      var cached = rig && rig.storyShots && rig.storyShots[id];
+      if (cached) return cached;
+      var pose = composeShot(id, story.orbit);
+      if (rig && id !== '02') {
+        if (!rig.storyShots) rig.storyShots = {};
+        rig.storyShots[id] = pose;
+      }
+      return pose;
+    }
+    var shot = endpoint(story.from);
+    return story.from === story.to || story.mix === 0 ? shot : blendShots(shot, endpoint(story.to), story.mix);
   }
 
   function applyCamera(dt) {
-    poseCinematic();
-    var drag = S.drag;
-    if (S.free && drag) {
-      var freeYaw = drag.yaw;
-      var freePitch = drag.pitch;
-      var dist = drag.distance;
-      var lookX = drag.lookX || 0;
-      var lookY = Number.isFinite(drag.lookY) ? drag.lookY : 0.9;
-      var lookZ = drag.lookZ || 0;
-      var cx = lookX + Math.sin(freeYaw) * Math.cos(freePitch) * dist;
-      var cy = lookY + Math.sin(freePitch) * dist;
-      var cz = lookZ + Math.cos(freeYaw) * Math.cos(freePitch) * dist;
-      S.cam.x = cx; S.cam.y = clamp(cy, 0.05, 4.5); S.cam.z = cz;
-      S.camTarget.set(lookX, lookY, lookZ);
-      S.cam.fov = 38;
+    var orbit = S.freeOrbit;
+    var pose;
+    if (S.free && orbit) {
+      orbit.current = blendShots(orbit.current, orbit.goal, 1 - Math.exp(-15 * dt), true);
+      pose = orbit.current;
+      S.look.lerp(pose.target, 1 - Math.exp(-16 * dt));
     } else {
-      var k = 1 - Math.pow(0.0016, dt);
-      S.cam.x = lerp(S.cam.x, CAM.x, k);
-      S.cam.y = lerp(S.cam.y, CAM.y, k);
-      S.cam.z = lerp(S.cam.z, CAM.z, k);
-      S.cam.fov = lerp(S.cam.fov, CAM.fov, k);
-      S.camTarget.x = lerp(S.camTarget.x, CAM.tx, k);
-      S.camTarget.y = lerp(S.camTarget.y, CAM.ty, k);
-      S.camTarget.z = lerp(S.camTarget.z, CAM.tz, k);
+      pose = storyShot();
+      if (cameraReturn) {
+        cameraReturn.elapsed += dt;
+        var mix = smoother(clamp01(cameraReturn.elapsed / 0.55));
+        pose = blendShots(cameraReturn.from, pose, mix);
+        if (mix === 1) {
+          cameraReturn = null;
+          document.body.classList.remove('returning-camera');
+        }
+      }
+      S.look.copy(pose.target);
     }
-    camera.position.set(S.cam.x, S.cam.y, S.cam.z);
-    if (Math.abs(camera.fov - S.cam.fov) > 1e-4) { camera.fov = S.cam.fov; camera.updateProjectionMatrix(); }
-    S.look.lerp(S.camTarget, drag && drag.active ? 1 : 1 - Math.pow(0.001, dt));
+    var groundRadius = pose.radius * Math.cos(pose.pitch);
+    camera.position.set(
+      pose.target.x + groundRadius * Math.sin(pose.yaw),
+      pose.target.y + pose.radius * Math.sin(pose.pitch),
+      pose.target.z + groundRadius * Math.cos(pose.yaw)
+    );
+    S.camTarget.copy(pose.target);
+    S.cam.x = camera.position.x; S.cam.y = camera.position.y; S.cam.z = camera.position.z;
+    S.cam.fov = pose.fov;
+    S.CAM.azimuth = pose.yaw;
     camera.lookAt(S.look);
-    // Apple-style asymmetric framing: shift the projection so the look-at point lands in the clear half.
-    if (camera.aspect > 1 && Math.abs((camera.userData.__shift || 0) - CAM.shift) > 1e-4) {
-      var sh = CAM.shift || 0;
-      camera.setViewOffset(camera.aspect * 720, 720, Math.round(camera.aspect * 720 * sh), 36, camera.aspect * 720, 720);
-      camera.updateProjectionMatrix();
-      camera.userData.__shift = sh;
-    }
-    // avatar rotation composition
-    var yawNow = CAM.rotY + (S.free && S.drag ? S.drag.yaw : 0);
-    if (S.current) {
-      avatarGroup.rotation.y = lerp(avatarGroup.rotation.y, yawNow, drag && drag.active ? 1 : (CAM.rail > 0.01 ? 0.4 : 0.12));
-      var baseYaw = S.current.yaw || 0;
-      var target = S.free && S.drag ? baseYaw + S.drag.yaw : baseYaw;
-      // On an explicit return to the chapter, snap the avatar's yaw instead of easing through the whole
-      // accumulated free-orbit angle (a 40 rad spin looks like a glitch even though the camera has recovered).
-      var yawK = drag && drag.active ? 1 : (S.free ? 0.12 : 1);
-      S.current.root.rotation.y = lerp(S.current.root.rotation.y, target, yawK);
+    camera.updateMatrixWorld(true);
+    if (!camera.view || !camera.view.enabled || pose.fov !== camera.fov || pose.screenX !== screen.x || pose.screenY !== screen.y) {
+      screen.x = pose.screenX; screen.y = pose.screenY;
+      camera.fov = pose.fov;
+      camera.setViewOffset(S.width, S.height, (0.5 - screen.x) * S.width, (0.5 - screen.y) * S.height, S.width, S.height);
     }
   }
 
@@ -1961,11 +2101,10 @@
     if (r.updateCuffs) r.updateCuffs(dt);
   }
 
-  var blinkT = 4.3, blinkStart = -10, nextBlink = 4.3, isBlinking = false;
+  var blinkStart = -10, nextBlink = 4.3;
   function blinkPhase(now) {
     if (now > nextBlink) {
       blinkStart = now;
-      isBlinking = true;
       nextBlink = now + 3.5 + Math.random() * 2.0;
     }
     var d = now - blinkStart;
@@ -1975,36 +2114,84 @@
     return Math.sin(k * Math.PI);
   }
   function liveMorphs(r, dt) {
-    if (!r) return;
-    var isAct3 = S.act === '03a';
-    r.smile = isAct3 && !prefersReduced ? smooth(rangep(S.p, 0.35, 0.40)) * Math.min(1, smooth(rangep(S.p, 0.42, 0.44)) + 0.6) : lerp(r.smile || 0, 0, dt * 1.5);
-    var b = Math.sin(S.t * 2.0) * 0.5 + 0.5;
-    if (!r.morphMeshes || !r.morphMeshes.length) {
-      // no morph influence: jaw impulse only on very first frame to avoid constant writes
-      S.morphCount = 0;
+    if (!r.morphMeshes.length) return;
+    var macro = S.act === '03a';
+    var strength = macro && !prefersReduced ? 1 : 0;
+    r.smile = lerp(r.smile, strength, 1 - Math.exp(-6 * dt));
+    var blink = blinkPhase(S.t);
+    r.blinkIdx.forEach(function (binding) {
+      binding.mesh.morphTargetInfluences[binding.idx] = Math.max(binding.rest || 0, blink);
+    });
+    r.smileIdx.forEach(function (binding) {
+      binding.mesh.morphTargetInfluences[binding.idx] = lerp(binding.rest || 0, 0.46, r.smile);
+    });
+    var phase = (S.t * 1.8) % 5;
+    Object.keys(r.visemes).forEach(function (vowel, index) {
+      var pulse = Math.floor(phase) === index ? Math.sin((phase - index) * Math.PI) * 0.62 * r.smile : 0;
+      r.visemes[vowel].forEach(function (binding) {
+        binding.mesh.morphTargetInfluences[binding.idx] = Math.max(binding.rest || 0, pulse);
+      });
+    });
+    r.blink = blink;
+  }
+
+  var morphPills = $$('[data-viseme]');
+  function renderMorphHud(rig) {
+    morphPills.forEach(function (pill) {
+      var vowel = pill.dataset.viseme;
+      var bindings = vowel === 'Blink' ? rig.blinkIdx : rig.visemes[vowel];
+      var weight = null;
+      (bindings || []).forEach(function (binding) {
+        var value = binding.mesh.morphTargetInfluences[binding.idx];
+        if (binding.mesh.visible && Number.isFinite(value)) weight = weight === null ? value : Math.max(weight, value);
+      });
+      pill.classList.toggle('pass', weight !== null);
+      pill.querySelector('b').textContent = weight === null ? '—' : weight.toFixed(2);
+    });
+  }
+
+  var eyePin = document.getElementById('pin-eye');
+  var mouthPin = document.getElementById('pin-mouth');
+  var pinPoint = new THREE.Vector3();
+  function renderFacePins(rig) {
+    var framing = rig && rig.framing;
+    var visible = framing && S.act === '03a' && S.story.from === S.story.to && !S.free && !cameraReturn;
+    if (!visible) {
+      eyePin.hidden = true;
+      mouthPin.hidden = true;
       return;
     }
-    var blink = blinkPhase(S.t);
-    var vis = isAct3 ? b * 0.5 : 0;
-    var dirty = false;
-    for (var i = 0; i < r.blinkIdx.length; i++) {
-      var t = r.blinkIdx[i];
-      if (!t.mesh.morphTargetInfluences) continue;
-      var cur = t.mesh.morphTargetInfluences[t.idx];
-      var next = blink;
-      if (Math.abs(cur - next) > 0.002) { t.mesh.morphTargetInfluences[t.idx] = next; dirty = true; }
+    var head = framing.headBone;
+    if (head) head.updateWorldMatrix(true, false);
+    var faceRight = Math.max.apply(null, framing.facePoints.map(function (point) {
+      return pinPoint.copy(point).project(camera).x;
+    }));
+    var labelX = Math.min((faceRight + 1) * S.width / 2 + 20, S.width - 228);
+    function place(pin, rest, local, eye) {
+      if (eye) {
+        eye.getWorldPosition(pinPoint);
+        var front = faceYaw(framing);
+        var offset = (framing.face.max.y - framing.face.min.y) * 0.09;
+        pinPoint.x += Math.sin(front) * offset;
+        pinPoint.z += Math.cos(front) * offset;
+      } else if (head && local) {
+        pinPoint.copy(local).applyMatrix4(head.matrixWorld);
+      } else pinPoint.copy(rest);
+      pinPoint.project(camera);
+      var left = (pinPoint.x + 1) * S.width / 2;
+      var top = (1 - pinPoint.y) * S.height / 2;
+      pin.hidden = pinPoint.z < -1 || pinPoint.z > 1 || left < 0 || left > S.width || top < 52 || top > S.height;
+      if (pin.hidden) return;
+      pin.style.setProperty('--pin-x', left.toFixed(2) + 'px');
+      pin.style.setProperty('--pin-y', top.toFixed(2) + 'px');
+      pin.style.setProperty('--pin-leader', Math.max(22, labelX - left).toFixed(2) + 'px');
     }
-    for (var j = 0; j < r.smileIdx.length; j++) {
-      var sm = r.smileIdx[j];
-      if (Math.abs(sm.mesh.morphTargetInfluences[sm.idx] - r.smile * 0.7) > 0.002) sm.mesh.morphTargetInfluences[sm.idx] = r.smile * 0.7;
-    }
-    for (var k = 0; k < r.visemeIdx.length && isAct3; k++) {
-      var vm = r.visemeIdx[k];
-      var val = Math.max(0, Math.sin(S.t * 1.6 + k * 1.3)) * 0.55 * r.smile;
-      if (Math.abs(vm.mesh.morphTargetInfluences[vm.idx] - val) > 0.002) vm.mesh.morphTargetInfluences[vm.idx] = val;
-    }
-    if (dirty) r.morphApplied = true;
-    r.blink = blink;
+    var eye = framing.eyes.reduce(function (rightmost, candidate) {
+      var x = candidate.getWorldPosition(pinPoint).project(camera).x;
+      return !rightmost || x > rightmost.x ? { bone: candidate, x: x } : rightmost;
+    }, null);
+    place(eyePin, framing.eyePoint, framing.eyeLocal, eye && eye.bone);
+    place(mouthPin, framing.mouthPoint, framing.mouthLocal, null);
   }
 
   /* ------------------------------------------------------------ telemetry UI */
@@ -2083,16 +2270,10 @@
     if (mm) {
       mm.innerHTML = '<span>Morph targets: <b>' + (morph || 0) + '</b>' + (rec.blendshape_count == null ? ' (live)' : ' (audit)') + '</span><span>Blink: <b>' + (r.blinkDetected ? 'morph-bound' : 'none in GLB') + '</b></span>';
     }
-    var vis = $$('[data-viseme]');
-    var sample = (rec.sample_blendshapes || []);
-    vis.forEach(function (el) {
-      var v = el.getAttribute('data-viseme');
-      el.classList.remove('pass', 'fail');
-      var listed = sample.some(function (s) { return String(s).toLowerCase() === v.toLowerCase(); });
-      if (listed) el.classList.add('pass');
-      var b = el.querySelector('b');
-      if (b) b.textContent = listed ? '✓' : '—';
-    });
+    eyePin.querySelector('b').textContent = r.blinkIdx.length ? 'Blink Morph · 3.5–5.5s' : 'Eye · 未绑定 Blink';
+    var vowels = Object.keys(r.visemes).filter(function (vowel) { return r.visemes[vowel].length; });
+    mouthPin.querySelector('b').textContent = vowels.length ? 'Visemes · ' + vowels.join(' ') : 'Mouth · 未绑定 Viseme';
+    renderMorphHud(r);
     renderInspector();
   }
 
@@ -2145,19 +2326,20 @@
     S.t += dt;
     S.fps = lerp(S.fps, 1 / dt, 0.05);
 
+    if (S.beforeRender) S.beforeRender();
     updateTheme(dt);
     applyCamera(dt);
 
     // ambient motion
     if (orbitRing) { orbitRing.rotation.y = S.t * 0.045; }
-    var orbitA = rangep(S.p, 0.72, 0.80);
+    var orbitA = S.free ? 0 : rangep(S.p, 0.72, 0.80);
     orbitRing.visible = orbitA > 0.01;
     ringGlowMat.opacity = orbitA * (0.16 + Math.sin(S.t * 1.3) * 0.05);
     ringGlow.visible = orbitA > 0.01;
     dust.rotation.y = S.t * 0.012;
     if (spotDecal && spotDecal.material) spotDecal.material.opacity = 0.62 + Math.sin(S.t * 0.9) * 0.05;
     // act 04 alert shift
-    var alert = smooth(rangep(S.p, 0.54, 0.60)) * (1 - smooth(rangep(S.p, 0.70, 0.76)));
+    var alert = S.free ? 0 : smooth(rangep(S.p, 0.54, 0.60)) * (1 - smooth(rangep(S.p, 0.70, 0.76)));
     rimSpot.color.copy(themeCur.rim).lerp(new THREE.Color(0xf43f5e), alert * 0.88);
     rimFill.color.copy(themeCur.secondary).lerp(new THREE.Color(0xf43f5e), alert * 0.7);
     rimSpot.position.y = 2.6;
@@ -2177,12 +2359,10 @@
       breath(S.current, dt);
       liveMorphs(S.current, dt);
       updatePops();
-      // xray auto during act 03b+
-      var want = S.p >= 0.435 && S.p < 0.76;
-      if (Math.abs(S.p - (S.__lastTeleP || -1)) > 0.0004) { S.__lastTeleP = S.p; renderTelemetry(); }
+      var want = S.act === '03b';
       if (want !== S.xrayAuto) {
         S.xrayAuto = want;
-        if (want && S.lift >= 0 && !S.xray) { S.autoXrayOn = true; S.setXray(true); }
+        if (want && !S.xray) { S.autoXrayOn = true; S.setXray(true); }
         else if (!want && S.xray && S.autoXrayOn) { S.autoXrayOn = false; S.setXray(false); }
       }
       // skinning runs immediately before each draw: refresh the bone matrices AFTER the living pose writes
@@ -2192,6 +2372,7 @@
         if (LAST_XRAY) syncWireUniforms();
       }
     }
+    renderFacePins(S.current);
     // xray opacity smooth
     var targetO = S.xray || (S.current && S.current.__forceXray) ? 1 : 0;
     S.wireOpacity = lerp(S.wireOpacity, targetO, 1 - Math.pow(0.002, dt));
@@ -2217,135 +2398,179 @@
     if (S.t * 6 - (S.__hudT || -1) > 1) { S.__hudT = S.t * 6; }
     if (S.t - (S.__hudT2 || -1) > 0.12) {
       S.__hudT2 = S.t;
+      if (S.current && S.act === '03a') renderMorphHud(S.current);
       var hc = document.getElementById('hud-cam');
       if (hc) hc.innerHTML = camera.position.z.toFixed(2) + '<small> z</small>';
     }
   }
 
   /* ------------------------------------------------------------ inputs: drag orbit */
-  function captureFreeOrbit() {
-    var target = S.camTarget || new THREE.Vector3(0, 0.9, 0);
-    var offset = new THREE.Vector3(S.cam.x - target.x, S.cam.y - target.y, S.cam.z - target.z);
-    var distance = Math.max(0.75, Math.min(6, offset.length()));
-    if (offset.lengthSq() < 0.04) {
-      offset.set(0, 0.06 * 3.15, 3.15);
-      distance = offset.length();
-    }
+  var freeBar = document.getElementById('camera-views');
+  var viewButtons = $$('[data-camera-view]');
+  var minPitch = -50 * Math.PI / 180, maxPitch = 65 * Math.PI / 180;
+  var minRadius = 0.55, maxRadius = 4.8;
+
+  function studioTarget(face) {
+    var framing = S.current && S.current.framing || defaultFraming;
+    return new THREE.Vector3(0, face ? framing.headCenter.y : framing.bodyCenter.y, 0);
+  }
+
+  function captureOrbit(target) {
+    var offset = camera.position.clone().sub(target);
+    var radius = Math.max(0.001, offset.length());
     return {
-      yaw: Math.atan2(offset.x, offset.z),
-      pitch: clamp(Math.asin(clamp(offset.y / distance, -1, 1)), -0.45, 0.6),
-      lookX: target.x, lookY: target.y, lookZ: target.z,
-      distance: distance, speed: 0.0075
+      target: target.clone(), yaw: Math.atan2(offset.x, offset.z), pitch: Math.asin(clamp(offset.y / radius, -1, 1)),
+      radius: radius, fov: camera.fov, screenX: screen.x, screenY: screen.y
     };
   }
-  function onPointerDown(e) {
-    if (S.orbitLocked) return;
-    if (e.button !== undefined && e.button !== 0) return;
-    if (document.body.classList.contains('wheel-open')) return;
-    if (prefersReduced) { /* still allow inspection, just no idle sway */ }
-    var orbit = S.free && S.drag ? S.drag : captureFreeOrbit();
-    S.drag = Object.assign({}, orbit, {
-      active: true, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, moved: 0, free0: S.free, pointerId: e.pointerId
+
+  function activeFreeView(view) {
+    S.freeView = view;
+    viewButtons.forEach(function (button) {
+      if (button.dataset.cameraView !== 'reset') button.setAttribute('aria-pressed', String(button.dataset.cameraView === view));
     });
-    canvas.classList.add('dragging');
-    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
   }
-  function onPointerMove(e) {
-    var drag = S.drag;
-    if (!drag || !drag.active) return;
-    if (drag.pointerId !== undefined && e.pointerId !== undefined && drag.pointerId !== e.pointerId) return;
-    if (S.orbitLocked) return;
-    var dx = e.clientX - drag.x;
-    var dy = e.clientY - drag.y;
-    drag.moved += Math.abs(dx) + Math.abs(dy);
-    drag.x = e.clientX;
-    drag.y = e.clientY;
-    if (drag.moved > 4) {
-      if (!S.free) setFreeMode(true);
+
+  function focusFreeView(view) {
+    var orbit = S.freeOrbit;
+    if (!S.free || !orbit) return;
+    var framing = S.current && S.current.framing || defaultFraming;
+    var face = view === 'face';
+    var target = studioTarget(face);
+    var yaw = view === 'back' ? Math.PI : face ? faceYaw(framing) : view === 'reset' ? 0 : orbit.goal.yaw;
+    yaw = nearestAngle(yaw, orbit.current.yaw);
+    var pitch = face ? 0.021 : 0.036;
+    var fov = face ? SHOTS['03a'].fov : 38;
+    var area = face ? { left: 0.13, right: 0.87, top: 0.25, bottom: 0.76 }
+      : { left: 0.08, right: 0.92, top: Math.max(0.10, 60 / S.height), bottom: Math.min(0.90, 1 - 76 / S.height) };
+    var origin = { x: 0.5, y: (area.top + area.bottom) / 2 };
+    var radius = fitDistance(face ? framing.facePoints : framing.bodyPoints, target, yaw, pitch, fov, area, origin, true);
+    if (face && framing.headwearPoints.length) {
+      var crownArea = Object.assign({}, area, { top: Math.max(64 / S.height, 0.08) });
+      radius = Math.max(radius, fitDistance(framing.headwearPoints, target, yaw, pitch, fov, crownArea, origin, true));
     }
-    drag.yaw -= dx * drag.speed;
-    drag.pitch = clamp(drag.pitch + dy * drag.speed, -0.45, 0.6);
+    orbit.goal = {
+      target: target, yaw: yaw, pitch: pitch, radius: clamp(radius, minRadius, maxRadius),
+      fov: fov, screenX: origin.x, screenY: origin.y
+    };
+    activeFreeView(view === 'reset' ? 'body' : view);
   }
-  function onPointerUp(e) {
+
+  function onPointerDown(event) {
+    if (S.orbitLocked || S.drag || document.body.classList.contains('wheel-open')) return;
+    var pan = event.button === 1 || event.button === 2 || (event.button === 0 && event.shiftKey);
+    if ((event.button !== 0 && !pan) || (pan && !S.free)) return;
+    if (pan) event.preventDefault();
+    S.drag = { x: event.clientX, y: event.clientY, moved: 0, pan: pan, pointerId: event.pointerId };
+    canvas.classList.add('dragging');
+    try { canvas.setPointerCapture(event.pointerId); } catch (error) {}
+  }
+
+  function onPointerMove(event) {
     var drag = S.drag;
-    if (!drag || !drag.active) return;
-    if (drag.pointerId !== undefined && e && e.pointerId !== undefined && drag.pointerId !== e.pointerId) return;
-    // Close the capture exactly once: releasePointerCapture can re-enter through lostpointercapture, and the
-    // re-entry must see an inactive drag rather than dispatch a second free-state change.
-    drag.active = false;
-    canvas.classList.remove('dragging');
-    try { canvas.releasePointerCapture(e && e.pointerId); } catch (err) {}
-    var kept = S.free ? {
-      yaw: drag.yaw, pitch: drag.pitch, lookX: drag.lookX, lookY: drag.lookY,
-      lookZ: drag.lookZ, distance: drag.distance, speed: drag.speed,
-      active: false, moved: 0, x: 0, y: 0
-    } : null;
-    S.drag = kept;
-    S.status = kept ? 'free' : 'scroll';
-    window.dispatchEvent(new CustomEvent('anima:free', { detail: { free: !!kept } }));
+    if (!drag || drag.pointerId !== event.pointerId || S.orbitLocked) return;
+    var dx = event.clientX - drag.x;
+    var dy = event.clientY - drag.y;
+    drag.moved += Math.abs(dx) + Math.abs(dy);
+    drag.x = event.clientX; drag.y = event.clientY;
+    if (drag.moved <= 4) return;
+    if (!S.free) setFreeMode(true);
+    var goal = S.freeOrbit.goal;
+    if (drag.pan) {
+      var units = 2 * goal.radius * Math.tan(goal.fov * Math.PI / 360) / S.height;
+      goal.target.x = clamp(goal.target.x - dx * units * Math.cos(goal.yaw), -0.42, 0.42);
+      goal.target.z = clamp(goal.target.z + dx * units * Math.sin(goal.yaw), -0.42, 0.42);
+      goal.target.y = clamp(goal.target.y + dy * units, 0.05, 1.55);
+    } else {
+      goal.yaw -= dx * 0.0075;
+      goal.pitch = clamp(goal.pitch + dy * 0.0075, minPitch, maxPitch);
+    }
   }
+
+  function onPointerUp(event) {
+    var drag = S.drag;
+    if (!drag || (event && drag.pointerId !== event.pointerId)) return;
+    S.drag = null;
+    canvas.classList.remove('dragging');
+    if (canvas.hasPointerCapture(drag.pointerId)) canvas.releasePointerCapture(drag.pointerId);
+  }
+
   canvas.addEventListener('pointerdown', onPointerDown);
   window.addEventListener('pointermove', onPointerMove);
   window.addEventListener('pointerup', onPointerUp);
   canvas.addEventListener('pointercancel', onPointerUp);
   canvas.addEventListener('lostpointercapture', onPointerUp);
-  window.addEventListener('blur', function () { if (S.drag && S.drag.active) onPointerUp(null); });
+  window.addEventListener('blur', function () { onPointerUp(null); });
+  canvas.addEventListener('contextmenu', function (event) {
+    if (S.free) event.preventDefault();
+  });
+  canvas.addEventListener('wheel', function (event) {
+    if (!S.free || S.orbitLocked) return;
+    event.preventDefault();
+    var pixels = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? S.height : 1);
+    var goal = S.freeOrbit.goal;
+    goal.radius = clamp(goal.radius * Math.exp(clamp(pixels * 0.0012, -0.6, 0.6)), minRadius, maxRadius);
+  }, { passive: false });
+  canvas.addEventListener('dblclick', function () {
+    if (S.free) focusFreeView(S.freeView === 'face' ? 'reset' : 'face');
+  });
 
   function setFreeMode(on) {
-    if (S.orbitLocked && on) return;
-    S.free = !!on;
-    if (S.free) {
-      if (!S.drag) S.drag = Object.assign(captureFreeOrbit(), { active: false, moved: 0, x: 0, y: 0, sx: 0, sy: 0 });
-      canvas.classList.add('free');
+    on = !!on;
+    if (on === S.free || (on && S.orbitLocked)) return;
+    S.free = on;
+    var body = document.body;
+    body.classList.toggle('free-camera', on);
+    canvas.classList.toggle('free', on);
+    freeBar.hidden = !on;
+    if (on) {
+      cameraReturn = null;
+      body.classList.remove('returning-camera');
+      var face = S.act === '03a';
+      var pose = captureOrbit(studioTarget(face));
+      S.freeOrbit = { current: pose, goal: Object.assign({}, pose, { target: pose.target.clone(), screenX: 0.5, screenY: 0.5 }) };
+      activeFreeView(face ? 'face' : 'body');
       S.status = 'free';
     } else {
-      S.drag = null;
-      canvas.classList.remove('free');
+      onPointerUp(null);
+      S.freeOrbit = null;
+      cameraReturn = { from: captureOrbit(S.look), elapsed: 0 };
+      body.classList.add('returning-camera');
       S.status = 'scroll';
-      var cameraState = [S.cam.x, S.cam.y, S.cam.z, S.cam.fov, S.camTarget.x, S.camTarget.y, S.camTarget.z, S.look.x, S.look.y, S.look.z];
-      if (!cameraState.every(Number.isFinite)) {
-        S.cam.x = CAM.x; S.cam.y = CAM.y; S.cam.z = CAM.z; S.cam.fov = CAM.fov;
-        S.camTarget.set(CAM.tx, CAM.ty, CAM.tz);
-        S.look.copy(S.camTarget);
-      }
     }
     var freeButton = document.getElementById('btn-free');
     if (freeButton) {
-      freeButton.classList.toggle('on', S.free);
-      freeButton.textContent = S.free ? '返回章节镜头' : '自由拖拽';
-      freeButton.title = S.free ? '返回当前章节的滚动镜头（Esc）' : '自由拖拽旋转检视';
-      freeButton.setAttribute('aria-pressed', String(S.free));
+      freeButton.classList.toggle('on', on);
+      freeButton.textContent = on ? '返回章节镜头' : '自由拖拽';
+      freeButton.title = on ? '返回当前章节的滚动镜头（Esc）' : '自由拖拽旋转检视';
+      freeButton.setAttribute('aria-pressed', String(on));
     }
-    window.dispatchEvent(new CustomEvent('anima:free', { detail: { free: S.free } }));
+    window.dispatchEvent(new CustomEvent('anima:free', { detail: { free: on } }));
   }
+  S.focusFreeView = focusFreeView;
   S.setFreeMode = setFreeMode;
   S.resetFree = function () { setFreeMode(false); };
   S.setOrbitLocked = function (on) {
     S.orbitLocked = !!on;
-    if (!S.orbitLocked) return;
-    var active = S.drag && S.drag.active;
-    var pointerId = S.drag && S.drag.pointerId;
-    if (S.drag) {
-      canvas.classList.remove('dragging');
-    }
-    S.drag = null;
+    if (!on) return;
+    onPointerUp(null);
     setFreeMode(false);
-    if (active && pointerId !== undefined) {
-      try { canvas.releasePointerCapture(pointerId); } catch (err) {}
-    }
   };
   S.isOrbitLocked = function () { return !!S.orbitLocked; };
   S.toggleXray = function () { S.setXray(!S.xray); };
 
   /* ------------------------------------------------------------ public story API */
-  S.setProgress = function (p) { S.p = clamp(p, 0, 1); };
+  S.setProgress = function (p, shot) {
+    S.p = clamp(p, 0, 1);
+    if (shot) S.story = shot;
+  };
   S.setAct = function (id) {
     if (S.act !== id) {
       S.act = id;
       S.lastAct = id;
     }
   };
-  S.getCamera = function () { return { x: camera.position.x, y: camera.position.y, z: camera.position.z, fov: camera.fov, azimuth: CAM.azimuth }; };
+  S.getCamera = function () { return { x: camera.position.x, y: camera.position.y, z: camera.position.z, fov: camera.fov, azimuth: S.CAM.azimuth }; };
   S.snapshot = function () {
     return {
       ready: S.ready, status: S.status, avatar: S.avatar, act: S.act, p: S.p,
@@ -2370,10 +2595,10 @@
     renderer.setSize(w, h);
     camera.aspect = w / h;
     if (S.__probeCamera) { S.__probeCamera.aspect = w / h; S.__probeCamera.updateProjectionMatrix(); }
-    // vertical composition: pull the projected look-at point down by ~5% of the frame so the head clears the navbar
-    camera.userData.__shift = null;
+    Object.keys(SHOTS).forEach(function (id) { shotAreas[id] = shotArea(id, w, h); });
+    Object.values(S.rig).forEach(function (rig) { rig.storyShots = null; });
+    if (S.current) S.current.storyShots = null;
     camera.clearViewOffset();
-    camera.updateProjectionMatrix();
   }
   window.addEventListener('resize', onResize);
   onResize();

@@ -97,7 +97,7 @@
   .avatars { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 1px; background: var(--line); }
   .av { position: relative; padding: 14px 14px 13px; background: var(--panel); }
   .av figure {
-    margin: 0; height: clamp(150px, 17vw, 196px); display: grid; place-items: center; border-radius: 12px; overflow: hidden;
+    margin: 0; height: clamp(150px, 17vw, 196px); display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); border-radius: 12px; overflow: hidden;
     background:
       radial-gradient(80% 70% at 50% 30%, color-mix(in srgb, var(--a, #C9C3E8) 16%, transparent), transparent 70%),
       #0B0C10;
@@ -249,26 +249,26 @@
           <article class="av" style="--a:#B996FF">
             <figure><a href="showcase/index.html?avatar=chocolat" tabindex="-1" aria-hidden="true"><img src="pitch/previews/chocolat.png" alt="Chocolat · 真实定制化 3D 角色预览" width="512" height="768" loading="eager" decoding="async"></a></figure>
             <h3><span class="swatch" aria-hidden="true"></span>Chocolat</h3>
-            <p class="sub">暗紫换装示例 · 多套衣服（固定原发原瞳）</p>
-            <div class="stats"><span>骨骼 <b class="v-bones">268</b></span><span>形态键 <b class="v-blend">53</b></span><span>三角面 <b class="v-tris">37.2k</b></span></div>
+            <p class="sub">真实 Unity 改模 · 4 项眼型烘焙与高跟鞋默认造型</p>
+            <div class="stats"><span>骨骼 <b class="v-bones">419</b></span><span>形态键 <b class="v-blend">225</b></span><span>三角面 <b class="v-tris">124.8k</b></span></div>
           </article>
           <article class="av" style="--a:#F4A6B8">
             <figure><a href="showcase/index.html?avatar=eku" tabindex="-1" aria-hidden="true"><img src="pitch/previews/eku.png" alt="Eku · 真实定制化 3D 角色预览" width="512" height="768" loading="eager" decoding="async"></a></figure>
             <h3><span class="swatch" aria-hidden="true"></span>Eku</h3>
-            <p class="sub">樱粉全维度示例 · 轮盘切换衣服 / 发型 / 瞳孔</p>
-            <div class="stats"><span>骨骼 <b class="v-bones">222</b></span><span>形态键 <b class="v-blend">91</b></span><span>三角面 <b class="v-tris">51.8k</b></span></div>
+            <p class="sub">真实 Unity 改模 · 衣服3 Petal Drape 默认造型</p>
+            <div class="stats"><span>骨骼 <b class="v-bones">361</b></span><span>形态键 <b class="v-blend">24</b></span><span>三角面 <b class="v-tris">165.3k</b></span></div>
           </article>
           <article class="av" style="--a:#E05263">
             <figure><a href="showcase/index.html?avatar=nemesis" tabindex="-1" aria-hidden="true"><img src="pitch/previews/nemesis.png" alt="Nemesis · 真实定制化 3D 角色预览" width="512" height="768" loading="eager" decoding="async"></a></figure>
             <h3><span class="swatch" aria-hidden="true"></span>Nemesis</h3>
-            <p class="sub">哥特换装与发型 · 黑翼双形态</p>
-            <div class="stats"><span>骨骼 <b class="v-bones">305</b></span><span>形态键 <b class="v-blend">52</b></span><span>三角面 <b class="v-tris">40.0k</b></span></div>
+            <p class="sub">真实 Unity 改模 · 时钟光环与 RE216 女仆造型</p>
+            <div class="stats"><span>骨骼 <b class="v-bones">374</b></span><span>形态键 <b class="v-blend">0</b></span><span>三角面 <b class="v-tris">101.3k</b></span></div>
           </article>
                 </div>
         <div class="proof-foot" id="proof-foot">
-          <span>Humanoid <b id="sum-humanoid">51 / 55</b></span>
-          <span>骨骼合计 <b id="sum-bones">795</b></span>
-          <span>Morph Targets <b id="sum-morph">223</b></span>
+          <span>Humanoid <b id="sum-humanoid">155 / 165</b></span>
+          <span>骨骼合计 <b id="sum-bones">1,154</b></span>
+          <span>Morph Targets <b id="sum-morph">273</b></span>
           <span>只读审计 <b id="sum-readonly">true</b></span>
         </div>
         <p class="fallback-note" id="fallback-note"></p>
@@ -350,15 +350,15 @@
   var AUDIT_URL = "showcase/models/avatar_audit.json";
   var ORDER = ["chocolat", "eku", "nemesis"];
   var FALLBACK = [
-    { id: "chocolat", name: "Chocolat", subtitle: "暗紫换装示例 · 多套衣服（固定原发原瞳）",
-      theme: { accent: "#B996FF" }, bone_count: 268, blendshape_count: 53, base_triangles: 37198,
-      morph_target_count: 60, humanoid_mapped_count: 51, humanoid_missing: [] },
-    { id: "eku", name: "Eku", subtitle: "樱粉全维度示例 · 轮盘切换衣服 / 发型 / 瞳孔",
-      theme: { accent: "#F4A6B8" }, bone_count: 222, blendshape_count: 91, base_triangles: 51778,
-      morph_target_count: 107, humanoid_mapped_count: 51, humanoid_missing: [] },
-    { id: "nemesis", name: "Nemesis", subtitle: "哥特换装与发型 · 黑翼双形态",
-      theme: { accent: "#E05263" }, bone_count: 305, blendshape_count: 52, base_triangles: 39978,
-      morph_target_count: 56, humanoid_mapped_count: 51, humanoid_missing: [] }
+    { id: "chocolat", name: "Chocolat", subtitle: "真实 Unity 改模 · 4 项眼型烘焙与高跟鞋默认造型",
+      theme: { accent: "#B996FF" }, bone_count: 419, blendshape_count: 225, base_triangles: 124832,
+      morph_target_count: 225, humanoid_mapped_count: 51, humanoid_missing: [] },
+    { id: "eku", name: "Eku", subtitle: "真实 Unity 改模 · 衣服3 Petal Drape 默认造型",
+      theme: { accent: "#F4A6B8" }, bone_count: 361, blendshape_count: 24, base_triangles: 165349,
+      morph_target_count: 48, humanoid_mapped_count: 53, humanoid_missing: [] },
+    { id: "nemesis", name: "Nemesis", subtitle: "真实 Unity 改模 · 时钟光环与 RE216 女仆造型",
+      theme: { accent: "#E05263" }, bone_count: 374, blendshape_count: 0, base_triangles: 101320,
+      morph_target_count: 0, humanoid_mapped_count: 51, humanoid_missing: [] }
   ];
   var $ = function (id) { return doc.getElementById(id); };
   var avatars = $("avatars");
