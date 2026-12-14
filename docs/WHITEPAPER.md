@@ -3,7 +3,9 @@
 > **Decentralized Stylized 3D Character Production & Automated Physics Verification Subnet**
 > 面向二次元游戏、VTuber 与品牌拟人化的去中心化游戏级 3D 角色生产与自动化物理验证子网。
 >
-> Bittensor & Federation Ideathon 2026 · Track 1: Build a Subnet · Solo Builder
+> 2026 Bittensor Global Hackathon（HackQuest）· Track 1: Build a Subnet · Solo Builder
+>
+> **网络栈**：Bittensor v11（`bittensor==11.3.11`，`btauth/1` Signed HTTP）。v10 的 `Synapse` / `Axon` / `Dendrite` 已从 Bittensor 11 移除，本文仅在迁移对照语境下提及，不作为现行组件。
 
 ---
 
@@ -17,7 +19,7 @@
 
 - **验证** · 独立验证者执行 L0–L3 技术检查。L4 将双盲投票与蜜罐校准记录纳入评分。
 - **结算** · 矿工用 3–7 天完成悬赏。关窗审计后，验证者将归一化的 UID 权重向量发布上链。Yuma Consensus 按短 Epoch 持续结算，直至下一窗口的权重生效。[§9.1](#91-悬赏窗口与链上-epoch)说明权重刷新和揭示延迟。
-- **已有证据** · [三件真实 Unity 导出样本](#33-真实样本与证据边界)、[27 项单元测试](../sim/test_mechanism.py)和 [29 项仿真不变量](../sim/sim_results.json)。当前交付包括浏览器演示和机制仿真。生产无头 Unity 审计、链上集成与付费试点列入[孵化路线图](#10-孵化路线图)。
+- **已有证据** · [三件真实 Unity 导出样本](#33-真实样本与证据边界)、[27 项机制仿真测试](../sim/test_mechanism.py)和 [29 项仿真不变量](../sim/sim_results.json)、**30 项子网 E2E 测试**（`tests/test_subnet_e2e.py`）；Bittensor v11 `btauth/1` 网络层（FastAPI 矿工 + httpx 验证者）与真实 Python `.glb` L0/L1/L2 静态审计器已在本机跑通。测试网 NetUID 与链上权重、无头 Unity 动态物理、付费试点分别属[部署目标与路线图](#10-孵化路线图)。
 
 ## 2. 采购痛点
 
@@ -134,13 +136,17 @@ CPU 预检容器版本、清单与依赖引用、资源完整性、T-pose / A-po
 
 [参考闸门 `l2_hard_gate`](../sim/mechanism_sim.py)接收以下测量值。四段动作的执行、穿模体积采样与跨验证者一致性检验属于生产验证器工作。
 
+**Phase 0 / 1 测试网 MVP 的实际实现。** 本窗口交付的 Python 审计器是**真实静态 GLB 分析器**：解析 GLB 2.0 容器与 buffer、计算米制身高包络、三角面 / 顶点 / 材质 / 骨骼 / Humanoid 槽位 / 形态键统计、估算贴图 VRAM，并输出 L2 几何代理指标（`L2Report.l2_mode = "static_geometry_proxy"`）。它**不等于**下面的四段动作动态物理：`ρ_clip` 的动态体积采样、跨帧 `θ_twist` 与运行时 `u_orphan` 属于 **Phase 2** 的无头 Unity 工作。Phase 0/1 在报告里显式标注代理模式，避免把静态指标冒充动态结果。
+
 | 检查项 | 移动档通过条件 |
 |---|---|
 | Humanoid 绑定 | 任务必需槽位完全映射，`B_rig = 1.0` |
 | 关节与蒙皮 | 异常扭转 `θ_twist ≤ 15°`，孤点率 `u_orphan ≤ 0.5%` |
 | 动态物理 | 穿模体积率 `ρ_clip ≤ 0.025`（2.5%），物理 NaN 帧数为 0 |
 | 表情 | 已绑定的任务表情数 `b_expr_vrm ≥ 11`，ARKit 52 覆盖率为加分项 |
-| 预算 | 三角面 `T ≤ 35,000`，DrawCall `D ≤ 8`，贴图 VRAM `≤ 32 MB` |
+| 预算 | 三角面 `T ≤ 35,000`，DrawCall `D ≤ 8`，贴图 VRAM `≤ 32 MB`（`mobile_vrm` 档） |
+
+三档包络固定在 `subnet/config.py` 的 `TASK_ENVELOPES`，与 `subnet/schemas.py` 的 `AuditChallenge.envelope_name` / `AuditResult.envelope_name` 字段一致：`mobile_vrm`（1.45–1.85 m、35,000 tri、8 DrawCall、32 MB、55 骨 / 50 Humanoid / 11 表情）、`pc_high`（1.00–2.10 m、200,000 tri、32 DrawCall、64 MB、20 骨 / 10 Humanoid / 0 表情）、`vtuber_demo`（1.00–2.10 m、65,000 tri、12 DrawCall、32 MB、10 骨 / 8 Humanoid / 4 表情）。上表为 `mobile_vrm` 的验收条件；`pc_high` 与 `vtuber_demo` 按各自包络替换预算行。
 
 仅通过 L2 才计算技术分。`T`、`D` 在仿真中分别用 `token_count`、`depth` 表示，`B` 为 ARKit 52 覆盖率，`clip01` 把最终结果限制在 `[0,1]`。
 
@@ -315,17 +321,33 @@ flowchart TD
     SDK --> Window["提交承诺与揭示资产"]
     Window --> Prefilter["L0–L1 CPU 预筛"]
     Prefilter -->|"拒收"| Burn["销毁 8 α 保证金"]
-    Prefilter -->|"接收"| Physics["L2 无头 Unity 压测"]
+    Prefilter -->|"接收"| Physics["L2 压测（Phase 2 无头 Unity；<br/>Phase 0/1 为静态几何代理）"]
     Physics -->|"失败"| Burn
     Physics -->|"通过"| Semantics["L3 八视角语义"]
     Semantics -->|"失败"| Burn
     Semantics -->|"通过"| Curators["L4 双盲 Elo 与蜜罐"]
     Curators --> Score["权重向量与可复算报告"]
-    Score --> Chain["Bittensor 链上权重与 Yuma Consensus"]
+    Score --> Chain["Bittensor v11 链上权重与 Yuma Consensus"]
     Score --> Package["角色包与审计证据"]
     Customer --> Api["自有资产调用审模 API"]
     Api --> Evidence["买家取得审计报告"]
+    subgraph Net11["Bittensor v11 传输层（btauth/1 Signed HTTP）"]
+        ValCli["httpx Validator fan-out"]
+        MinerSrv["FastAPI Miner<br/>POST /audit"]
+        Meta["Subtensor metagraph<br/>axon = ip:port"]
+        ValCli -->|"bt.http_auth.sign（原始 body bytes）"| MinerSrv
+        MinerSrv -->|"bt.http_auth.verify + signed JSON"| ValCli
+        MinerSrv -->|"bt.ServeAxon"| Meta
+        Meta -->|"metagraph axon discovery"| ValCli
+        ValCli -->|"bt.SetWeights（timelock CR）"| Meta
+    end
+    Prefilter -.-> ValCli
+    ValCli -.-> Curators
 ```
+
+**v11 传输层（`btauth/1`）。** 上图的链下交换在 Bittensor 11 由三件事组成：① 矿工自建 **FastAPI** 服务，暴露 `POST /audit`；② 验证者用 **httpx** 并发请求每个矿工；③ 双方用 `bt.http_auth.sign` / `bt.http_auth.verify` 对**收到的原始 body bytes** 签名与验签（`btauth/1`）。矿工端点在链上由 `bt.ServeAxon` 登记，验证者从 `metagraph` 的 `axon`（`ip:port`）发现。请求 / 响应 schema 由 `subnet/schemas.py` 的 `AuditChallenge` / `MinerAssetResponse` 定义，不再依赖 v10 的共享请求基类。
+
+**v11 权重时序。** 新子网默认 `CommitRevealWeightsEnabled = True`、`Tempo = 360`、`RevealPeriodEpochs = 1`。`bt.SetWeights` 提交的向量先以 drand timelock 加密，链在 1 个 Epoch（≈72 分钟）后自动揭示，**没有手动 reveal 交易**。因此链上权重天然滞后一个 Epoch；验证者在 `ActivityCutoff = 5,000` 区块内必须提交过权重，否则被视为失活。
 
 ### 8.2 3–7 天悬赏与多个链上 Epoch
 
@@ -373,9 +395,10 @@ flowchart TD
 
 | 组件 | 拟议用途 |
 |---|---|
-| **Synapse / Axon / Dendrite** | 验证者通过 Synapse 获取矿工签名的任务、承诺、揭示和资产引用。链下交换报告与文件。 |
+| **`btauth/1` Signed HTTP（FastAPI + httpx）** | Bittensor v11 **不提供**内置矿工/验证者网络栈：v10 时代的 `Synapse` / `Axon` / `Dendrite` 已被官方移除，不能作为现行依赖。取而代之，验证者用 `bt.http_auth.sign` 对 `POST /audit` 的原始 body bytes 签名，httpx 并发发给各矿工；矿工 FastAPI 用 `bt.http_auth.verify` 验签并返回签名响应。任务、承诺、揭示与资产引用都在 `subnet/schemas.py` 的 `AuditChallenge` / `MinerAssetResponse` 信封中，链下交换报告与文件。 |
+| **`bt.ServeAxon` 端点发现** | 矿工把公网 `ip:port` 写入链上 `axon`；验证者从 `metagraph` 读取 `axon` 定位矿工，并结合已验证 hotkey 与 `validator_permit` / stake 做准入。testnet `StakeThreshold = 0`，矿工与验证者用 `burned-register` 自助注册，**无需官方手动分配 UID**。 |
 | **应用层保证金与审计记录** | 记录任务规格版本、窗口编号、文件摘要、承诺顺序、闸门结果、证据摘要与质押处理。独立验证者可重放同一报告。保证金托管和罚没执行待测试网验证。 |
-| **验证者权重事务** | 每名具有许可的验证者复算自己的 `w_vi = S_vi^β / Σ_j S_vj^β`，按有效 UID 提交向量。链上保存权重，不执行 Unity 或读取 Elo 原始数据。 |
+| **验证者权重事务（`bt.SetWeights`）** | 每名具有许可的验证者复算自己的 `w_vi = S_vi^β / Σ_j S_vj^β`，通过 `bt.SetWeights` 按有效 UID 提交向量。v11 新子网默认 `CommitRevealWeightsEnabled = True`，权重由 drand timelock 自动加密并在 `RevealPeriodEpochs = 1` 后揭示；链上保存权重，不执行 Unity 或读取 Elo 原始数据。 |
 | **Yuma Consensus** | 按链上规则和活跃质押汇总各验证者的矿工权重，裁剪缺乏质押支持的过高权重并形成发射分配。Python 的 Elo 裁剪是在链下模拟的独立近似。 |
 | **dTAO 与所有者份额** | `41/41/18` 用作仿真与提案起点，对应矿工、验证者及其质押方、所有者份额。拟由所有者将其份额用于项目金库。实际 α 发射与拆分随链上配置和规则变化。回购设想取决于付费业务、盈余与预算治理，不假设流动性增加自动提高发射。 |
 | **Federation** | 通过亚太开发者社区招募、培训与匹配任务。 |
@@ -384,7 +407,7 @@ flowchart TD
 
 1. **异步承诺。** 发布任务时确定 3–7 天悬赏窗口及承诺、揭示截止区块。矿工异步提交密封哈希，承诺期结束再统一揭示。链上短周期照常运行。
 2. **关窗复算。** 揭示截止固定候选集及承诺顺序。验证者按冻结的引擎、规则、投票记录确定性复算审计，将归一化矿工 UID 权重向量作为新快照。其中技术测量按约定容差复核，Elo 按已记录的评审结果重算。
-3. **链上生效。** 权重通过子网配置允许的事务发布。开启 Bittensor 原生权重 Commit-Reveal 时，验证者还要遵守链上承诺与揭示时序。该保护针对验证者权重复制，与前一步的矿工资产 Commit-Reveal 相互独立。
+3. **链上生效。** 权重通过 `bt.SetWeights` 发布。Bittensor v11 新子网默认开启原生权重 Commit-Reveal（`Tempo = 360`、`RevealPeriodEpochs = 1`），向量由 drand timelock 自动加密，链在 1 个 Epoch 后自动揭示，**不存在手动 reveal 交易**。该保护针对验证者权重复制，与前一步的矿工资产 Commit-Reveal 相互独立。
 4. **每个 Epoch 结算。** 链每块累计发射，子网按 `tempo` 运行 Yuma Consensus 并分配。默认 **360 个 12 秒区块，约 72 分钟 / Epoch**。新窗口制作期间，验证者在权重频率限制与活跃期限内重新发布或揭示最近有效向量。待下期向量在链上生效后替换。窗口全部失败或审计延迟时不发布空向量，继续核验并刷新最近有效向量，处理已退场或 UID 被重用的目标。首窗、无有效快照的零分策略将在测试网验收。
 
 参考官方文档的 [tempo](https://www.bittensor.com/docs/hyperparameters/tempo)、[活跃期限](https://www.bittensor.com/docs/hyperparameters/activity-cutoff)、[权重 Commit-Reveal](https://www.bittensor.com/docs/hyperparameters/commit-reveal-weights-enabled)、[Yuma Consensus](https://www.bittensor.com/docs/internals/consensus)及[发射](https://www.bittensor.com/docs/concepts/emissions)。
@@ -393,7 +416,7 @@ flowchart TD
 
 | 阶段 | 时间 | 可验收目标 |
 |---|---|---|
-| Phase 1 · 审计 MVP | 第 1–2 月 | 无头 Unity L0–L3、Tau-HQ 参考管线和 Unity Exporter CLI。给真实资产输出可复算报告，检验跨节点测量误差和每件审计成本。 |
+| Phase 0 · v11 子网骨架（本窗口） | 第 0–1 月 | 真实 Python `.glb` L0/L1/L2 静态审计、`btauth/1` FastAPI 矿工与 httpx 验证者、CC0 测试 rig、Linux 部署脚本与 MIT 许可证；Bittensor v11 Testnet 以 `burned-register` + `bt.ServeAxon` + `bt.SetWeights` 跑通矿工/验证者闭环，NetUID 与权重交易作为提交证据。 |
 | Phase 2 · 测试网 Rig-Off | 第 3–4 月 | 经 Federation 亚太社区招募 ≥30 名矿工提交真实作品。用测试网记录复核托管、保证金处理、蜜罐 Elo、权重刷新和跨窗口结算。 |
 | Phase 3 · 付费试点与主网 | 第 5–6 月 | 争取 ≥3 家独立游戏或 VTuber 工作室付费试点。核对复审工时和复购，再推动主网与持续审模 API。 |
 

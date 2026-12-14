@@ -1,0 +1,18 @@
+# AnimaRig Subnet -- Bittensor v11 Linux runtime dependencies
+#
+# Platform: Ubuntu 22.04 / 24.04 x86_64 + CPython 3.12 (3.10 <= Python < 3.15).
+# Why Linux: bittensor==11.3.11 depends on bittensor-core, which ships
+# Linux and macOS wheels only. Native Windows is unsupported for the on-chain
+# runtime; Windows users can still run the local dry-run/tests using the
+# standard library plus httpx, pydantic, and numpy.
+#
+# DO NOT install legacy packages (bittensor-cli, bittensor-wallet). The v11
+# package below already contains both the `btcli` CLI and the wallet.
+
+bittensor==11.3.11
+fastapi>=0.115,<1.0
+uvicorn[standard]>=0.30,<1.0
+httpx>=0.27,<1.0
+pydantic>=2.7,<3.0
+numpy>=1.26,<3.0
+scipy>=1.13,<2.0
