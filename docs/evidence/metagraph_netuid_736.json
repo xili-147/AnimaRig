@@ -1,0 +1,283 @@
+{
+  "netuid": 736,
+  "name": "AnimaRig",
+  "symbol": "Τ",
+  "identity": {
+    "subnet_name": "AnimaRig",
+    "github_repo": "https://github.com/xili-147/AnimaRig",
+    "subnet_contact": "",
+    "subnet_url": "https://xili-147.github.io/AnimaRig/",
+    "discord": "",
+    "description": "Decentralized Game-Ready 3D Character Production & Automated L0-L4 Rig/Physics Audit Subnet",
+    "logo_url": "",
+    "additional": ""
+  },
+  "network_registered_at": 8681521,
+  "owner_hotkey": "5D1sVo5Jt8S3QfyufLzaY9k9hWrSNNjzbXDYXHXVEVbr9WAV",
+  "owner_coldkey": "5HZDMdrkw2jWJu6oB2hgTBg69My9LjDz3WFeMpzZV3iErSjm",
+  "block": 8685676,
+  "tempo": 360,
+  "last_step": 8685465,
+  "blocks_since_last_step": 211,
+  "subnet_emission": 0,
+  "alpha_in": 1517125381263,
+  "alpha_out": 4378738909154,
+  "tao_in": 1260395253,
+  "alpha_out_emission": 1000000000,
+  "alpha_in_emission": 0,
+  "tao_in_emission": 0,
+  "pending_alpha_emission": 93990737936,
+  "pending_root_emission": 0,
+  "subnet_volume": 260528029,
+  "moving_price": {
+    "bits": 0
+  },
+  "rho": 10,
+  "kappa": 32767,
+  "min_allowed_weights": 1,
+  "max_weights_limit": 65535,
+  "weights_version": 0,
+  "weights_rate_limit": 100,
+  "activity_cutoff": 5000,
+  "max_validators": 64,
+  "num_uids": 5,
+  "max_uids": 256,
+  "burn": 845126,
+  "difficulty": 10000000,
+  "registration_allowed": true,
+  "pow_registration_allowed": false,
+  "immunity_period": 5000,
+  "min_difficulty": 10000000,
+  "max_difficulty": 4611686018427387903,
+  "min_burn": 500000,
+  "max_burn": 100000000000,
+  "adjustment_alpha": 0,
+  "adjustment_interval": 100,
+  "target_regs_per_interval": 2,
+  "max_regs_per_block": 1,
+  "serving_rate_limit": 50,
+  "commit_reveal_weights_enabled": true,
+  "commit_reveal_period": 1,
+  "liquid_alpha_enabled": false,
+  "alpha_high": 58982,
+  "alpha_low": 45875,
+  "bonds_moving_avg": 900000,
+  "hotkeys": [
+    "5D1sVo5Jt8S3QfyufLzaY9k9hWrSNNjzbXDYXHXVEVbr9WAV",
+    "5Gj7aLFi1VNTmFjLcyoXsihCiSBswbSDAFU47Z7JJGx196ED",
+    "5FBsirviHBpHN6LadzAJ7fAWwpsDkZYRmXbdohZGK1WtoKX7",
+    "5CmCqp9GG1RjDSbdLwGaqhafDYcNm5qQjfrixeztUyL8UAug",
+    "5GYpgT7dCXw1vdBaQZX8HFAzN9Gnf6PkowjTdAymg2dsyRfV"
+  ],
+  "coldkeys": [
+    "5HZDMdrkw2jWJu6oB2hgTBg69My9LjDz3WFeMpzZV3iErSjm",
+    "5CPWG3aQ8GfabYg5M1VRgzDWMpeznthcPs4fqE4Ezx84Kz85",
+    "5FZAy7NAMKK1XNGGnaCuDcCMECGjPYZ79MCZgY9a1aZLwfJq",
+    "5FZAy7NAMKK1XNGGnaCuDcCMECGjPYZ79MCZgY9a1aZLwfJq",
+    "5FZAy7NAMKK1XNGGnaCuDcCMECGjPYZ79MCZgY9a1aZLwfJq"
+  ],
+  "identities": [
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  "axons": [
+    {
+      "block": 0,
+      "version": 0,
+      "ip": 0,
+      "port": 0,
+      "ip_type": 0,
+      "protocol": 0,
+      "placeholder1": 0,
+      "placeholder2": 0
+    },
+    {
+      "block": 0,
+      "version": 0,
+      "ip": 0,
+      "port": 0,
+      "ip_type": 0,
+      "protocol": 0,
+      "placeholder1": 0,
+      "placeholder2": 0
+    },
+    {
+      "block": 8684820,
+      "version": 1,
+      "ip": 2561668816,
+      "port": 8091,
+      "ip_type": 4,
+      "protocol": 4,
+      "placeholder1": 0,
+      "placeholder2": 0
+    },
+    {
+      "block": 8684820,
+      "version": 1,
+      "ip": 2561668816,
+      "port": 8092,
+      "ip_type": 4,
+      "protocol": 4,
+      "placeholder1": 0,
+      "placeholder2": 0
+    },
+    {
+      "block": 8684820,
+      "version": 1,
+      "ip": 2561668816,
+      "port": 8093,
+      "ip_type": 4,
+      "protocol": 4,
+      "placeholder1": 0,
+      "placeholder2": 0
+    }
+  ],
+  "active": [
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "validator_permit": [
+    true,
+    true,
+    false,
+    false,
+    false
+  ],
+  "pruning_score": [],
+  "last_update": [
+    8685615,
+    8684795,
+    8684800,
+    8684804,
+    8684809
+  ],
+  "emission": [
+    147600824040,
+    0,
+    147600824040,
+    0,
+    0
+  ],
+  "dividends": [
+    65535,
+    0,
+    0,
+    0,
+    0
+  ],
+  "incentives": [
+    0,
+    0,
+    65535,
+    0,
+    0
+  ],
+  "consensus": [
+    0,
+    0,
+    65535,
+    0,
+    0
+  ],
+  "trust": [],
+  "rank": [],
+  "block_at_registration": [
+    8681521,
+    8684795,
+    8684800,
+    8684804,
+    8684809
+  ],
+  "alpha_stake": [
+    3512404430680,
+    375143424357,
+    147600824040,
+    0,
+    0
+  ],
+  "tao_stake": [
+    407044545569296,
+    0,
+    0,
+    0,
+    0
+  ],
+  "total_stake": [
+    10839206219841,
+    375143424357,
+    147600824040,
+    0,
+    0
+  ],
+  "tao_dividends_per_hotkey": [
+    [
+      "5D1sVo5Jt8S3QfyufLzaY9k9hWrSNNjzbXDYXHXVEVbr9WAV",
+      0
+    ],
+    [
+      "5Gj7aLFi1VNTmFjLcyoXsihCiSBswbSDAFU47Z7JJGx196ED",
+      0
+    ],
+    [
+      "5FBsirviHBpHN6LadzAJ7fAWwpsDkZYRmXbdohZGK1WtoKX7",
+      0
+    ],
+    [
+      "5CmCqp9GG1RjDSbdLwGaqhafDYcNm5qQjfrixeztUyL8UAug",
+      0
+    ],
+    [
+      "5GYpgT7dCXw1vdBaQZX8HFAzN9Gnf6PkowjTdAymg2dsyRfV",
+      0
+    ]
+  ],
+  "alpha_dividends_per_hotkey": [
+    [
+      "5D1sVo5Jt8S3QfyufLzaY9k9hWrSNNjzbXDYXHXVEVbr9WAV",
+      3357605610
+    ],
+    [
+      "5Gj7aLFi1VNTmFjLcyoXsihCiSBswbSDAFU47Z7JJGx196ED",
+      0
+    ],
+    [
+      "5FBsirviHBpHN6LadzAJ7fAWwpsDkZYRmXbdohZGK1WtoKX7",
+      0
+    ],
+    [
+      "5CmCqp9GG1RjDSbdLwGaqhafDYcNm5qQjfrixeztUyL8UAug",
+      0
+    ],
+    [
+      "5GYpgT7dCXw1vdBaQZX8HFAzN9Gnf6PkowjTdAymg2dsyRfV",
+      0
+    ]
+  ],
+  "collateral_locked": [
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "collateral_min": [
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "collateral_earned": [
+    0,
+    0,
+    0,
+    0,
+    0
+  ]
+}

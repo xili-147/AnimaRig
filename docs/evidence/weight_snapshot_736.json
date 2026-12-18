@@ -1,0 +1,257 @@
+{
+  "netuid": 736,
+  "epoch": 4,
+  "task_id": "animarig-vtuber_demo-1797571600-b3ba2607057bb3ba",
+  "uids": [
+    2,
+    3,
+    4
+  ],
+  "weights": [
+    1.0,
+    0.0,
+    0.0
+  ],
+  "scores": {
+    "2": 0.239709,
+    "3": 0.0,
+    "4": 0.0
+  },
+  "audits": [
+    {
+      "task_id": "animarig-vtuber_demo-1797571600-b3ba2607057bb3ba",
+      "miner_uid": 2,
+      "miner_hotkey": "5FBsirviHBpHN6LadzAJ7fAWwpsDkZYRmXbdohZGK1WtoKX7",
+      "asset_id": "honest_rig",
+      "envelope_name": "vtuber_demo",
+      "l0": {
+        "passed": true,
+        "format_version": "glTF 2.0 GLB",
+        "byte_size": 145576,
+        "buffer_closed": true,
+        "height_m": 1.615,
+        "bbox_min": [
+          -0.5774999856948853,
+          0.009999999776482582,
+          -0.27000001072883606
+        ],
+        "bbox_max": [
+          0.5774999856948853,
+          1.625,
+          0.27000001072883606
+        ],
+        "triangle_count": 964,
+        "vertex_count": 624,
+        "material_count": 3,
+        "mesh_count": 6,
+        "bone_count": 20,
+        "humanoid_matched": 18,
+        "blendshape_count": 11,
+        "texture_count": 1,
+        "vram_estimate_mb": 0.0,
+        "reasons": []
+      },
+      "l1": {
+        "passed": true,
+        "commit_verified": true,
+        "asset_sha256": "fc28a8f84e498356bcc598419a708490aefde3055de1fe3143517d401aaa40f0",
+        "mesh_spectral_hash": "4ea86eb35bfeb54e4f3faa0367279f67846741b60d864cc10eb6cf81aa0de39d",
+        "skeleton_hash": "3ca58e1ee225484eddb5b976b2c82353ed3a066a22b42bb1220c52a53ce246ae",
+        "material_hash": "b8b17210038da2a1a2b0c51c6302b0bd394fbc596bbde0493c3fec149039d407",
+        "s_pub": 0.0,
+        "s_peer": 0.992008,
+        "late_copy_rejected": false,
+        "cluster_size": 2,
+        "sybil_multiplier": 0.353553,
+        "plagiarism_slashed": false,
+        "reasons": []
+      },
+      "l2": {
+        "passed": true,
+        "l2_mode": "static_geometry_proxy",
+        "rho_clip": 0.0,
+        "theta_twist": 2e-6,
+        "u_orphan": 0.0,
+        "triangle_count": 964,
+        "draw_calls": 6,
+        "vram_mb": 0.0,
+        "vrm_expressions_matched": 11,
+        "b_arkit": 0.0,
+        "q_tech": 0.74,
+        "reasons": []
+      },
+      "g_all": 1,
+      "q_tech": 0.74,
+      "q_sem": 0.78,
+      "q_aes": 0.5,
+      "sybil_phi": 0.353553,
+      "final_score": 0.239709,
+      "bond_forfeited": 0.0,
+      "stake_slashed_ratio": 0.0,
+      "verdict": "PASS",
+      "reasons": []
+    },
+    {
+      "task_id": "animarig-vtuber_demo-1797571600-b3ba2607057bb3ba",
+      "miner_uid": 3,
+      "miner_hotkey": "5CmCqp9GG1RjDSbdLwGaqhafDYcNm5qQjfrixeztUyL8UAug",
+      "asset_id": "clipping_lazy",
+      "envelope_name": "vtuber_demo",
+      "l0": {
+        "passed": true,
+        "format_version": "glTF 2.0 GLB",
+        "byte_size": 96552,
+        "buffer_closed": true,
+        "height_m": 1.615,
+        "bbox_min": [
+          -0.5774999856948853,
+          0.009999999776482582,
+          -0.148499995470047
+        ],
+        "bbox_max": [
+          0.5774999856948853,
+          1.625,
+          0.1599999964237213
+        ],
+        "triangle_count": 484,
+        "vertex_count": 384,
+        "material_count": 3,
+        "mesh_count": 6,
+        "bone_count": 20,
+        "humanoid_matched": 18,
+        "blendshape_count": 11,
+        "texture_count": 1,
+        "vram_estimate_mb": 0.0,
+        "reasons": []
+      },
+      "l1": {
+        "passed": true,
+        "commit_verified": true,
+        "asset_sha256": "a94f7c1507450ec6b7cf4ce6824fe347ff2c6f6ab1fe8e5ffae990f7ebe03781",
+        "mesh_spectral_hash": "7503409c4dce3f31b82477b90a2805f78b68b06d5d0b153fffb96459c420a353",
+        "skeleton_hash": "3ca58e1ee225484eddb5b976b2c82353ed3a066a22b42bb1220c52a53ce246ae",
+        "material_hash": "a185428400f250ae407dfd299980f34bb92698a05ccb8db2f4e8106209264858",
+        "s_pub": 0.0,
+        "s_peer": 0.882625,
+        "late_copy_rejected": false,
+        "cluster_size": 2,
+        "sybil_multiplier": 0.353553,
+        "plagiarism_slashed": false,
+        "reasons": []
+      },
+      "l2": {
+        "passed": false,
+        "l2_mode": "static_geometry_proxy",
+        "rho_clip": 0.123967,
+        "theta_twist": 2e-6,
+        "u_orphan": 1.0,
+        "triangle_count": 484,
+        "draw_calls": 6,
+        "vram_mb": 0.0,
+        "vrm_expressions_matched": 11,
+        "b_arkit": 0.0,
+        "q_tech": 0.0,
+        "reasons": [
+          "L2:rho_clip:0.1240>0.0250",
+          "L2:u_orphan:1.0000>0.0050"
+        ]
+      },
+      "g_all": 0,
+      "q_tech": 0.0,
+      "q_sem": 0.78,
+      "q_aes": 0.5,
+      "sybil_phi": 0.353553,
+      "final_score": 0.0,
+      "bond_forfeited": 8.0,
+      "stake_slashed_ratio": 0.0,
+      "verdict": "FAIL_L2",
+      "reasons": [
+        "L2:rho_clip:0.1240>0.0250",
+        "L2:u_orphan:1.0000>0.0050"
+      ]
+    },
+    {
+      "task_id": "animarig-vtuber_demo-1797571600-b3ba2607057bb3ba",
+      "miner_uid": 4,
+      "miner_hotkey": "5GYpgT7dCXw1vdBaQZX8HFAzN9Gnf6PkowjTdAymg2dsyRfV",
+      "asset_id": "plagiarist_clone",
+      "envelope_name": "vtuber_demo",
+      "l0": {
+        "passed": true,
+        "format_version": "glTF 2.0 GLB",
+        "byte_size": 145596,
+        "buffer_closed": true,
+        "height_m": 1.616956,
+        "bbox_min": [
+          -0.577918291091919,
+          0.009055563248693943,
+          -0.26996344327926636
+        ],
+        "bbox_max": [
+          0.5776689052581787,
+          1.6260114908218384,
+          0.2695814371109009
+        ],
+        "triangle_count": 964,
+        "vertex_count": 624,
+        "material_count": 3,
+        "mesh_count": 6,
+        "bone_count": 20,
+        "humanoid_matched": 18,
+        "blendshape_count": 11,
+        "texture_count": 1,
+        "vram_estimate_mb": 0.0,
+        "reasons": []
+      },
+      "l1": {
+        "passed": false,
+        "commit_verified": true,
+        "asset_sha256": "547d8e6b4e7596969ffba06d422d299a6ae76d0e5d7327be8a3c4e8b99afe9bb",
+        "mesh_spectral_hash": "207c086b848e06dc10539b1581769fb9725142bc34b85de0d34decc375b8709c",
+        "skeleton_hash": "3ca58e1ee225484eddb5b976b2c82353ed3a066a22b42bb1220c52a53ce246ae",
+        "material_hash": "b8b17210038da2a1a2b0c51c6302b0bd394fbc596bbde0493c3fec149039d407",
+        "s_pub": 0.0,
+        "s_peer": 0.992008,
+        "late_copy_rejected": true,
+        "cluster_size": 1,
+        "sybil_multiplier": 1.0,
+        "plagiarism_slashed": false,
+        "reasons": [
+          "L1:late_copy_of:2,3"
+        ]
+      },
+      "l2": {
+        "passed": false,
+        "l2_mode": "static_geometry_proxy",
+        "rho_clip": 0.0,
+        "theta_twist": 0.0,
+        "u_orphan": 0.0,
+        "triangle_count": 0,
+        "draw_calls": 0,
+        "vram_mb": 0.0,
+        "vrm_expressions_matched": 0,
+        "b_arkit": 0.0,
+        "q_tech": 0.0,
+        "reasons": [
+          "L2:skipped_upstream_gate"
+        ]
+      },
+      "g_all": 0,
+      "q_tech": 0.0,
+      "q_sem": 0.78,
+      "q_aes": 0.5,
+      "sybil_phi": 1.0,
+      "final_score": 0.0,
+      "bond_forfeited": 8.0,
+      "stake_slashed_ratio": 0.0,
+      "verdict": "FAIL_L1",
+      "reasons": [
+        "L1:late_copy_of:2,3",
+        "L2:skipped_upstream_gate"
+      ]
+    }
+  ],
+  "chain_mode": "testnet",
+  "tx_block_hash": "0xc6ed81f032ba5023013d31bfddc6b83d35cee2887215032e67350de51f871283",
+  "timestamp": 1797571637.8200893
+}
