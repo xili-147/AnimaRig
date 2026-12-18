@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <base target="_blank">
+  <title>AnimaRig | Bittensor Global Hackathon 2026 | Testnet NetUID 736</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="slides_en.css">
+  <script defer src="slides_en.js"></script>
+</head>
+<body>
+<main id="deck" aria-label="AnimaRig Global Hackathon pitch" aria-roledescription="slide deck">
+  <section class="slide cover is-active" id="slide-1" aria-labelledby="title-1">
+    <figure class="hero">
+      <img src="../assets/tau_hq_hero.png" alt="Tau-HQ, the illustrated character brief, with a glowing skeleton">
+      <figcaption>Tau-HQ / 2D concept art</figcaption>
+    </figure>
+    <header>
+      <p class="kicker">Bittensor Global Hackathon 2026</p>
+      <p class="track">Track 1: Build a Subnet <span>$11,000</span></p>
+    </header>
+    <div class="intro">
+      <h1 id="title-1">Anima<em>Rig</em></h1>
+      <p class="tagline">Not Images — Game-Ready Souls.</p>
+      <p class="promise">Artists submit rigged 3D characters. Validators test the files against a studio’s brief and reward the artists who meet it.</p>
+    </div>
+    <a class="live" href="https://github.com/xili-147/AnimaRig/blob/main/docs/evidence/metagraph_netuid_736.json">Live Testnet <b>NetUID 736</b></a>
+    <footer data-page="01">Solo Builder <span>Unity technical artist &amp; modder</span></footer>
+  </section>
+
+  <section class="slide market" id="slide-2" aria-labelledby="title-2">
+    <header class="mast"><p class="kicker">Market <span>15%</span></p><b>Anima<em>Rig</em></b></header>
+    <h2 id="title-2">2D AI art can be free. <em>Rigging takes weeks.</em></h2>
+    <div class="market-body">
+      <div class="pain">
+        <p class="label">Outsourcing one game-ready 3D character</p>
+        <p class="estimate">$1k–$4k <span>3–6 weeks</span></p>
+        <p class="note">Estimated studio cost and lead time</p>
+        <dl>
+          <dt>Rig and expressions</dt>
+          <dd>Map Unity Humanoid bones and bind VRM BlendShapes for facial animation.</dd>
+          <dt>Cloth and hair</dt>
+          <dd>Tune SpringBone and MagicaCloth so clothing and hair don’t clip through the body.</dd>
+          <dt>Runtime performance</dt>
+          <dd>Keep draw calls and VRAM within budget.</dd>
+        </dl>
+      </div>
+      <div class="gallery">
+        <p class="label">My Unity modifications <span>Read-only GLB measurements</span></p>
+        <figure>
+          <img src="previews/eku.png" alt="Eku, a silver-haired character in a white dress">
+          <figcaption>Eku<span>361 bones</span><span>165,349 tris</span></figcaption>
+        </figure>
+        <figure>
+          <img src="previews/chocolat.png" alt="Chocolat, a cat-eared character in a black and red outfit">
+          <figcaption>Chocolat<span>419 bones</span><span>124,832 tris</span></figcaption>
+        </figure>
+        <figure>
+          <img src="previews/nemesis.png" alt="Nemesis, a character with a clock halo">
+          <figcaption>Nemesis<span>374 bones</span><span>101,320 tris</span></figcaption>
+        </figure>
+      </div>
+    </div>
+    <footer data-page="02"><a href="https://github.com/xili-147/AnimaRig/blob/main/showcase/models/avatar_audit.json">Asset ledger</a><span>I modified licensed BOOTH assets in Unity. The original models are not redistributed.</span></footer>
+  </section>
+
+  <section class="slide product" id="slide-3" aria-labelledby="title-3">
+    <header class="mast"><p class="kicker">Market <span>15%</span> &nbsp; / &nbsp; Go-to-market <span>10%</span></p><b>Anima<em>Rig</em></b></header>
+    <h2 id="title-3">Studios can buy a rig or <em>audit their own</em></h2>
+    <div class="offers">
+      <article>
+        <p class="label">01 &nbsp; / &nbsp; Marketplace</p>
+        <h3>Audited 3D character packs</h3>
+        <p>Artists compete on a studio brief. The winning rig comes with a report the studio can verify.</p>
+        <div class="price"><b>8%</b> marketplace fee</div>
+        <p class="offer-detail">Target bounty window: <strong>3–7 days</strong><br>Traditional outsourcing: <strong>3–6 weeks</strong></p>
+      </article>
+      <article>
+        <p class="label">02 &nbsp; / &nbsp; B2B software</p>
+        <h3>Continuous Rig Audit API</h3>
+        <p>Studios can run checks in CI/CD for every skin or release and stop a build if bone mappings break.</p>
+        <div class="price"><b>¥39</b> / audit <span>or</span> <b>¥299</b> / month</div>
+        <p class="offer-detail">The monthly plan includes <strong>10 audits.</strong><br><a href="http://152.175.246.208:8090/docs">Live Swagger: http://152.175.246.208:8090/docs</a></p>
+      </article>
+    </div>
+    <footer data-page="03"><a href="https://github.com/xili-147/AnimaRig/blob/main/docs/HACKQUEST_SUBMISSION.md">Pilot pricing model</a><span>Prices in CNY. Delivery windows and fees are targets for the first paid pilots.</span></footer>
+  </section>
+
+  <section class="slide network" id="slide-4" aria-labelledby="title-4">
+    <header class="mast"><p class="kicker">Bittensor suitability <span>10%</span></p><b>Anima<em>Rig</em></b></header>
+    <h2 id="title-4">Why Bittensor v11 fits <em>asynchronous work</em></h2>
+    <p class="lead">A Web2 bounty leaves subjective quality to one buyer. On Bittensor, independent validators can check the same file and Yuma Consensus can combine their judgments.</p>
+    <ol class="network-flow">
+      <li>
+        <code>bt.ServeAxon</code>
+        <h3>Miner discovery</h3>
+        <p>FastAPI miners publish their addresses on chain. Validators read them from the metagraph.</p>
+      </li>
+      <li>
+        <code>btauth/1</code>
+        <h3>Signed HTTP</h3>
+        <p>Each httpx validator signs the raw HTTP body with SR25519. Miners verify the original bytes.</p>
+      </li>
+      <li>
+        <code>POST /audit</code>
+        <h3>Rig verification</h3>
+        <p>Validators check each miner’s GLB file at L0–L2 and normalize scores by UID.</p>
+      </li>
+      <li>
+        <code>bt.SetWeights</code>
+        <h3>On-chain weights</h3>
+        <p>Automatic drand timelock commit–reveal discloses the weights one epoch later.</p>
+      </li>
+    </ol>
+    <div class="cadence"><b>3–7 days</b><span>to make a rig</span><b>360 blocks</b><span>per epoch (about 72 minutes)</span><p>Yuma uses the latest valid weights between bounties.</p></div>
+    <footer data-page="04"><a href="https://github.com/xili-147/AnimaRig/blob/main/requirements-subnet.txt"><code>bittensor==11.3.11</code></a><span>v11 removed the legacy v10 Synapse, Axon and Dendrite classes.</span></footer>
+  </section>
+
+  <section class="slide audit" id="slide-5" aria-labelledby="title-5">
+    <header class="mast"><p class="kicker">Incentive mechanism <span>30%</span></p><b>Anima<em>Rig</em></b></header>
+    <h2 id="title-5">The L0–L4 audit: <em>technical checks come first</em></h2>
+    <div class="audit-body">
+      <ol class="funnel">
+        <li>
+          <b>L0</b><div><h3>CPU pre-screen</h3><p>Check the GLB container, buffers and the target device’s limits.</p></div>
+        </li>
+        <li>
+          <b>L1</b><div><h3>Originality and Sybil checks</h3><p>Verify commit–reveal. Compare mesh, skeleton and material fingerprints. Reject late copies. In a cluster of <i>m</i> duplicates, scale each score by <strong>m<sup>−1.5</sup></strong>.</p></div>
+        </li>
+        <li>
+          <b>L2</b><div><h3>Rig and physics <code>static_geometry_proxy</code></h3><p class="limits">ρ<sub>clip</sub> ≤ 2.5% <span>θ<sub>twist</sub> ≤ 15°</span> u<sub>orphan</sub> ≤ 0.5%</p><p>Phase 2 adds four motion clips in headless Unity.</p></div>
+        </li>
+        <li class="later">
+          <b>L3</b><div><h3>Eight-view semantic scoring</h3><p>Score how well the character matches the brief from eight angles.</p></div>
+        </li>
+        <li class="later">
+          <b>L4</b><div><h3>Double-blind Elo</h3><p>Validators rank pairs without seeing the artists’ identities.</p></div>
+        </li>
+      </ol>
+      <aside class="calibration">
+        <p class="label">L4 calibration &nbsp; / &nbsp; Phase 2</p>
+        <div class="pair">
+          <figure><img src="../assets/honeypot_good.png" alt="Illustrated control with intact anatomy"><figcaption>Control</figcaption></figure>
+          <figure><img src="../assets/honeypot_trap.png" alt="Illustrated trap with a third eye and a broken arm"><figcaption>Known defect</figcaption></figure>
+        </div>
+        <p>Hidden honeypots make up <strong>15%</strong> of votes. A validator with less than 90% accuracy loses its voting weight.</p>
+        <p class="equation">A<sub>v</sub> &lt; 0.90 &nbsp;→&nbsp; w<sub>v</sub> = 0</p>
+        <p class="penalty">Slash: 25% × (1 − A<sub>v</sub>) × app stake</p>
+      </aside>
+    </div>
+    <footer data-page="05"><a href="https://github.com/xili-147/AnimaRig/blob/main/docs/WHITEPAPER.md">Scoring rules</a><span><strong>Live:</strong> L0–L2 static checks. <i>Phase 2:</i> motion tests and L3–L4.</span><span>Model: 45% technical, 25% semantic, 30% Elo.</span></footer>
+  </section>
+
+  <section class="slide simulation" id="slide-6" aria-labelledby="title-6">
+    <header class="mast"><p class="kicker">Incentive mechanism <span>30%</span></p><b>Anima<em>Rig</em></b></header>
+    <h2 id="title-6">What cheating costs over <em>20 simulated epochs</em></h2>
+    <div class="sim-body">
+      <table class="chart" aria-label="Cumulative simulated net profit in alpha for seven selected participants">
+        <thead><tr><th colspan="2">Participant</th><th><div class="axis"><span>−2,000</span><span>0</span><span>+2,000</span></div></th><th>Net profit</th></tr></thead>
+        <tbody>
+          <tr class="positive"><td>M1</td><th scope="row">Honest elite artist</th><td><div style="--amount:1884.79"></div></td><td>+1,884.79 α</td></tr>
+          <tr class="positive"><td>M2</td><th scope="row">Honest Unity artist</th><td><div style="--amount:1797"></div></td><td>+1,797.00 α</td></tr>
+          <tr><td>M5</td><th scope="row">Clipping rig</th><td><div style="--amount:280"></div></td><td>−280.00 α</td></tr>
+          <tr><td>M6</td><th scope="row">Plagiarist</th><td><div style="--amount:1440"></div></td><td>−1,440.00 α</td></tr>
+          <tr><td>M7</td><th scope="row">Sybil farm, 5 UIDs</th><td><div style="--amount:987.77"></div></td><td>−987.77 α</td></tr>
+          <tr><td>M8</td><th scope="row">Front-runner</th><td><div style="--amount:260"></div></td><td>−260.00 α</td></tr>
+          <tr><td>V5</td><th scope="row">Lazy validator</th><td><div style="--amount:688.84"></div></td><td>−688.84 α</td></tr>
+        </tbody>
+      </table>
+      <aside class="findings">
+        <div><h3>+336.6% ROI</h3><p>Honest miner M1 earned 1,884.79 α net on 560 α in operating costs.</p></div>
+        <div><h3>m<sup>−2.75</sup></h3><p>With β = 2.5, five equal-quality clones together retain just 1.2% of one rig’s weight before normalization.</p></div>
+        <div><h3>−1,096.65 α</h3><p>Colluders M9 + V6 made money but trailed an honest pair. This estimate multiplies the first epoch’s gap by 20.</p></div>
+      </aside>
+    </div>
+    <footer data-page="06"><a href="https://github.com/xili-147/AnimaRig/blob/main/sim/SIMULATION_REPORT.md">Simulation report</a><span><code>seed=42</code></span><span>27/27 simulation tests</span><span>29/29 invariants</span><span>Simulated α, not testnet earnings</span></footer>
+  </section>
+
+  <section class="slide proof" id="slide-7" aria-labelledby="title-7">
+    <header class="mast"><p class="kicker">Technical execution <span>25%</span></p><b>Anima<em>Rig</em></b></header>
+    <h2 id="title-7">NetUID 736: <em>only the honest miner earned α</em></h2>
+    <div class="chain-state">
+      <b>Live Testnet</b><span>StartCall active</span><span>SetSubnetIdentity: AnimaRig</span><a href="https://github.com/xili-147/AnimaRig/blob/main/docs/evidence/metagraph_netuid_736.json">Post-reveal block 8,685,676</a>
+    </div>
+    <div class="participants"><strong>5 active UIDs</strong><span>UID 0 &nbsp; Owner / validator</span><span>UID 1 &nbsp; Staked validator</span><code>validator_permit=True for both</code></div>
+    <table class="miners" aria-label="Three miners in the post-reveal testnet snapshot">
+      <thead><tr><th>UID</th><th>Miner</th><th>Endpoint</th><th>Audit</th><th>Weight</th><th>Incentive</th><th>Emission</th></tr></thead>
+      <tbody>
+        <tr class="pass"><td>2</td><th scope="row">Honest</th><td><a href="http://152.175.246.208:8091/health">:8091</a></td><td>PASS</td><td>1.0</td><td>65535/65535</td><td>147.601 α</td></tr>
+        <tr><td>3</td><th scope="row">Clipping</th><td><a href="http://152.175.246.208:8092/health">:8092</a></td><td>FAIL_L2</td><td>0.0</td><td>0</td><td>0 α</td></tr>
+        <tr><td>4</td><th scope="row">Late plagiarist</th><td><a href="http://152.175.246.208:8093/health">:8093</a></td><td>FAIL_L1</td><td>0.0</td><td>0</td><td>0 α</td></tr>
+      </tbody>
+    </table>
+    <div class="receipts">
+      <div>
+        <p class="label"><a href="https://github.com/xili-147/AnimaRig/blob/main/README.md">Block hashes</a></p>
+        <dl>
+          <dt>RegisterSubnet</dt><dd>0xcf2b7f56dad1b6d6c8ab870dd6e374b895c9c5edb51bd17f5c238828353c8363</dd>
+          <dt>ServeAxon</dt><dd>0x366ee2a1887b544134ae01a2d5d566848a8ecf1b47566b74c3b0926b9b6f49d2</dd>
+          <dt>SetWeights / first</dt><dd>0xde893cede0319f8aa5505dad30f18353b3640c9bcd6614b24f2aba4f697c8cee</dd>
+          <dt>SetWeights / epoch 4</dt><dd>0xc6ed81f032ba5023013d31bfddc6b83d35cee2887215032e67350de51f871283</dd>
+        </dl>
+      </div>
+      <aside><strong>102/102</strong><p>automated tests passed on Windows and Ubuntu 24.04</p><a href="https://github.com/xili-147/AnimaRig/tree/main/subnet/test_assets">4 CC0 test rigs, 380 KB</a></aside>
+    </div>
+    <footer data-page="07"><a href="https://github.com/xili-147/AnimaRig/blob/main/docs/evidence/metagraph_netuid_736.json">Metagraph</a><a href="https://github.com/xili-147/AnimaRig/blob/main/docs/evidence/weight_snapshot_736.json">Weight snapshot</a><span><code>btcli query metagraph --netuid 736 -n test --json</code></span></footer>
+  </section>
+
+  <section class="slide scope" id="slide-8" aria-labelledby="title-8">
+    <header class="mast"><p class="kicker">Technical execution <span>25%</span></p><b>Anima<em>Rig</em></b></header>
+    <h2 id="title-8">What changed since <em>the Shenzhen Ideathon</em></h2>
+    <div class="disclosure">
+      <article>
+        <p class="label">Pre-existing work &nbsp; / &nbsp; 13 Dec 2026</p>
+        <h3>Ideathon Excellence Award</h3>
+        <p>The design, simulation and WebGL prototype won the award. The project had <strong>0 lines of chain code</strong> and no testnet nodes.</p>
+      </article>
+      <article>
+        <p class="label">New work &nbsp; / &nbsp; Global Hackathon</p>
+        <h3><a href="https://github.com/xili-147/AnimaRig/commit/065e41847127c321c83cfe9f19f3c6a276fdd4cc">8,552+ lines added</a></h3>
+        <p>The count includes tests and docs. I built the v11 network, Python GLB auditor, CC0 rigs and B2B API, and deployed AnimaRig on NetUID 736.</p>
+      </article>
+    </div>
+    <table class="states" aria-label="Implemented, live testnet, and Phase 2 capabilities">
+      <thead><tr><th>Capability</th><th>Implemented &amp; tested</th><th>Live on NetUID 736</th><th>Phase 2 production goals</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Rig checks</th><td>Python GLB parser and reproducible CC0 test rigs</td><td>L0–L2 static checks on each miner’s file</td><td>Four headless Unity clips to measure motion and clipping</td></tr>
+        <tr><th scope="row">Validation</th><td>Signed HTTP requests and per-UID scores</td><td>Three FastAPI miners and a running validator</td><td>L3 eight-view scoring and L4 blind Elo voting</td></tr>
+        <tr><th scope="row">Incentives</th><td>Simulated bonds, stake penalties and honeypots</td><td>Revealed weights and on-chain emissions</td><td>Calibrate independent validators in a public Rig-Off</td></tr>
+      </tbody>
+    </table>
+    <footer data-page="08"><a href="https://github.com/xili-147/AnimaRig/commit/065e41847127c321c83cfe9f19f3c6a276fdd4cc">First engineering commit: 065e418</a><span>Example: the static proxy flagged <strong>12.4% clipping</strong> on UID 3 against a 2.5% limit.</span></footer>
+  </section>
+
+  <section class="slide business" id="slide-9" aria-labelledby="title-9">
+    <header class="mast"><p class="kicker">Scalability &amp; sustainability <span>10%</span> &nbsp; / &nbsp; Go-to-market <span>10%</span></p><b>Anima<em>Rig</em></b></header>
+    <h2 id="title-9">A ¥39 audit costs an estimated <em>¥3.02</em></h2>
+    <div class="economics">
+      <div class="demand">
+        <p class="label">Annual market estimate in CNY</p>
+        <dl>
+          <dt><span>TAM</span> ¥86.4M</dt><dd>120,000 creators × 6 audits per year × ¥120 in assumed spend per audit</dd>
+          <dt><span>SAM</span> ¥15.6M</dt><dd>18% of TAM for Chinese and Japanese Unity workflows</dd>
+          <dt><span>SOM</span> ¥0.47M</dt><dd>Target: 3% of SAM within 18 months</dd>
+        </dl>
+      </div>
+      <div class="cost">
+        <p class="label">Projected cost per asset</p>
+        <dl>
+          <dt>Static CPU audit</dt><dd>¥0.02</dd>
+          <dt>Headless Unity, Phase 2</dt><dd>¥0.60</dd>
+          <dt>Semantic checks and dispute review, amortized</dt><dd>¥2.40</dd>
+          <dt>Total</dt><dd>¥3.02</dd>
+        </dl>
+        <p><strong>92% gross margin</strong> at ¥39 per audit. The ¥299 monthly plan includes 10 audits.</p>
+        <p>The model uses an <b>8 α</b> anti-DoS bond to deter spam. It does not count as revenue.</p>
+      </div>
+    </div>
+    <div class="channels">
+      <p><b>Supply</b> Recruit BOOTH and VRChat artists through Bilibili tutorials and Federation’s Asia-Pacific hubs.</p>
+      <p><b>Demand</b> Reach indie studios and VTuber teams through Unity Asset Store tools and public rig audits.</p>
+    </div>
+    <footer data-page="09"><a href="https://github.com/xili-147/AnimaRig/blob/main/docs/HACKQUEST_SUBMISSION.md">Bottom-up model</a><span>These are pilot assumptions. The market estimate uses category spending, not our proposed API price.</span></footer>
+  </section>
+
+  <section class="slide close" id="slide-10" aria-labelledby="title-10">
+    <header class="mast"><p class="kicker">Roadmap &amp; Bitstarter ask</p><b>Anima<em>Rig</em></b></header>
+    <h2 id="title-10">A six-month path to <em>mainnet</em></h2>
+    <div class="close-body">
+      <ol class="roadmap">
+        <li>
+          <div><b>M1–2</b><span>Phase 1</span></div>
+          <div><h3>Motion testing</h3><p>Build the four-clip L2 harness in headless Unity, ship the Unity Exporter CLI and pilot L3/L4 reviews.</p></div>
+        </li>
+        <li>
+          <div><b>M3–4</b><span>Phase 2</span></div>
+          <div><h3>Incentivized testnet Rig-Off</h3><p>Recruit at least 30 MMD and Unity technical artists through Federation hubs. Calibrate multiple validators on the same rigs.</p></div>
+        </li>
+        <li>
+          <div><b>M5–6</b><span>Phase 3</span></div>
+          <div><h3>Mainnet dTAO launch</h3><p>Target a 41/41/18 split for miners, validators and the owner. Sign at least 3 indie game or VTuber studios for paid API pilots.</p></div>
+        </li>
+      </ol>
+      <aside class="ask">
+        <h3>The ask for Bitstarter</h3>
+        <p>Introduce me to independent validators for the Rig-Off and studio leads willing to test the API on a real release.</p>
+        <div class="links">
+          <a class="qr" href="https://xili-147.github.io/AnimaRig/assets/checkpoint2_demo_736.mp4"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAZoAAAGaCAAAAAATbdq/AAAE3klEQVR42u3dYW7jIBSFUTPq/rfMbCBK7yvPFKfn+zltY0+OQILYzpiXzuyftwCN0KARGjRCIzRohAaN0AgNGqFBIzRCg0Zo0AiN0KARGjRCIzRohAaN0KARGqFBIzRohEbf9ZX+4mg53AyPMReOW//bedB7YNSY0IQGjdAIDRqhQaNzdgPqq9n3q+gRvl59bT9aXmXHe2DUmNCEBo3QCA0aoUGjp+wGpCvcWf7pDHcN0n9Lz3QsrPdX3gOjxoQmNGiERmjQCA0aPW83YO9Owgh3EtLfe38u6bULRo0JTWiEBo3QoBEaobEbkNazep/hir5+LkaN0KARGjRCIzRohMZuwBWu1NPGwk/f/179joKV6wCmUWNCExqhQSM0aIRGaP7AbkD35+c9q/fus1p5DoFRY0ITGqFBIzRohEZojm7M3z+FcK+g/hc9Vw4YNUKDRmjQCI3QoBGaDyu+NqD+aXj9c/v0KQAzPNPuZw7svQfBqDGhCQ0aoUEjNEKDRjfVfm1AfS2ertS77x5Y2StIXyX9C6PGhCY0aIRGaNAIDRptbOkpgq/WzukqOv3UvHu9n559ei7pToJrA0xoQoNGaIQGjdCg0THF1wb03FFff5X79gDq6/36MaZRY0ITGqFBIzRohAaNHrwbUF/rpnfe11flK/fq79hdmEaNCU1ohAaN0KARGqE5ua8dB0nX9ulavPtbB+s7CTv2CowaE5rQoBEaNEIjNGh0U+O+6/7vu54/XdGnP135vZV3yKgxoQkNGqERGjRCg0ZP3g2or/J/6zr9+vUC9aN5boAJTWiEBo3QoBEaoTm6+E6B9yvc7hX4WDiD+pmO5pW/7xQwoQmN0KARGjRCIzSfsRtQb+93CKYr+vqrrDzRsP5uGDUmNKFBIzRCg0Zo0OjE3YD6J+lj4QRfvUr3UwXSo82W/4dRY0ITGjRCIzRohAaNnrcbkK5we77pb2w4Wrq7UP8uA88NMKEJjdCgERo0QoNGn7YbkO4V9KyOu+/kT8/5ankV1waY0IQGjdAIDRqhQaNjGivflVf/XHxldZxeTVD/tsNr4VVmy/kZNSY0oUEjNEKDRmjQaGNN1wbUn/+X7hpcLXsA3dcpzA1/YdSY0IQGjdCgERqhQaMTdwPSe/DrVw6kq+juKxvqf5v+hVFjQhMaNEIjNGiEBo2O6Qd3CqSr/O5P8Luv9u8+Wv24Ro0JTWjQCI3QoBEaNDp7N6D9wOF6euXZBCtr9itcvY/m3zNqTGhCg0ZohAaN0KDR7cV3CoyWw9Wv+5/lvYJ0vV9fn9dX/lf5GEaNCU1o0AiN0KARGjS6vdG9Eq7/bc9P6+vulWsI6q9SPz+jxoQmNGiEBo3QCA0a3dTSUwTTq/17VtHd1+SndyP07BoYNSY0oUEjNEKDRmjQ6DN2A7p7tSqvPwnwum0d3/OMQaPGhCY0aIRGaNAIDRrZDUhX2z13GaT/9v4qgfrTCz03wIQmNGiERmjQCA0afcZuwI7vI6g/HXCGuwsrd/zX70YwakxoQoNGaIQGjdCg0ZN3A8bWE+x5CkC6Pk+vSah/26FrA0xoQoNGaIQGjdCg0TGN6T0waoQGjdCgERqhQSM0aIRGaNAIDRqhERo0QoNGaIQGjdCgERqhQSM0aIQGjdAIDRqhQSM0QvPU/gMo5Q1PxhXBfAAAAABJRU5ErkJggg==" alt="Scan to play the 84-second video demonstration"></a>
+          <div>
+            <a href="https://xili-147.github.io/AnimaRig/assets/checkpoint2_demo_736.mp4">84s Demo Video</a>
+            <a href="https://github.com/xili-147/AnimaRig/blob/main/docs/evidence/metagraph_netuid_736.json">Testnet NetUID 736</a>
+            <a href="http://152.175.246.208:8090/docs">Live B2B API :8090/docs</a>
+          </div>
+        </div>
+        <a href="https://github.com/xili-147/AnimaRig">github.com/xili-147/AnimaRig</a>
+        <a href="https://xili-147.github.io/AnimaRig/">xili-147.github.io/AnimaRig/</a>
+      </aside>
+    </div>
+    <footer data-page="10"><span class="tagline">Not Images — Game-Ready Souls.</span></footer>
+  </section>
+  <nav aria-label="Slide navigation">
+    <button type="button" id="prev" title="Previous slide (←)" aria-label="Previous slide">←</button>
+    <output aria-live="polite" aria-atomic="true">01 / 10</output>
+    <button type="button" id="next" title="Next slide (→ or Space)" aria-label="Next slide">→</button>
+  </nav>
+</main>
+</body>
+</html>
