@@ -99,12 +99,22 @@ class FixtureIntegrityTests(unittest.TestCase):
         )
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
-        self.assertEqual(module._build_rig_glb("honest"), _read(HONEST))
-        self.assertEqual(module._build_rig_glb("clipping"), _read(CLIPPING))
-        self.assertEqual(module._build_invalid_glb(), _read(INVALID))
-        clone = module._build_rig_glb("clone", jitter_sigma=0.0004)
-        self.assertEqual(clone, _read(CLONE))
-        self.assertNotEqual(hashlib.sha256(clone).digest(), hashlib.sha256(_read(HONEST)).digest())
+        honest_a = module._build_rig_glb("honest")
+        honest_b = module._build_rig_glb("honest")
+        self.assertEqual(honest_a, honest_b)
+        self.assertEqual(module._build_rig_glb("clipping"), module._build_rig_glb("clipping"))
+        self.assertEqual(module._build_invalid_glb(), module._build_invalid_glb())
+        clone_a = module._build_rig_glb("clone", jitter_sigma=0.0004)
+        clone_b = module._build_rig_glb("clone", jitter_sigma=0.0004)
+        self.assertEqual(clone_a, clone_b)
+        self.assertNotEqual(hashlib.sha256(clone_a).digest(), hashlib.sha256(honest_a).digest())
+        # Cross-OS geometry parity against committed fixtures (libm sin/cos can differ by 1 ULP).
+        for built, path in ((honest_a, HONEST), (module._build_rig_glb("clipping"), CLIPPING), (clone_a, CLONE)):
+            p_built = parse_glb_bytes(built)
+            p_disk = parse_glb_bytes(_read(path))
+            self.assertEqual(p_built.triangle_count, p_disk.triangle_count)
+            self.assertEqual(p_built.bone_count, p_disk.bone_count)
+            self.assertAlmostEqual(p_built.height_m, p_disk.height_m, places=5)
 
 
 class L0StructuralTests(unittest.TestCase):
@@ -606,10 +616,11 @@ class ShowcaseCrossCheckTests(unittest.TestCase):
 class SimulationParityTests(unittest.TestCase):
     def test_mechanism_simulator_source_is_untouched(self):
         path = os.path.join(REPO_ROOT, "sim", "test_mechanism.py")
+        normalised = _read(path).replace(b"\r\n", b"\n")
         self.assertEqual(
-            hashlib.sha256(_read(path)).hexdigest(),
-            "13b83989fba637600971c4a456516d377be56d7f7b3bd48e5533dde74c94d83f",
-            "sim/test_mechanism.py must stay byte-identical",
+            hashlib.sha256(normalised).hexdigest(),
+            "770c8fc7629da0c9cdff0bc894777c9fc7824f016b61a7a37b9e14687d5e5433",
+            "sim/test_mechanism.py must stay content-identical across CRLF/LF checkouts",
         )
 
     def test_canonical_constants_are_imported_not_redefined(self):

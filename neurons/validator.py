@@ -57,9 +57,12 @@ def _load_wallet(args: argparse.Namespace) -> Any:
     if args.mock_chain or not is_bittensor_available():
         return None
     try:
-        import bittensor as bt
-
-        return bt.Wallet(name=args.wallet_name, hotkey=args.wallet_hotkey)  # type: ignore[attr-defined]
+        try:
+            from bittensor.wallet import Wallet
+        except ImportError:
+            import bittensor as bt
+            Wallet = bt.Wallet  # type: ignore[attr-defined]
+        return Wallet(name=args.wallet_name, hotkey=args.wallet_hotkey)
     except Exception as exc:  # pragma: no cover - requires bittensor
         logger.error("failed to load wallet: %s", exc)
         raise
@@ -80,13 +83,14 @@ def run(args: argparse.Namespace) -> int:
         bridge.register_mock_miner(endpoint)
     fallback = {ep.uid: (ep.hotkey, ep.base_url) for ep in explicit}
 
+    resolved_hotkey = args.hotkey or (str(wallet.hotkey.ss58_address) if wallet is not None else "")
     validator = AnimaRigValidator(
         netuid=args.netuid,
         network=args.network,
         chain_endpoint=args.chain_endpoint,
         envelope_name=args.envelope,
         mock_chain=mock_mode,
-        hotkey=args.hotkey or "",
+        hotkey=resolved_hotkey,
         wallet=wallet,
         timeout_s=args.timeout,
         output_dir=Path(args.output_dir) if args.output_dir else None,

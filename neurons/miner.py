@@ -36,8 +36,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--chain-endpoint", default="wss://test.finney.opentensor.ai:443")
     parser.add_argument("--wallet.name", dest="wallet_name", default="animarig")
     parser.add_argument("--wallet.hotkey", dest="wallet_hotkey", default="default")
-    parser.add_argument("--axon.ip", dest="axon_ip", default="0.0.0.0")
+    parser.add_argument("--axon.ip", dest="axon_ip", default="0.0.0.0", help="public IP announced via ServeAxon")
     parser.add_argument("--axon.port", dest="axon_port", type=int, default=8091)
+    parser.add_argument("--bind-host", dest="bind_host", default="0.0.0.0", help="local interface to bind HTTP server")
     parser.add_argument("--asset-path", default=None, help="path to .glb/.vrm to serve")
     parser.add_argument("--asset-dir", default=None, help="directory to auto-select an asset from")
     parser.add_argument("--commit-delay", type=float, default=0.0, help="seconds to delay commit_ts")
@@ -51,9 +52,12 @@ def _load_wallet(args: argparse.Namespace) -> Any:
     if args.mock_chain or not is_bittensor_available():
         return None
     try:
-        import bittensor as bt
-
-        return bt.Wallet(name=args.wallet_name, hotkey=args.wallet_hotkey)  # type: ignore[attr-defined]
+        try:
+            from bittensor.wallet import Wallet
+        except ImportError:
+            import bittensor as bt
+            Wallet = bt.Wallet  # type: ignore[attr-defined]
+        return Wallet(name=args.wallet_name, hotkey=args.wallet_hotkey)
     except Exception as exc:  # pragma: no cover - requires bittensor
         logger.error("failed to load wallet: %s", exc)
         raise
@@ -99,7 +103,7 @@ def run(args: argparse.Namespace) -> int:
     receipt = bridge.serve_axon(args.netuid, args.axon_ip, args.axon_port, wallet=wallet)
     logger.info("serve_axon receipt: %s", receipt)
 
-    run_miner_server(miner, args.axon_ip, args.axon_port, mock_mode=mock_mode)
+    run_miner_server(miner, args.bind_host, args.axon_port, mock_mode=mock_mode)
     return 0
 
 

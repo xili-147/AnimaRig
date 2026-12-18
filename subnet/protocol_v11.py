@@ -359,26 +359,31 @@ def _verify_real(
     allowed_senders: Optional[set],
 ) -> AuthIdentity:
     bt = _import_bittensor()  # pragma: no cover - Linux only
+    raw_headers = dict(headers)
     try:
-        ok = bt.http_auth.verify(
-            request_headers=dict(headers),
-            body_bytes=body_bytes,
+        caller = bt.http_auth.verify(
+            raw_headers,
+            body_bytes,
             method=method.upper(),
             path=path,
             self_hotkey_ss58=self_hotkey,
+            expected_crypto_type=1,  # sr25519 standard Bittensor hotkey
         )
-    except TypeError:
-        ok = bt.http_auth.verify(dict(headers), body_bytes, method.upper(), path, self_hotkey)
     except Exception as exc:  # pragma: no cover - Linux only
         raise AuthError(f"btauth/1 verification failed: {exc}") from exc
-    if not ok:
+    if not caller:
         raise AuthError("btauth/1 verification rejected the request")
-    sender = _header_get(headers, BTAUTH_SENDER_HEADER) or ""
+    sender = (
+        getattr(caller, "hotkey_ss58", None)
+        or _header_get(headers, BTAUTH_SENDER_HEADER)
+        or _header_get(headers, "x-bittensor-hotkey")
+        or ""
+    )
     if not sender:
-        raise AuthError("unsigned request: no sender header")
+        raise AuthError("unsigned request: no sender hotkey")
     if allowed_senders is not None and sender not in allowed_senders:
         raise AuthError("sender hotkey not in allow-list")
-    return AuthIdentity(hotkey_ss58=sender, mode="btauth/1", verified=True)
+    return AuthIdentity(hotkey_ss58=str(sender), mode="btauth/1", verified=True)
 
 
 def verify_request(
@@ -416,7 +421,7 @@ def verify_request(
             allowed_senders,
             timestamp_window_s,
         )
-    return _verify_real(norm, body_bytes, method, path, self_hotkey, allowed_senders)
+    return _verify_real(headers, body_bytes, method, path, self_hotkey, allowed_senders)
 
 
 # ---------------------------------------------------------------------------
@@ -467,7 +472,11 @@ class ChainBridge:
     def _get_subtensor(self):  # pragma: no cover - Linux only
         if self._subtensor is None:
             bt = _import_bittensor()
-            self._subtensor = bt.Subtensor(network=self.chain_endpoint)
+            target = self.network if self.network in ("test", "finney", "local") and not str(self.chain_endpoint).startswith("ws") else self.chain_endpoint
+            try:
+                self._subtensor = bt.Subtensor(target)
+            except TypeError:
+                self._subtensor = bt.Subtensor(network=target)
         return self._subtensor
 
     def register_mock_miner(self, endpoint: MinerEndpoint) -> None:
@@ -504,26 +513,55 @@ class ChainBridge:
         sub = self._get_subtensor()
         metagraph = sub.subnets.metagraph(netuid)
         endpoints = []
-        for uid in range(len(metagraph.hotkeys)):
-            axon = getattr(metagraph, "axons", None)
-            if axon is None:
-                continue
-            try:
-                entry = axon[uid]
-            except Exception:
-                continue
+
+        def _extract_ip_port(entry: Any) -> Tuple[str, int]:
+            if entry is None:
+                return "", 0
+            if isinstance(entry, str):
+                s = entry.strip()
+                if ":" in s:
+                    h, _, p = s.rpartition(":")
+                    try:
+                        return h, int(p)
+                    except ValueError:
+                        return "", 0
+                return "", 0
             raw_ip = getattr(entry, "ip", "")
             if isinstance(raw_ip, int):
-                # v11 metagraph axons expose ip as a packed u32.
-                ip = ".".join(str((raw_ip >> shift) & 0xFF) for shift in (24, 16, 8, 0))
+                ip_str = ".".join(str((raw_ip >> shift) & 0xFF) for shift in (24, 16, 8, 0))
             else:
-                ip = str(raw_ip or "")
-            port = int(getattr(entry, "port", 0) or 0)
-            if not ip or port <= 0 or ip in ("0.0.0.0", "0"):
-                continue
-            endpoints.append(
-                MinerEndpoint(uid=uid, hotkey=str(metagraph.hotkeys[uid]), host=ip, port=port)
-            )
+                ip_str = str(raw_ip or "")
+            return ip_str, int(getattr(entry, "port", 0) or 0)
+
+        neurons = getattr(metagraph, "neurons", None)
+        if neurons is not None:
+            for neuron in neurons:
+                ip, port = _extract_ip_port(getattr(neuron, "axon", None))
+                if not ip or port <= 0 or ip in ("0.0.0.0", "0"):
+                    continue
+                endpoints.append(
+                    MinerEndpoint(
+                        uid=int(getattr(neuron, "uid", 0)),
+                        hotkey=str(getattr(neuron, "hotkey", "")),
+                        host=ip,
+                        port=port,
+                    )
+                )
+        else:
+            for uid in range(len(metagraph.hotkeys)):
+                axon = getattr(metagraph, "axons", None)
+                if axon is None:
+                    continue
+                try:
+                    entry = axon[uid]
+                except Exception:
+                    continue
+                ip, port = _extract_ip_port(entry)
+                if not ip or port <= 0 or ip in ("0.0.0.0", "0"):
+                    continue
+                endpoints.append(
+                    MinerEndpoint(uid=uid, hotkey=str(metagraph.hotkeys[uid]), host=ip, port=port)
+                )
         if fallback_endpoints:
             known = {ep.uid for ep in endpoints}
             for uid, (hotkey, url) in fallback_endpoints.items():
@@ -565,14 +603,17 @@ class ChainBridge:
         sub = self._get_subtensor()
         axon = bt.ServeAxon(netuid=netuid, ip=ip, port=int(port), protocol=4)
         receipt = sub.execute(axon, wallet)
+        ok = bool(getattr(receipt, "success", True))
         return {
             "netuid": netuid,
             "ip": ip,
             "port": int(port),
             "mode": "testnet",
-            "ok": True,
-            "block": block_of(sub),
+            "ok": ok,
+            "block": getattr(receipt, "block_number", None) or block_of(sub),
+            "block_hash": getattr(receipt, "block_hash", None),
             "tx": str(receipt) if receipt is not None else None,
+            "error": str(getattr(receipt, "error", None)) if not ok else None,
         }
 
     # -- weights -----------------------------------------------------------
@@ -622,7 +663,16 @@ class ChainBridge:
         sub = self._get_subtensor()
         config = bt.SetWeights(netuid=netuid, uids=norm_uids, weights=norm_weights)
         receipt = sub.execute(config, wallet)  # pragma: no cover - Linux only
-        return {**base, "mode": "testnet", "ok": True, "block": block_of(sub), "tx": str(receipt) if receipt is not None else None}
+        ok = bool(getattr(receipt, "success", True))
+        return {
+            **base,
+            "mode": "testnet",
+            "ok": ok,
+            "block": getattr(receipt, "block_number", None) or block_of(sub),
+            "block_hash": getattr(receipt, "block_hash", None),
+            "tx": {"block_hash": getattr(receipt, "block_hash", None), "repr": str(receipt)} if receipt is not None else None,
+            "error": str(getattr(receipt, "error", None)) if not ok else None,
+        }
 
 
 def parse_endpoint(uid: int, hotkey: str, url: str) -> MinerEndpoint:
