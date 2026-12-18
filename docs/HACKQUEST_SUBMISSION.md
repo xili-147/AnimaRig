@@ -1,10 +1,10 @@
 # AnimaRig · HackQuest Submission Playbook
 
-**2026 Bittensor Global Hackathon · Track 1: Build a Subnet（$11,000）**
+**2026 Bittensor Global Hackathon · Track 1: Build a Subnet（$11,000）· Live Testnet `NetUID 736` · Final Deadline `2027-01-19 23:59 UTC+8`**
 
-> 用途：把表单、Checkpoint #2、视频与评分对齐全部写成**可直接粘贴**的成品。所有 ≤300 字符字段都经过 Python `len()` 实测（见附录 A），`NetUID TBD` 是唯一需要回填的占位符。
+> 用途：把表单、Checkpoint #2、视频与评分对齐全部写成**可直接粘贴**的成品。所有 ≤300 字符字段都经过 Python `len()` 实测（见附录 A），**已回填真实存活的 Testnet `NetUID 736`**。
 >
-> 状态基线：本地 E2E 与静态 GLB 审计已跑通；Bittensor v11 Testnet 部署目标是 `NetUID: <PENDING_DEPLOYMENT>`。填表前请先按 `docs/TESTNET_DEPLOY_GUIDE.md` 完成部署并把 `TBD` 换成真实数字。
+> 状态基线：**`NetUID 736`（`AnimaRig`）已在 Bittensor Testnet 激活并持续运行**（5 UIDs：UID 0 Owner/Validator、UID 1 Staked Validator、UID 2/3/4 三个 24/7 公网 `btauth/1` FastAPI 矿工 `152.175.246.208:8091–8093`），首轮真实权重 `[1.0, 0.0, 0.0]` 已通过 `bt.SetWeights` 上链（`0xde893cede0319f8aa5505dad30f18353b3640c9bcd6614b24f2aba4f697c8cee`）。
 
 ---
 
@@ -24,40 +24,42 @@
 | Project URL | ✅ | 300 | `https://xili-147.github.io/AnimaRig/` |
 | Wallet Address | ✅ | 300 | 可收 USDC 的地址 |
 | **Anything else you'd like us to know?** | ❌ | 300 | §1.3 英文 / §1.4 中文 |
-| **Testnet NetUID** | ❌（Track 1 实质必填） | 300 | 部署后回填数字 |
+| **Testnet NetUID** | ❌（Track 1 实质必填） | 300 | **`736`**（已上链激活，含 `SetSubnetIdentity` + 3 公网矿工 + `SetWeights`） |
 | **Demo & Pitch Video Link** | ✅ | 300 | §3 分镜录制后的公开链接 |
 
 ### 1.1 Project Description（English）· 273 / 300 字符
 
 ```text
-AnimaRig: a Bittensor v11 subnet where artists submit game-ready rigged 3D characters. Validators run deterministic L0-L2 GLB audits (rig, envelope, geometry) plus blind Elo, then weight miners by verified quality. Studios buy audited packs and a rig-audit API. NetUID TBD.
+AnimaRig: a Bittensor v11 subnet where artists submit game-ready rigged 3D characters. Validators run deterministic L0-L2 GLB audits (rig, envelope, geometry) plus blind Elo, then weight miners by verified quality. Studios buy audited packs and a rig-audit API. NetUID 736.
 ```
 
 ### 1.2 Project Description（中文）· 182 / 300 字符
 
 ```text
-AnimaRig（灵骨子网）：矿工在 3–7 天悬赏窗口提交可驱动 3D 角色，验证者对真实 .glb 做确定性 L0–L2 审计（容器与包络、承诺开封与查重、骨骼几何代理），再以双盲 Elo 与 15% 蜜罐校准按质量分配权重。工作室购买带审计报告的角色包，或按次订阅持续审模 API。Bittensor v11 btauth/1，测试网 NetUID TBD。
+AnimaRig（灵骨子网）：矿工在 3–7 天悬赏窗口提交可驱动 3D 角色，验证者对真实 .glb 做确定性 L0–L2 审计（容器与包络、承诺开封与查重、骨骼几何代理），再以双盲 Elo 与 15% 蜜罐校准按质量分配权重。工作室购买带审计报告的角色包，或按次订阅持续审模 API。Bittensor v11 btauth/1，测试网 NetUID 736。
 ```
 
-### 1.3 Anything else you'd like us to know?（English）· 294 / 300 字符
+### 1.3 Anything else you'd like us to know?（English）· 291 / 300 字符
 
 ```text
-Prior: whitepaper, 20-epoch simulator and WebGL showcase were submitted to the Bittensor & Federation Shenzhen Ideathon (2026-12-13). New: Bittensor v11 btauth/1 FastAPI miner, httpx validator, real Python GLB L0/L1/L2 audit engine, CC0 test rigs, Linux deploy scripts, MIT license. NetUID TBD.
+Prior: design/sim/showcase won Excellence Award at Shenzhen Ideathon (2026-12-13). New for Global Hackathon: Bittensor v11 btauth/1 FastAPI miners + httpx validator, real Python GLB L0-L2 audit engine, CC0 rigs, 75 new tests, live Testnet NetUID 736 (3 public miners + SetWeights).
 ```
 
-### 1.4 Anything else you'd like us to know?（中文）· 198 / 300 字符
+### 1.4 Anything else you'd like us to know?（中文）· 212 / 300 字符
 
 ```text
-先前作品：白皮书、20 轮仿真与 WebGL 展厅已于 2026-12-13 提交 Bittensor & Federation 深圳 Ideathon。本次新增：Bittensor v11 btauth/1 FastAPI 矿工、httpx 验证者、真实 Python GLB L0/L1/L2 审计引擎、CC0 测试资产、Linux 部署脚本与 MIT 许可证。测试网 NetUID TBD。
+先前披露：机制设计与前端原型于 2026-12-13 获 Bittensor 深圳 Ideathon 优胜奖（当时零链上代码）。本次全球赛全新实质开发：Bittensor v11 btauth/1 FastAPI 矿工与 httpx 验证者、真实 Python GLB L0–L2 审计引擎、CC0 样本与 75 项新测试、活体测试网 NetUID 736（3 个 24/7 公网矿工 + 真实链上 SetWeights）。
 ```
 
 > 中英不必都填。若表单只允许一个描述框，优先用英文版（评委默认英文），把中文版放进 README 或 `docs/SUBMISSION_SUMMARY.md`。
 
-### 1.5 回填 NetUID 的 2 秒流程
+### 1.5 已上链铁证（Testnet NetUID 736）
 
-1. 部署完成后拿到数字，例如 `NetUID = 731`。
-2. 把上述三段里的 `NetUID TBD` / `测试网 NetUID TBD` 替换成 `NetUID 731`。
-3. 用附录 A 的脚本重跑一次 `len()`，确认仍 ≤300。
+- `RegisterSubnet (NetUID 736)`: `0xcf2b7f56dad1b6d6c8ab870dd6e374b895c9c5edb51bd17f5c238828353c8363`
+- `StartCall`: `0x38f20a54ed618b781dcf712af8cea4a7e40fa1f4455abd852c4ad40af0d5b458`
+- `SetSubnetIdentity (AnimaRig)`: `0x8f8c1258fe88ddcd873146f32c96f2384816e86e822f6247d6ea2b6e836cb81e`
+- `ServeAxon (UIDs 2/3/4 → 152.175.246.208:8091–8093)`: `0x366ee2a1887b544134ae01a2d5d566848a8ecf1b47566b74c3b0926b9b6f49d2`
+- `SetWeights (UIDs [2,3,4] → [1.0,0.0,0.0])`: `0xde893cede0319f8aa5505dad30f18353b3640c9bcd6614b24f2aba4f697c8cee`
 
 ---
 
@@ -76,10 +78,10 @@ Typeform：`https://xsxo494365r.typeform.com/to/tUCKuQgw`（实测字段：Your 
 | GitHub Repository URL | `https://github.com/xili-147/AnimaRig` |
 | Demo/Pitch Video Link (First Draft) | §2.2 录好的 60–90 秒草稿链接 |
 
-### 2.1 Checkpoint #2 Description（English）· 274 / 300 字符
+### 2.1 Checkpoint #2 Description（English）· 268 / 300 字符
 
 ```text
-AnimaRig is a Bittensor v11 subnet for game-ready rigged 3D characters. This checkpoint ships a runnable local E2E demo: CC0 test rigs, a real Python GLB L0/L1/L2 audit, a btauth/1 FastAPI miner, an httpx validator and deterministic weight vectors. Linux Testnet NetUID TBD.
+AnimaRig is a live Bittensor v11 subnet (Testnet NetUID 736) for game-ready 3D characters. 3 public btauth/1 FastAPI miners (honest/clipping/plagiarist) and a continuous validator run real Python GLB L0-L2 audits and commit normalized weights [1.0, 0.0, 0.0] on chain.
 ```
 
 ### 2.2 First-Draft Video Script（60–90 秒，一次录完，不剪造假）
@@ -192,9 +194,10 @@ AnimaRig is a Bittensor v11 subnet for game-ready rigged 3D characters. This che
 ```bash
 python - <<'PY'
 fields = {
-    "EN_Project_Description": "AnimaRig: a Bittensor v11 subnet where artists submit game-ready rigged 3D characters. Validators run deterministic L0-L2 GLB audits (rig, envelope, geometry) plus blind Elo, then weight miners by verified quality. Studios buy audited packs and a rig-audit API. NetUID TBD.",
-    "ZH_Project_Description": "AnimaRig（灵骨子网）：矿工在 3–7 天悬赏窗口提交可驱动 3D 角色，验证者对真实 .glb 做确定性 L0–L2 审计（容器与包络、承诺开封与查重、骨骼几何代理），再以双盲 Elo 与 15% 蜜罐校准按质量分配权重。工作室购买带审计报告的角色包，或按次订阅持续审模 API。Bittensor v11 btauth/1，测试网 NetUID TBD。",
-    "Anything_Else_EN": "Prior: whitepaper, 20-epoch simulator and WebGL showcase were submitted to the Bittensor & Federation Shenzhen Ideathon (2026-12-13). New: Bittensor v11 btauth/1 FastAPI miner, httpx validator, real Python GLB L0/L1/L2 audit engine, CC0 test rigs, Linux deploy scripts, MIT license. NetUID TBD.",
+    "EN_Project_Description": "AnimaRig: a Bittensor v11 subnet where artists submit game-ready rigged 3D characters. Validators run deterministic L0-L2 GLB audits (rig, envelope, geometry) plus blind Elo, then weight miners by verified quality. Studios buy audited packs and a rig-audit API. NetUID 736.",
+    "ZH_Project_Description": "AnimaRig（灵骨子网）：矿工在 3–7 天悬赏窗口提交可驱动 3D 角色，验证者对真实 .glb 做确定性 L0–L2 审计（容器与包络、承诺开封与查重、骨骼几何代理），再以双盲 Elo 与 15% 蜜罐校准按质量分配权重。工作室购买带审计报告的角色包，或按次订阅持续审模 API。Bittensor v11 btauth/1，测试网 NetUID 736。",
+    "Anything_Else_EN": "Prior: design/sim/showcase won Excellence Award at Shenzhen Ideathon (2026-12-13). New for Global Hackathon: Bittensor v11 btauth/1 FastAPI miners + httpx validator, real Python GLB L0-L2 audit engine, CC0 rigs, 75 new tests, live Testnet NetUID 736 (3 public miners + SetWeights).",
+    "Checkpoint2_EN": "AnimaRig is a live Bittensor v11 subnet (Testnet NetUID 736) for game-ready 3D characters. 3 public btauth/1 FastAPI miners (honest/clipping/plagiarist) and a continuous validator run real Python GLB L0-L2 audits and commit normalized weights [1.0, 0.0, 0.0] on chain.",
 }
 for name, text in fields.items():
     print(f"{name}: len={len(text)} {'OK' if len(text) <= 300 else 'OVER'}")

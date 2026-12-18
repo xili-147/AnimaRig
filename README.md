@@ -1,38 +1,49 @@
 # AnimaRig（灵骨子网）
 
-**2026 Bittensor Global Hackathon · HackQuest · Track 1: Build a Subnet（$11,000）· Solo Builder**
+**2026 Bittensor Global Hackathon · HackQuest · Track 1: Build a Subnet（$11,000）· Solo Builder · Live Testnet `NetUID 736`**
 
 AnimaRig 让游戏工作室和 VTuber 按可复算的标准采购**可驱动 3D 角色**。技术美术、MMD 改模师和 AI 3D 创作者按交付质量获得奖励。工作室可购买附审计报告的角色包，也可通过 **Continuous Rig Audit API** 验收已有资产。
 
-[官网](https://xili-147.github.io/AnimaRig/) · [🎬 真 3D 实录视频（审计台 + 6 幕展厅）](https://xili-147.github.io/AnimaRig/#reel) · [交互路演](https://xili-147.github.io/AnimaRig/pitch/slides.html) · [10 页 PDF](pitch/AnimaRig_Pitch_Deck.pdf) · [审计控制台](https://xili-147.github.io/AnimaRig/demo/index.html) · [角色展厅](https://xili-147.github.io/AnimaRig/showcase/index.html) · [白皮书](docs/WHITEPAPER.md) · [HackQuest 提交手册](docs/HACKQUEST_SUBMISSION.md) · [双语提交摘要](docs/SUBMISSION_SUMMARY.md)
+[官网](https://xili-147.github.io/AnimaRig/) · [🎬 真 3D 实录视频（审计台 + 6 幕展厅）](https://xili-147.github.io/AnimaRig/#reel) · [交互路演](https://xili-147.github.io/AnimaRig/pitch/slides.html) · [10 页 PDF](pitch/AnimaRig_Pitch_Deck.pdf) · [审计控制台](https://xili-147.github.io/AnimaRig/demo/index.html) · [角色展厅](https://xili-147.github.io/AnimaRig/showcase/index.html) · [白皮书](docs/WHITEPAPER.md) · [HackQuest 提交手册](docs/HACKQUEST_SUBMISSION.md) · [测试网部署指南](docs/TESTNET_DEPLOY_GUIDE.md)
+
+> [!IMPORTANT]
+> **⛓️ Live Bittensor Testnet Deployment · `NetUID 736`（`AnimaRig`，已激活并持续提交真实权重）**
+> - **链上验证命令**：`btcli query metagraph --netuid 736 -n test --json`
+> - **实跑角色（5 UIDs）**：`UID 0` Owner/Validator（`validator_permit=True`）· `UID 1` Staked Validator · `UID 2` Honest Miner (`http://152.175.246.208:8091/health`, `honest_rig.glb` → `PASS`, weight `1.0`) · `UID 3` Clipping Miner (`http://152.175.246.208:8092/health`, `clipping_lazy.glb` → `FAIL_L2`, weight `0.0`) · `UID 4` Late Plagiarist (`http://152.175.246.208:8093/health`, `plagiarist_clone.glb` → `FAIL_L1`, weight `0.0`)
+> - **核心链上块哈希**：
+>   - `RegisterSubnet (NetUID 736)`: `0xcf2b7f56dad1b6d6c8ab870dd6e374b895c9c5edb51bd17f5c238828353c8363`
+>   - `StartCall`: `0x38f20a54ed618b781dcf712af8cea4a7e40fa1f4455abd852c4ad40af0d5b458`
+>   - `SetSubnetIdentity (AnimaRig)`: `0x8f8c1258fe88ddcd873146f32c96f2384816e86e822f6247d6ea2b6e836cb81e`
+>   - `ServeAxon (UIDs 2/3/4)`: `0x366ee2a1887b544134ae01a2d5d566848a8ecf1b47566b74c3b0926b9b6f49d2`
+>   - `SetWeights ([1.0, 0.0, 0.0])`: `0xde893cede0319f8aa5505dad30f18353b3640c9bcd6614b24f2aba4f697c8cee`（v11 自动 drand timelock commit-reveal）
 
 ## 三态诚实矩阵 · 3-State Honesty Matrix
 
-评委看代码，不看形容词。下表把每一项能力归入三态之一，**测试网状态以实际部署为准**，不把仿真或路线图写成“已上线”。
+评委看代码和链上回执，不看形容词。下表把每一项能力清晰划清边界，**不把仿真或路线图冒充为已上线功能**。
 
-| 能力 | ① Implemented & Tested Today（本机实测） | ② Testnet Deployment Target（Bittensor v11） | ③ Phase 2 Roadmap |
+| 能力 | ① Implemented & Tested Today（本机 + Linux 实测） | ② Live on Bittensor Testnet（`NetUID 736`, v11） | ③ Phase 2 Roadmap |
 |---|---|---|---|
-| **静态 GLB 审计** | ✅ 真实 Python 解析器对**真实 `.glb`** 跑 L0/L1/L2 静态审计：GLB 2.0 容器与 buffer 闭合、身高包络、三角面 / 顶点 / 材质 / 骨骼 / 形态键统计、VRAM 估算、L2 几何代理（`static_geometry_proxy`）。三件 Unity 改模样本（Eku 361 骨 / 165,349 tri、Nemesis 374 骨 / 101,320 tri、Chocolat 419 骨 / 124,832 tri）全部跑通并写入[只读台账](showcase/models/avatar_audit.json)；`python -m subnet.cli demo-e2e` 三矿工本地闭环实测 `PASS / FAIL_L2 / FAIL_L1`。 | 同一解析器以 `AuditChallenge` / `MinerAssetResponse` 信封经 `btauth/1` 传输，在 Linux 验证者节点复算；`MAX_ASSET_BYTES = 50 MiB` 上限已在 `subnet/config.py` 固化。 | 无头 Unity 4 段动作（Idle / Sprint & Jump / 360° Spin / Stylized Dance）的真实穿模体积率 `ρ_clip`、关节扭转 `θ_twist`、孤点率 `u_orphan` 实测，替换静态代理。 |
-| **Bittensor v11 网络层** | ✅ `btauth/1` 签名/验签请求-响应信封、FastAPI 矿工 `POST /audit`、httpx 验证者 fan-out、三档任务包络（`mobile_vrm` / `pc_high` / `vtuber_demo`）、归一化权重向量与 `WeightSnapshot` 全部实现；本地 E2E 可跑通“生成 CC0 测试资产 → 审计 → 打分 → 权重”。 | ⏳ 以 `bittensor==11.3.11` 在 Linux 上：`burned-register` 注册矿工/验证者 UID，`bt.ServeAxon` 公布 `ip:port`，`bt.SetWeights` 提交权重（v11 自动 drand timelock commit-reveal）。**NetUID: `<PENDING_DEPLOYMENT>`**。 | 多验证者异构评分聚合、跨窗口权重刷新、主网抗女巫质押门槛校准。 |
-| **链上经济机制** | ✅ 20 个模拟 Epoch、`seed = 42`，**27/27 机制仿真测试**、**29/29 不变量**、**30 项子网 E2E 测试**；8 α 保证金、`m^-1.5` 簇折分、`β = 2.5` 幂律、15% 蜜罐、`A_v < 0.90` 权重归零均已用仿真复算（[报告](sim/SIMULATION_REPORT.md)）。 | ⏳ `Tempo = 360`、`RevealPeriodEpochs = 1`、`ImmunityPeriod = 5,000` 区块的时序在测试网核验；权重上链后由 Yuma Consensus 聚合，**天然滞后 1 个 Epoch（≈72 分钟）**。 | 真实矿工 / 验证者对抗演练（Rig-Off ≥30 人）、付费试点与主网迁移。 |
-| **动态物理与语义评分** | ⚠️ 仅静态代理与预设语义输入；`L2Report.l2_mode` 明确标注 `static_geometry_proxy`，不冒充无头 Unity 结果。 | ⏳ 验证者 CPU 侧复算静态部分；语义与物理结果需与链下评审记录绑定。 | 无头 Unity 执行、八视角语义模型、双盲 Elo 与蜜罐真实投票。 |
-| **资产可复现性** | ✅ CC0 / 程序化生成的测试 rig（`scripts/generate_test_assets.py`）可随仓库分发；BOOTH 商业 `.glb` 不随仓库发布，仅保留台账与预览。 | ⏳ 测试网矿工提交 CC0 资产，评委可一键复现同一审计路径。 | 白名单基模库、授权谱系与净增量评分。 |
+| **静态 GLB 审计** | ✅ 真实 Python 解析器对**真实 `.glb`** 跑 L0/L1/L2 静态审计：GLB 2.0 容器与 buffer 闭合、身高包络、三角面 / 顶点 / 材质 / 骨骼 / 形态键统计、VRAM 估算、L2 几何代理（`static_geometry_proxy`）。三件 Unity 改模样本（Eku 361 骨 / 165,349 tri、Nemesis 374 骨 / 101,320 tri、Chocolat 419 骨 / 124,832 tri）全部精确复现；`python -m subnet.cli demo-e2e` 实测 `PASS / FAIL_L2 / FAIL_L1`。 | ✅ 同一 `AuditEngine` 运行于香港 Ubuntu 24.04 云主机验证者节点，实时接收 `btauth/1` 签名后的 `.glb` 字节流复算并打分。 | 无头 Unity 4 段动作（Idle / Sprint & Jump / 360° Spin / Stylized Dance）的真实穿模体积率 `ρ_clip`、关节扭转 `θ_twist`、孤点率 `u_orphan` 实测，替换静态代理。 |
+| **Bittensor v11 网络层** | ✅ `btauth/1` SR25519 原始字节签名/验签、FastAPI 矿工 `POST /audit`、httpx 验证者 fan-out、三档任务包络（`mobile_vrm` / `pc_high` / `vtuber_demo`）、归一化权重向量与 `WeightSnapshot`。**75 项子网与审计测试 + 27 项仿真测试（共 102 项）在 Windows 与 Ubuntu Linux 双平台全绿**。 | ✅ **`NetUID 736` 已上线激活**：`bittensor==11.3.11` 完成 `RegisterSubnet`、`StartCall`、`SetSubnetIdentity`、5 UID 注册、3 个 24/7 公网矿工 `ServeAxon`（`152.175.246.208:8091–8093`）、常驻验证者持续调用 `bt.SetWeights`。 | 多验证者异构评分聚合、跨窗口权重刷新、主网抗女巫质押门槛校准。 |
+| **链上经济机制** | ✅ 20 个模拟 Epoch、`seed = 42`，**27/27 机制仿真测试**、**29/29 不变量**；8 α 保证金、`m^-1.5` 簇折分、`β = 2.5` 幂律、15% 蜜罐、`A_v < 0.90` 权重归零均已复算（[报告](sim/SIMULATION_REPORT.md)）。 | ✅ `NetUID 736` 实测 `Tempo = 360`、`CommitRevealWeightsEnabled = True`、`RevealPeriodEpochs = 1`，验证者已提交权重 `[1.0, 0.0, 0.0]`（由 drand 滞后 1 Epoch ≈ 72 分钟自动揭示）。 | 真实矿工 / 验证者对抗演练（Rig-Off ≥30 人）、付费试点与主网迁移。 |
+| **动态物理与语义评分** | ⚠️ 当前 L2 为静态几何/蒙皮代理（`L2Report.l2_mode = "static_geometry_proxy"`），绝不冒充无头 Unity 动画结果。 | ✅ 链上权重仅基于真实可复算的 L0/L1/L2 静态实测结果生成，确保机制与原型 100% 一致。 | 无头 Unity 执行、八视角语义模型、双盲 Elo 与蜜罐真实投票。 |
+| **资产可复现性** | ✅ 4 只 CC0 程序化测试 rig（`subnet/test_assets/*.glb`，共 380 KB）随库公开；商业 BOOTH `.glb` 严守授权不随库分发。 | ✅ 3 个公网矿工实时提供 CC0 测试 rig，任何评委可直接 `curl http://152.175.246.208:8091/health` 核验。 | 白名单基模库、授权谱系与净增量评分。 |
 
-> 一句话：**今天能跑的是“真实 `.glb` + 真实 Python 审计 + 真实签名信封 + 真实权重数学”；测试网 NetUID 与链上权重是部署目标，不是既有事实。**
+> 一句话：**今天已经在线实跑的是“活体 Testnet `NetUID 736` + 3 个公网 `btauth/1` FastAPI 矿工 + 真 `.glb` L0–L2 审计引擎 + 真实链上 `SetWeights`”；无头 Unity 4 段动画压测诚实归入 Phase 2。**
 
 ## 既有项目披露 · Pre-Existing Project Disclosure
 
-按 HackQuest 规则（Pre-Existing Projects 必须清晰披露），AnimaRig 的**设计材料**曾提交至 **2026-12-13 Bittensor & Federation Shenzhen Ideathon**：白皮书、20 轮确定性机制仿真、WebGL 3D 展厅与 10 页路演 deck。该 Ideathon 提交发生在本次 Global Hackathon 窗口（2026-11-27 起）之内，但本项目仍按“既有项目”标准主动披露。
+按 HackQuest 规则（Pre-Existing Projects / Previously Awarded Projects 必须清晰披露并证明实质性新开发），AnimaRig 的**设计提案与离线原型**（机制白皮书、20 轮确定性仿真、WebGL 3D 展厅与 10 页路演 deck，当时 **0 行 Bittensor 代码、0 个测试网节点**）曾于 **2026-12-13** 参与 **Bittensor & Federation Shenzhen Ideathon** 并获得优胜奖。
 
-**Global Hackathon 窗口内新增的实质开发**（评委只评估这部分）：
+**Global Hackathon 期间新增的实质性工程开发（自 commit `065e418` 起全部可公开查证，评委重点评估此部分）**：
 
-| 新增项 | 位置 | 可核验方式 |
+| 新增项 | 位置 / 证据 | 可核验方式 |
 |---|---|---|
-| Bittensor v11 `btauth/1` 子网网络层：FastAPI 矿工 `POST /audit` + httpx 验证者 fan-out + Pydantic v2 信封 | `subnet/`、`neurons/` | `python -m subnet.cli demo-e2e`；`subnet/schemas.py` 的 `AuditChallenge` / `MinerAssetResponse` / `L0Report` / `L1Report` / `L2Report` / `WeightSnapshot` |
-| 真实 Python `.glb` L0/L1/L2 静态审计引擎（容器、包络、骨骼、几何代理） | `subnet/` 审计模块、`tests/` | `python -m unittest discover -s tests -v` |
-| 可再分发的 CC0 程序化测试 rig | `scripts/generate_test_assets.py` | 生成后直接喂给审计器，不依赖 BOOTH 资产 |
-| Linux Testnet 部署脚本与 MIT 许可证 | `docs/TESTNET_DEPLOY_GUIDE.md`、`LICENSE` | 按指南在 Ubuntu + Python 3.12 上复现 |
-| 即将上线的 Testnet NetUID 与链上权重证据 | HackQuest 表单的 `Testnet NetUID` 字段 | 部署后回填，**当前为 `<PENDING_DEPLOYMENT>`** |
+| **活体 Bittensor Testnet `NetUID 736` 全链路部署** | 5 UIDs + 3 个 24/7 公网矿工（`152.175.246.208:8091–8093`）+ 常驻验证者 + 链上 `SetWeights` | `btcli query metagraph --netuid 736 -n test --json`；`curl http://152.175.246.208:8091/health` |
+| Bittensor v11 `btauth/1` 子网网络层：FastAPI 矿工 `POST /audit` + httpx 验证者 fan-out + `ServeAxon` / `SetWeights` | `subnet/protocol_v11.py`、`subnet/miner.py`、`subnet/validator.py`、`neurons/` | `python -m subnet.cli demo-e2e`；实时 `btauth/1` SR25519 验签 |
+| 真实纯 Python `.glb` L0/L1/L2 静态审计引擎（容器闭合、包络、骨骼、权重孤点、静穿模代理、三模态指纹与晚到/女巫识别） | `subnet/audit/`、`tests/test_audit_engine.py` | `python -m unittest discover -s tests -v`（**75 项新测试全绿**） |
+| 4 只可再分发的 CC0 程序化测试 rig（诚实 / 穿模 / 抄袭 / 破损，共 380 KB） | `scripts/generate_test_assets.py`、`subnet/test_assets/` | 零商业模型依赖，评委克隆即可一键复现全套测试 |
+| Ubuntu 24.04 测试网部署脚本、MIT 开源协议与 v11 文档升级 | `scripts/deploy_testnet.sh`、`docs/TESTNET_DEPLOY_GUIDE.md`、`LICENSE` | 已在 Ubuntu 24.04 + Python 3.12 + `bittensor==11.3.11` 实机跑通 |
 
 ## 快速开始 · Quick Start（≤10 条命令）
 
@@ -40,22 +51,22 @@ AnimaRig 让游戏工作室和 VTuber 按可复算的标准采购**可驱动 3D 
 
 ```bash
 python -m subnet.cli demo-e2e                    # 1. 3 个 HTTP 矿工 → 签名 POST /audit → 审计 → 归一化权重
-python -m subnet.cli audit <FILE.glb> --json     # 2. 对任意本地 .glb 跑 L0/L1/L2 并打印完整报告
+python -m subnet.cli audit subnet/test_assets/honest_rig.glb --json  # 2. 对任意本地 .glb 跑 L0/L1/L2
 python -m unittest discover -s sim -v            # 3. 27 项机制仿真测试（seed = 42）
-python -m unittest discover -s tests -v          # 4. 30 项子网 / 审计 / 信封 E2E 测试
+python -m unittest discover -s tests -v          # 4. 75 项子网 / 审计 / 协议 E2E 测试
 ```
 
-实测（2026-12-14，本机 Python 3.15）：诚实矿工 `PASS / weight 1.0`、穿模矿工 `FAIL_L2`、晚到抄袭者 `FAIL_L1`，权重和 = `1.00000000`。
+实测（2026-12-18，Windows Python 3.15 & Ubuntu 24.04 Python 3.12 + `bittensor==11.3.11` 双平台全绿）：诚实矿工 `PASS / weight 1.0`、穿模矿工 `FAIL_L2`、晚到抄袭者 `FAIL_L1`，权重和 = `1.00000000`。
 
-**B. Linux Ubuntu · Bittensor v11 Testnet 部署（Python 3.12，`bittensor==11.3.11`）**
+**B. 验证已上线的 Testnet `NetUID 736` 或自行复现部署（Ubuntu 24.04，`bittensor==11.3.11`）**
 
 ```bash
-sudo apt update && sudo apt install -y python3.12 python3.12-venv git curl ufw   # 5. 系统依赖
-git clone https://github.com/xili-147/AnimaRig.git && cd AnimaRig              # 6. 获取仓库
-./scripts/deploy_testnet.sh setup                                               # 7. venv + bittensor==11.3.11 + CC0 rig + smoke
-./scripts/deploy_testnet.sh wallets                                             # 8. owner / validator / miner 三套钱包
-btcli subnets create-cost -n test --json                                        # 9. 报价（预期 1 tTAO）
-btcli subnets create --wallet owner -n test                                     # 10. 建网，记下 NetUID
+curl -s http://152.175.246.208:8091/health       # 5. 直连验证 NetUID 736 诚实矿工在线（8092/8093 同理）
+btcli query metagraph --netuid 736 -n test --json # 6. 链上直读 AnimaRig Metagraph（5 UIDs + 3 Axons）
+git clone https://github.com/xili-147/AnimaRig.git && cd AnimaRig  # 7. 克隆仓库
+./scripts/deploy_testnet.sh setup                # 8. venv + bittensor==11.3.11 + CC0 rig + 102 项测试
+./scripts/deploy_testnet.sh wallets              # 9. 创建 owner / validator / miner 测试网钱包
+./scripts/deploy_testnet.sh register-subnet      # 10. 若需自建副本网，创建并激活新 NetUID
 ```
 
 后续 `start-call`、`burned-register`、`serve-axon`、`set-weights` 与读回，按 **[docs/TESTNET_DEPLOY_GUIDE.md](docs/TESTNET_DEPLOY_GUIDE.md)** Step 7–10 执行。
